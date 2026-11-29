@@ -12,6 +12,7 @@
   <script>(function(){var d=document.documentElement,t="light";try{if(localStorage.getItem("yr-theme")==="dark")t="dark"}catch(e){}if(t==="light")d.setAttribute("data-theme","light")})()</script>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="admin-movies.css">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="يلا رياضة"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="robots" content="noindex,nofollow"></head>
 <body class="adm">
   <div id="shared-header"></div>
@@ -641,26 +642,45 @@
         </div>
       </section>
       <section class="admin-pane" id="pane-movies" role="tabpanel" hidden>
-        <div class="pane-hint"><i aria-hidden="true">🎬</i><p>صفحة الفيلم على <b>movie.html</b>. الفيلم بيتشغّل للمسجّلين بس، وكود المشغّل (Embed) بيتحفظ في قاعدة البيانات ومش بيظهر للزوار. حط كود <code>&lt;iframe&gt;</code> كامل أو الرابط بس.</p></div>
-        <div class="panel admin-section">
-          <div class="admin-section-heading"><div><span class="tag">فيلم</span><h2>إضافة / تعديل فيلم</h2></div><p class="note">الفيلم المنشور الأحدث هو اللي بيظهر في الصفحة.</p></div>
-          <form id="mv-form" class="form-stack admin-form" autocomplete="off">
+        <div class="mvA">
+          <div class="mvA-intro"><b>إزاي تضيف فيلم؟</b><ol><li>اكتب بيانات الفيلم.</li><li>حط رابط البوستر.</li><li>الصق كود المشغّل (Embed).</li><li>اضغط <b>«حفظ ونشر»</b>.</li></ol><p>الفيلم بيظهر للمسجّلين بس، وكود المشغّل مش بيظهر للزوار.</p></div>
+          <form id="mv-form" class="mvA-grid" autocomplete="off">
             <input id="mv-id" type="hidden">
-            <label>اسم الفيلم<input id="mv-title" required maxlength="160" placeholder="7 Dogs"></label>
-            <label>الرابط المختصر (إنجليزي بدون مسافات)<input id="mv-slug" required maxlength="60" pattern="[a-z0-9\-]{2,60}" placeholder="7-dogs" dir="ltr"></label>
-            <label>جملة تشويقية<input id="mv-tagline" maxlength="200"></label>
-            <label>القصة<textarea id="mv-desc" rows="4" maxlength="4000"></textarea></label>
-            <div class="admin-grid-2"><label>السنة<input id="mv-year" type="number" min="1900" max="2100"></label><label>المدة (دقيقة)<input id="mv-dur" type="number" min="1" max="600"></label></div>
-            <div class="admin-grid-2"><label>النوع (مثلاً: أكشن، كوميدي)<input id="mv-genre" maxlength="120"></label><label>التصنيف العمري<input id="mv-age" maxlength="12" placeholder="+13"></label></div>
-            <label>رابط البوستر (https)<input id="mv-poster" type="url" dir="ltr" placeholder="https://..."></label>
-            <label>رابط الخلفية العريضة (اختياري، https)<input id="mv-backdrop" type="url" dir="ltr" placeholder="https://..."></label>
-            <label>كود المشغّل Embed (iframe أو رابط)<textarea id="mv-embed" rows="3" dir="ltr" maxlength="4000" placeholder="&lt;iframe src=&quot;https://...&quot;&gt;&lt;/iframe&gt;"></textarea></label>
-            <label class="check"><input id="mv-pub" type="checkbox"> منشور (ظاهر في الموقع)</label>
-            <div class="admin-actions"><button class="btn primary" type="submit">حفظ الفيلم</button><button class="btn outline" type="button" id="mv-reset">فيلم جديد</button></div>
-            <p id="mv-msg" class="note" role="status" aria-live="polite"></p>
+            <div class="mvA-main">
+              <fieldset class="mvA-card"><legend><i>1</i> بيانات الفيلم</legend>
+                <label>اسم الفيلم <em>*</em><input id="mv-title" required maxlength="160" placeholder="مثال: 7 Dogs"></label>
+                <label>جملة تشويقية <small>(سطر واحد يظهر تحت الاسم)</small><input id="mv-tagline" maxlength="200" placeholder="مثال: أكشن وإثارة في قلب الرياض"></label>
+                <label>قصة الفيلم<textarea id="mv-desc" rows="4" maxlength="4000" placeholder="اكتب ملخص الفيلم هنا"></textarea></label>
+                <div class="mvA-2"><label>السنة<input id="mv-year" type="number" min="1900" max="2100" placeholder="2025"></label><label>المدة بالدقايق<input id="mv-dur" type="number" min="1" max="600" placeholder="120"></label></div>
+                <div class="mvA-2"><label>النوع <small>(افصل بفاصلة)</small><input id="mv-genre" maxlength="120" placeholder="أكشن، كوميدي"></label><label>التصنيف العمري<input id="mv-age" maxlength="12" placeholder="+13"></label></div>
+              </fieldset>
+              <fieldset class="mvA-card"><legend><i>2</i> الصور</legend>
+                <label>رابط البوستر <em>*</em> <small>(صورة طولية — لازم يبدأ بـ https)</small><input id="mv-poster" type="url" dir="ltr" placeholder="https://..."></label>
+                <label>صورة عريضة للخلفية <small>(اختياري — لو سبتها فاضية هنستخدم البوستر)</small><input id="mv-backdrop" type="url" dir="ltr" placeholder="https://..."></label>
+              </fieldset>
+              <fieldset class="mvA-card"><legend><i>3</i> المشغّل</legend>
+                <label>كود المشغّل Embed <em>*</em> <small>(الصق كود &lt;iframe&gt; كامل، أو الرابط بس)</small><textarea id="mv-embed" rows="3" dir="ltr" maxlength="4000" placeholder='<iframe src="https://..."></iframe>'></textarea></label>
+                <p id="mv-embed-st" class="mvA-st">لسه ما اتحطش كود.</p>
+              </fieldset>
+              <fieldset class="mvA-card"><legend><i>4</i> الرابط</legend>
+                <label>الرابط المختصر <small>(إنجليزي — بيتعمل تلقائي من الاسم، وتقدر تعدّله)</small><input id="mv-slug" maxlength="60" pattern="[a-z0-9\-]{2,60}" dir="ltr" placeholder="7-dogs"></label>
+                <p class="mvA-st" id="mv-url"></p>
+              </fieldset>
+            </div>
+            <aside class="mvA-side">
+              <div class="mvA-prev"><div class="mvA-pimg" id="mv-pimg"><span>🎬</span></div><b id="mv-ptitle" dir="auto">اسم الفيلم</b><small id="mv-pmeta"></small></div>
+              <ul class="mvA-check" id="mv-check"></ul>
+              <div class="mvA-bar">
+                <button class="btn primary" type="submit" data-pub="1">حفظ ونشر</button>
+                <button class="btn outline" type="submit" data-pub="0">حفظ كمسودة (مخفي)</button>
+                <button class="btn outline" type="button" id="mv-reset">فيلم جديد</button>
+              </div>
+              <p id="mv-msg" class="note" role="status" aria-live="polite"></p>
+            </aside>
           </form>
+          <div class="mvA-list-h"><h3>الأفلام المضافة</h3></div>
+          <div id="mv-list" class="mvA-list"></div>
         </div>
-        <div class="panel admin-section"><div class="admin-section-heading"><div><span class="tag">القائمة</span><h2>الأفلام المضافة</h2></div></div><div id="mv-list" class="admin-list"></div></div>
       </section>
       <section class="admin-pane" id="pane-news" role="tabpanel" hidden>
         <div class="pane-hint"><i aria-hidden="true">📰</i><p>اكتب أخبارك بنفسك وتظهر في أول صفحة الأخبار. اللصق التلقائي: حط رابط منشور X أو يوتيوب في سطر لوحده.</p></div>
