@@ -27,7 +27,7 @@
 
   /* ---------- الهيدر ---------- */
   const nav = [
-    ['matches.html', 'المباريات'], ['news.html', 'الأخبار'], ['leagues.html', 'الدوريات'], ['transfers.html', 'الانتقالات'], ['predictions.html', 'التوقعات'], ['movie.html', 'الأفلام'], ['store.html', 'المتجر'], ['account.html', 'حسابي'],
+    ['matches.html', 'المباريات'], ['news.html', 'الأخبار'], ['leagues.html', 'الدوريات'], ['transfers.html', 'الانتقالات'], ['movie.html', 'الأفلام'], ['store.html', 'المتجر'], ['account.html', 'حسابي'],
   ];
   const header = $('shared-header');
   if (header) {
@@ -78,7 +78,7 @@
   const footer = $('shared-footer');
   if (footer) {
     footer.innerHTML = `<footer class="footer"><div class="wrap foot">${brand}
-      <div class="foot-links"><a href="matches.html">المباريات</a><a href="news.html">الأخبار</a><a href="leagues.html">الدوريات</a><a href="transfers.html">الانتقالات</a><a href="predictions.html">التوقعات</a><a href="movie.html">الأفلام</a><a href="store.html">المتجر</a><a href="about.html">عن المنصة</a><a href="${contact}" target="_blank" rel="noopener noreferrer">تواصل معنا</a></div>
+      <div class="foot-links"><a href="matches.html">المباريات</a><a href="news.html">الأخبار</a><a href="leagues.html">الدوريات</a><a href="transfers.html">الانتقالات</a><a href="movie.html">الأفلام</a><a href="store.html">المتجر</a><a href="about.html">عن المنصة</a><a href="${contact}" target="_blank" rel="noopener noreferrer">تواصل معنا</a></div>
       <div class="follow-foot"><span>تابعنا</span>${socialDots()}</div>
       <div class="credit">تصميم وتطوير <a href="${contact}" target="_blank" rel="noopener noreferrer">Romany Garges</a></div>
       <small class="copyright">© ${new Date().getFullYear()} YALLA RIYADA</small></div></footer>`;
@@ -91,13 +91,13 @@
     ['news.html', 'الأخبار', ico('<path d="M4 5h13a1 1 0 0 1 1 1v13H6a2 2 0 0 1-2-2z"/><path d="M18 9h2v8a2 2 0 0 1-2 2"/><path d="M8 9h6M8 13h6"/>')],
     ['leagues.html', 'الدوريات', ico('<path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>')],
     ['transfers.html', 'الانتقالات', ico('<path d="M7 7h13l-3-3"/><path d="M17 17H4l3 3"/>')],
-    ['store.html', 'المتجر', ico('<path d="M6 8h12l-1 12H7z"/><path d="M9 8a3 3 0 0 1 6 0"/>')],
+    ['movie.html', 'الأفلام', ico('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/>')],
     ['account.html', 'حسابي', ico('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>')],
   ];
   const tabbar = document.createElement('nav');
   tabbar.className = 'tabbar';
   tabbar.setAttribute('aria-label', 'التنقل السريع');
-  const activeIndex = Math.max(0, tabs.findIndex(([u]) => u === current || (current === 'match.html' && u === 'matches.html') || (current === 'product.html' && u === 'store.html') || (current === 'league.html' && u === 'leagues.html') || (current === 'player.html' && u === 'transfers.html')));
+  const activeIndex = Math.max(0, tabs.findIndex(([u]) => u === current || (current === 'match.html' && u === 'matches.html') || (current === 'product.html' && u === 'movie.html' && false) || (current === 'league.html' && u === 'leagues.html') || (current === 'player.html' && u === 'transfers.html')));
   tabbar.innerHTML = `<div class="tab-track" style="--n:${tabs.length}"><i class="tab-pill" aria-hidden="true"></i>${tabs.map(([u, t, i], k) => `<a href="${u}" class="${k === activeIndex ? 'active' : ''}" ${k === activeIndex ? 'aria-current="page"' : ''}>${i}<span>${t}</span></a>`).join('')}</div>`;
   document.body.appendChild(tabbar);
   // المؤشر ينزلق من التبويب السابق إلى الحالي (نتذكّر مكانه بين الصفحات)
