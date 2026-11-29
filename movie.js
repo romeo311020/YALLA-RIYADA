@@ -16,21 +16,34 @@
     play: '<svg viewBox="0 0 24 24" width="40" height="40" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
   };
   let movie = null; let sessionOn = false;
+  root.addEventListener('load', (e) => { if (e.target && e.target.tagName === 'IMG') e.target.classList.add('in'); }, true);
+  root.addEventListener('error', (e) => { if (e.target && e.target.tagName === 'IMG') { e.target.classList.add('in', 'bad'); } }, true);
+  const skelList = () => `<div class="mv-sk-feat sk"></div><div class="mv-grid">${'<div class="mv-sk-card"><div class="sk"></div><i class="sk"></i><i class="sk s"></i></div>'.repeat(4)}</div>`;
+  const skelDetail = () => '<div class="mv-sk-stage sk"></div><div class="mv-sk-head"><div class="mv-sk-poster sk"></div><div class="mv-sk-lines"><i class="sk"></i><i class="sk b"></i><i class="sk s"></i></div></div>';
   const session = async () => { try { const { data } = await db.auth.getSession(); return !!data?.session; } catch { return false; } };
 
   /* ---------- قائمة الأفلام (كروت) ---------- */
   async function list() {
-    document.title = 'الأفلام | يلا رياضة';
-    const { data, error } = await db.from('movies').select(COLS).eq('is_published', true).order('created_at', { ascending: false });
-    if (error || !data || !data.length) { root.innerHTML = '<div class="mv-empty"><b>مفيش أفلام متاحة دلوقتي</b><p>هنعلن عن الفيلم الجديد قريب.</p></div>'; return; }
-    sessionOn = await session();
+    document.title = 'الأفلام | يلا رياضة'; root.innerHTML = skelList();
+    const [{ data, error }, sess] = await Promise.all([db.from('movies').select(COLS).eq('is_published', true).order('created_at', { ascending: false }), session()]);
+    sessionOn = sess;
+    if (error || !data || !data.length) { root.innerHTML = '<div class="mv-empty"><span class="mv-empty-ic">🎬</span><b>مفيش أفلام متاحة دلوقتي</b><p>هنعلن عن الفيلم الجديد قريب.</p></div>'; return; }
+    const f = data[0]; const rest = data.slice(1);
     root.innerHTML = `<header class="mv-top"><span class="mv-kick">يلا رياضة</span><h1>الأفلام</h1><p>أفلام حصرية للأعضاء المسجّلين${sessionOn ? '' : ' — سجّل دخولك عشان تشاهد'}.</p></header>
-      <div class="mv-grid">${data.map((m) => card(m)).join('')}</div>`;
+      ${feat(f)}${rest.length ? `<h2 class="mv-sec">كل الأفلام</h2><div class="mv-grid">${rest.map((m, i) => card(m, i)).join('')}</div>` : ''}`;
   }
-  function card(m) {
+  function feat(m) {
+    const po = https(m.poster_url); const back = https(m.backdrop_url) || po; const g = genres(m.genre).slice(0, 3);
+    return `<a class="mv-feat" href="${url(m.slug)}" ${back ? `style="--mvb:url('${esc(back)}')"` : ''} aria-label="${esc(m.title)}">
+      <div class="mv-feat-in">${po ? `<img class="mv-img mv-feat-p" src="${esc(po)}" alt="" decoding="async">` : ''}
+      <div class="mv-feat-t"><span class="mv-new">جديد</span><h2>${bd(m.title)}</h2>${m.tagline ? `<p>${esc(m.tagline)}</p>` : ''}
+      <div class="mv-chips">${[m.year && nAr(m.year), dur(m.duration_min), m.age_rating, ...g].filter(Boolean).map((c) => `<span>${esc(c)}</span>`).join('')}</div>
+      <span class="mv-feat-go">${ICON.play.replace('width="40" height="40"', 'width="20" height="20"')} ${sessionOn ? 'شاهد الآن' : 'التفاصيل'}</span></div></div></a>`;
+  }
+  function card(m, i = 0) {
     const po = https(m.poster_url) || https(m.backdrop_url); const g = genres(m.genre).slice(0, 2);
-    return `<a class="mv-card" href="${url(m.slug)}" aria-label="${esc(m.title)}">
-      <div class="mv-card-img">${po ? `<img src="${esc(po)}" alt="" loading="lazy" decoding="async">` : '<span class="mv-noimg">🎬</span>'}
+    return `<a class="mv-card" href="${url(m.slug)}" style="--i:${i}" aria-label="${esc(m.title)}">
+      <div class="mv-card-img">${po ? `<img class="mv-img" src="${esc(po)}" alt="" loading="lazy" decoding="async">` : '<span class="mv-noimg">🎬</span>'}
         <span class="mv-card-new">جديد</span>${sessionOn ? '' : `<span class="mv-card-lock">${ICON.lock} للأعضاء</span>`}
         <span class="mv-card-play" aria-hidden="true">${ICON.play}</span></div>
       <div class="mv-card-b"><h3>${bd(m.title)}</h3><div class="mv-card-m">${[m.year && nAr(m.year), dur(m.duration_min), ...g].filter(Boolean).map((c) => `<span>${esc(c)}</span>`).join('')}</div></div></a>`;
@@ -38,6 +51,7 @@
 
   /* ---------- صفحة الفيلم ---------- */
   async function detail(slug) {
+    root.innerHTML = skelDetail();
     const { data, error } = await db.from('movies').select(COLS).eq('is_published', true).eq('slug', slug).limit(1);
     if (error || !data || !data[0]) { root.innerHTML = '<div class="mv-empty"><b>الفيلم غير موجود</b><p><a href="movie.html">شوف كل الأفلام</a></p></div>'; return; }
     movie = data[0]; document.title = `${movie.title} | يلا رياضة`; sessionOn = await session();
@@ -49,7 +63,7 @@
         <div class="mv-stage" id="mv-stage" ${back ? `style="--mvb:url('${esc(back)}')"` : ''}></div>
       </section>
       <section class="mv-head">
-        ${po ? `<img class="mv-poster" src="${esc(po)}" alt="بوستر ${esc(m.title)}" decoding="async">` : ''}
+        ${po ? `<img class="mv-poster mv-img" src="${esc(po)}" alt="بوستر ${esc(m.title)}" decoding="async">` : ''}
         <div class="mv-info">
           <span class="mv-new">جديد</span>
           <h1>${bd(m.title)}</h1>
@@ -71,19 +85,25 @@
     }
     el.innerHTML = `<div class="mv-ready"><button type="button" class="mv-play" id="mv-play" aria-label="شغّل الفيلم">${ICON.play}</button><span class="mv-ready-t">شغّل الفيلم</span></div>`;
     document.getElementById('mv-play').addEventListener('click', async () => {
-      el.innerHTML = '<div class="mv-load"><i></i><span>جارٍ تجهيز الفيلم…</span></div>';
+      const back = https(movie.backdrop_url) || https(movie.poster_url);
+      el.innerHTML = `<div class="mv-boot" ${back ? `style="--mvb:url('${esc(back)}')"` : ''}><div class="mv-ring" aria-hidden="true"></div><b id="mv-bt">نتأكد من حسابك…</b><div class="mv-prog"><i id="mv-pb"></i></div></div>`;
+      const step = (t, w) => { const a = document.getElementById('mv-bt'), p = document.getElementById('mv-pb'); if (a) a.textContent = t; if (p) p.style.width = w + '%'; };
+      requestAnimationFrame(() => step('نتأكد من حسابك…', 25));
       const { data, error } = await db.from('movies').select('embed_html').eq('id', movie.id).maybeSingle();
       const src = !error && data ? srcOf(data.embed_html) : '';
-      if (!src) { el.innerHTML = '<div class="mv-lock"><div class="mv-lock-in"><h2>الفيلم لسه مش جاهز للعرض</h2><p>جرّب بعد شوية.</p></div></div>'; return; }
-      el.innerHTML = '<div class="mv-frame"></div>';
+      if (!src) { el.innerHTML = '<div class="mv-lock"><div class="mv-lock-in"><h2>الفيلم لسه مش جاهز للعرض</h2><p>جرّب بعد شوية.</p><button type="button" class="mv-btn" id="mv-retry">إعادة المحاولة</button></div></div>'; document.getElementById('mv-retry').addEventListener('click', stage); return; }
+      step('نجهّز المشغّل…', 62);
+      const frame = document.createElement('div'); frame.className = 'mv-frame'; frame.appendChild(el.firstChild.cloneNode(true)); frame.firstChild.classList.add('over'); el.innerHTML = ''; el.appendChild(frame);
       const f = document.createElement('iframe'); f.src = src; f.title = movie.title; f.allowFullscreen = true; f.setAttribute('allow', 'autoplay; fullscreen; encrypted-media; picture-in-picture'); f.referrerPolicy = 'no-referrer-when-downgrade'; f.setAttribute('scrolling', 'no');
-      el.firstChild.appendChild(f);
+      const t0 = Date.now(); let done = false;
+      const fin = () => { if (done) return; done = true; step('جاهز! استمتع بالمشاهدة 🍿', 100); setTimeout(() => { const o = frame.querySelector('.over'); if (o) { o.classList.add('out'); setTimeout(() => o.remove(), 400); } }, Math.max(500, 1200 - (Date.now() - t0))); };
+      f.addEventListener('load', fin); setTimeout(fin, 9000); frame.insertBefore(f, frame.firstChild);
     });
   }
 
   async function more() {
     const { data } = await db.from('movies').select(COLS).eq('is_published', true).neq('id', movie.id).order('created_at', { ascending: false }).limit(4);
-    if (!data || !data.length) return; document.getElementById('mv-more-g').innerHTML = data.map(card).join(''); document.getElementById('mv-more').hidden = false;
+    if (!data || !data.length) return; document.getElementById('mv-more-g').innerHTML = data.map((m, i) => card(m, i)).join(''); document.getElementById('mv-more').hidden = false;
   }
 
   /* ---------- المشاركة: نفس كارت المشاركة بتاع الموقع (صورة + بوست) ---------- */

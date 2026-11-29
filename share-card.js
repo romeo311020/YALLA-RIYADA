@@ -180,7 +180,7 @@
 
 
   /* ===== كروت البيانات: ترتيب الدوري · الهدافون · التشكيلة (ستايل احترافي، بوست/ستوري) ===== */
-  const DATA = ['standings', 'scorers', 'lineup', 'result'];
+  const DATA = ['standings', 'scorers', 'lineup', 'result', 'movie'];
   const ZCOL = { champ: '#22c55e', uel: '#f59e0b', uecl: '#38bdf8', rel: '#ef4444', promo: '#a78bfa' };
   async function dataHead(c, W, H, d, th, s) {
     await brandTop(c, W, th, s, d.tag);
@@ -220,7 +220,27 @@
     });
     await footerPro(c, W, H, th, d, s, true);
   }
+
+  async function drawMovie(c, W, H, d, o, th) {
+    const s = W / 1080; const img = await getImg(d.image);
+    c.fillStyle = th.b2; c.fillRect(0, 0, W, H);
+    if (img) { c.save(); try { c.filter = 'blur(34px) brightness(.55) saturate(1.2)'; } catch { /* بعض المتصفحات */ } const sc = Math.max(W / img.width, H / img.height) * 1.15; const iw = img.width * sc, ih = img.height * sc; c.drawImage(img, (W - iw) / 2, (H - ih) / 2, iw, ih); c.restore(); }
+    const ov = c.createLinearGradient(0, 0, 0, H); ov.addColorStop(0, 'rgba(4,8,12,.45)'); ov.addColorStop(0.55, 'rgba(4,8,12,.25)'); ov.addColorStop(1, th.b2); c.fillStyle = ov; c.fillRect(0, 0, W, H);
+    await brandTop(c, W, th, s, d.tag); c.direction = 'rtl';
+    const bottom = H - 310 * s; const py = 190 * s; const tb = 230 * s; let ph = bottom - py - tb - 10 * s; let pw = ph * 2 / 3; if (pw > 760 * s) { pw = 760 * s; ph = pw * 1.5; }
+    const px = (W - pw) / 2;
+    if (img) {
+      c.save(); c.shadowColor = th.a; c.shadowBlur = 60 * s; c.fillStyle = '#000'; rr(c, px, py, pw, ph, 30 * s); c.fill(); c.restore();
+      c.save(); rr(c, px, py, pw, ph, 30 * s); c.clip(); cover(c, img, px, py, pw, ph); const g = c.createLinearGradient(0, py + ph * 0.7, 0, py + ph); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.45)'); c.fillStyle = g; c.fillRect(px, py, pw, ph); c.restore();
+      c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 3 * s; rr(c, px, py, pw, ph, 30 * s); c.stroke();
+    } else { c.fillStyle = panelCol(th); rr(c, px, py, pw, ph, 30 * s); c.fill(); }
+    c.textAlign = 'center'; const ty = py + ph + 80 * s; let fs = 78 * s; c.font = font(900, fs); const t = String(d.title || ''); while (c.measureText(t).width > W - 140 * s && fs > 40 * s) { fs -= 3 * s; c.font = font(900, fs); }
+    c.save(); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 20 * s; c.fillStyle = '#fff'; c.fillText(t, W / 2, ty); c.restore();
+    if (d.sub) { c.font = font(800, 34 * s); c.fillStyle = th.a; c.fillText(d.sub, W / 2, ty + 62 * s); }
+    await footerPro(c, W, H, th, d, s, true);
+  }
   async function drawData(c, W, H, d, o, th) {
+    if (d.type === 'movie') return drawMovie(c, W, H, d, o, th);
     if (d.type === 'result') return drawResult(c, W, H, d, o, th);
     const s = W / 1080; const gl = c.createRadialGradient(W / 2, H * 0.3, 40, W / 2, H * 0.3, Math.max(W, H) * 0.8); gl.addColorStop(0, th.b1); gl.addColorStop(1, th.b2); c.fillStyle = gl; c.fillRect(0, 0, W, H);
     c.save(); c.strokeStyle = th.t; c.globalAlpha = 0.05; c.lineWidth = 5 * s; c.beginPath(); c.arc(W / 2, H * 0.5, 260 * s, 0, 7); c.stroke(); c.beginPath(); c.moveTo(0, H * 0.5); c.lineTo(W, H * 0.5); c.stroke(); c.restore();
