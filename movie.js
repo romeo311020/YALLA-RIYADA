@@ -164,3 +164,8 @@
   init();
   if (db) db.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') setTimeout(async () => { if ((await session()) !== sessionOn) init(); }, 60); });
 })();
+
+/* v141: ميل ثلاثي الأبعاد خفيف لبوسترات القائمة (ماوس فقط) */
+(function(){try{if(!matchMedia('(hover:hover)').matches)return;
+document.addEventListener('pointermove',function(e){var c=e.target.closest&&e.target.closest('.mv-card-img');if(!c)return;var r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform='perspective(700px) rotateY('+(x*9)+'deg) rotateX('+(-y*9)+'deg) translateY(-4px)'});
+document.addEventListener('pointerout',function(e){var c=e.target.closest&&e.target.closest('.mv-card-img');if(c)c.style.transform=''})}catch(_){}})();

@@ -196,3 +196,22 @@
 main.mv-page.wrap.page{width:100%}
 @media(max-width:700px){main.mv-page.wrap.page{max-width:none;margin-inline:0}}
 #mv-root:not(.is-playing) .mv-head1 h1,#mv-root:not(.is-playing) .mv-head1 .mv-chips,#mv-root:not(.is-playing) .mv-head1 .mv-new{display:none}
+
+/* ===== v141 بوستر فاخر: لمعة + حركة هادئة + إضاءة ===== */
+.mv-card-img{transform-style:preserve-3d;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s;will-change:transform}
+.mv-card-img::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.22) 48%,transparent 60%);transform:translateX(-120%);transition:transform .9s}
+.mv-card:hover .mv-card-img::before{transform:translateX(120%)}
+.mv-card-img{box-shadow:0 18px 38px -22px #000,inset 0 1px 0 rgba(255,255,255,.28)}
+.mv-card-img img{transform-origin:50% 30%}
+.mv-cover-p{box-shadow:0 34px 70px -20px rgba(0,0,0,.85),0 0 60px -10px color-mix(in srgb,var(--acc) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.4)}
+@media(min-width:621px){.mv-cover-p{animation:mvFloat 7s ease-in-out infinite}}
+@keyframes mvFloat{50%{transform:translateY(-6px)}}
+.mv-cover-bg{animation:mvKen 18s ease-in-out infinite alternate}
+@keyframes mvKen{to{transform:scale(1.16) translate(-1.5%,1%)}}
+@media(max-width:620px){
+  .mv-cover-p{animation:mvKenP 20s ease-in-out infinite alternate;transform-origin:50% 20%}
+  .mv-cover::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(80% 50% at 50% 0%,rgba(255,255,255,.14),transparent 70%)}
+}
+@keyframes mvKenP{to{transform:scale(1.07)}}
+.mv-poster{box-shadow:0 26px 48px -18px #000,0 0 40px -12px color-mix(in srgb,var(--acc) 40%,transparent),inset 0 1px 0 rgba(255,255,255,.35)}
+@media(prefers-reduced-motion:reduce){.mv-cover-p,.mv-cover-bg{animation:none}}
