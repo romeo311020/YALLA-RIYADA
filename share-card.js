@@ -228,11 +228,28 @@
     if (img) { const sc = Math.max(W / img.width, H / img.height); const iw = img.width * sc, ih = img.height * sc; c.drawImage(img, (W - iw) / 2, 0, iw, ih); }
     const g = c.createLinearGradient(0, H * 0.58, 0, H); g.addColorStop(0, 'rgba(4,8,12,0)'); g.addColorStop(0.45, 'rgba(4,8,12,.78)'); g.addColorStop(1, th.b2); c.fillStyle = g; c.fillRect(0, H * 0.58, W, H * 0.42);
     const gt = c.createLinearGradient(0, 0, 0, 220 * s); gt.addColorStop(0, 'rgba(4,8,12,.7)'); gt.addColorStop(1, 'rgba(4,8,12,0)'); c.fillStyle = gt; c.fillRect(0, 0, W, 220 * s);
-    await brandTop(c, W, th, s, d.tag); c.direction = 'rtl'; c.textAlign = 'center';
-    let fs = 70 * s; c.font = font(900, fs); const t = String(d.title || ''); while (c.measureText(t).width > W - 140 * s && fs > 38 * s) { fs -= 3 * s; c.font = font(900, fs); }
-    const ty = H - 400 * s;
-    c.save(); c.shadowColor = 'rgba(0,0,0,.7)'; c.shadowBlur = 22 * s; c.fillStyle = '#fff'; c.fillText(t, W / 2, ty); c.restore();
-    if (d.sub) { c.font = font(800, 32 * s); c.fillStyle = th.a; c.fillText(d.sub, W / 2, ty + 56 * s); }
+    await brandTop(c, W, th, s, d.tag);
+    // لوح زجاجي (Glass) تحت: البوستر المموّه + لمعة + حافة مضيئة
+    const px = 54 * s, pw = W - 108 * s, ph = (d.sub ? 232 : 180) * s, py = H - 340 * s - ph - 8 * s, pr = 40 * s;
+    c.save(); rr(c, px, py, pw, ph, pr); c.clip();
+    if (img) { try { c.filter = 'blur(' + Math.round(26 * s) + 'px) saturate(1.5) brightness(.75)'; const sc2 = Math.max(W / img.width, H / img.height); const iw = img.width * sc2, ih = img.height * sc2; c.drawImage(img, (W - iw) / 2 - 20 * s, -20 * s, iw + 40 * s, ih + 40 * s); c.filter = 'none'; } catch (e) { c.filter = 'none'; } }
+    const gl = c.createLinearGradient(px, py, px + pw * 0.6, py + ph); gl.addColorStop(0, 'rgba(255,255,255,.26)'); gl.addColorStop(0.5, 'rgba(255,255,255,.08)'); gl.addColorStop(1, 'rgba(0,0,0,.38)'); c.fillStyle = gl; c.fillRect(px, py, pw, ph);
+    const sh = c.createLinearGradient(px, py, px + pw, py + ph); sh.addColorStop(0.28, 'rgba(255,255,255,0)'); sh.addColorStop(0.4, 'rgba(255,255,255,.22)'); sh.addColorStop(0.5, 'rgba(255,255,255,0)'); c.fillStyle = sh; c.fillRect(px, py, pw, ph);
+    c.restore();
+    c.save(); c.lineWidth = 2.5 * s; const bd = c.createLinearGradient(px, py, px, py + ph); bd.addColorStop(0, 'rgba(255,255,255,.75)'); bd.addColorStop(0.5, 'rgba(255,255,255,.18)'); bd.addColorStop(1, 'rgba(255,255,255,.35)'); c.strokeStyle = bd; rr(c, px, py, pw, ph, pr); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 2 * s; c.beginPath(); c.moveTo(px + pr, py + 3 * s); c.lineTo(px + pw - pr, py + 3 * s); c.stroke(); c.restore();
+    c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+    let fs = 66 * s; c.font = font(900, fs); const t = String(d.title || ''); while (c.measureText(t).width > pw - 80 * s && fs > 36 * s) { fs -= 3 * s; c.font = font(900, fs); }
+    const ty = py + (d.sub ? 92 : 112) * s;
+    c.save(); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 16 * s; c.fillStyle = '#fff'; c.fillText(t, W / 2, ty); c.restore();
+    if (d.sub) {
+      c.font = font(800, 30 * s); const sw = Math.min(pw - 80 * s, c.measureText(d.sub).width + 64 * s), sx = (W - sw) / 2, sy = ty + 36 * s, shh = 56 * s;
+      c.save(); rr(c, sx, sy, sw, shh, shh / 2); c.fillStyle = 'rgba(255,255,255,.16)'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 1.8 * s; c.stroke(); c.restore();
+      c.fillStyle = th.a; c.textBaseline = 'middle'; c.fillText(d.sub, W / 2, sy + shh / 2 + 2 * s); c.textBaseline = 'alphabetic';
+    }
+    // لمعة قطرية خفيفة على البوستر كله + إطار زجاجي رفيع
+    c.save(); const gs = c.createLinearGradient(0, 0, W, H * 0.6); gs.addColorStop(0, 'rgba(255,255,255,.16)'); gs.addColorStop(0.35, 'rgba(255,255,255,0)'); c.fillStyle = gs; c.fillRect(0, 0, W, H * 0.6); c.restore();
+    c.save(); c.strokeStyle = 'rgba(255,255,255,.28)'; c.lineWidth = 3 * s; rr(c, 10 * s, 10 * s, W - 20 * s, H - 20 * s, 30 * s); c.stroke(); c.restore();
     await footerPro(c, W, H, th, d, s, true);
   }
 
