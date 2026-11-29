@@ -62,8 +62,7 @@
       <section class="mv-stage-wrap">
         <div class="mv-stage" id="mv-stage" ${back ? `style="--mvb:url('${esc(back)}')"` : ''}></div>
       </section>
-      <section class="mv-head">
-        ${po ? `<img class="mv-poster mv-img" src="${esc(po)}" alt="بوستر ${esc(m.title)}" decoding="async">` : ''}
+      <section class="mv-head mv-head1">
         <div class="mv-info">
           <span class="mv-new">جديد</span>
           <h1>${bd(m.title)}</h1>
@@ -80,26 +79,38 @@
 
   function stage() {
     const el = document.getElementById('mv-stage'); if (!el || !movie) return;
+    root.classList.remove('is-playing'); const old = document.getElementById('mv-sticky'); if (old) old.remove();
+    const po = https(movie.poster_url), back = https(movie.backdrop_url);
+    const chips = [movie.year && nAr(movie.year), dur(movie.duration_min), movie.age_rating].filter(Boolean).map((c) => `<span>${esc(c)}</span>`).join('');
+    const cover = (inner) => `<div class="mv-cover" style="--mvp:${po ? `url('${esc(po)}')` : 'none'};--mvb:${back || po ? `url('${esc(back || po)}')` : 'none'}">
+      <div class="mv-cover-bg" aria-hidden="true"></div>${po ? `<img class="mv-cover-p mv-img" src="${esc(po)}" alt="بوستر ${esc(movie.title)}" decoding="async">` : ''}
+      <span class="mv-cover-badge">${sessionOn ? '🎬 جاهز للمشاهدة' : ICON.lock + ' للأعضاء المسجّلين فقط'}</span>
+      <div class="mv-cover-in"><h2 class="mv-cover-t">${bd(movie.title)}</h2><div class="mv-cover-c">${chips}</div>${inner}</div></div>`;
     if (!sessionOn) {
-      el.innerHTML = `<div class="mv-lock"><div class="mv-lock-in"><span class="mv-lock-ic" aria-hidden="true">${ICON.lock.replace('width="16" height="16"', 'width="34" height="34"')}</span><h2>الفيلم للأعضاء المسجّلين فقط</h2><p>سجّل دخولك أو اعمل حساب مجاني في ثواني، وشاهد الفيلم كامل هنا.</p><button type="button" class="mv-btn" data-yr-login>تسجيل الدخول / إنشاء حساب</button></div></div>`; return;
+      el.innerHTML = cover(`<p class="mv-cover-msg">لازم تسجّل دخولك الأول عشان تشاهد الفيلم — الحساب مجاني وياخد ثواني.</p><button type="button" class="mv-btn mv-cta" data-yr-login>${ICON.lock.replace('width="16" height="16"', 'width="20" height="20"')} سجّل دخولك لمشاهدة الفيلم</button>`);
+      const st = document.createElement('div'); st.id = 'mv-sticky'; st.className = 'mv-sticky'; st.innerHTML = `<button type="button" class="mv-btn" data-yr-login>${ICON.lock.replace('width="16" height="16"', 'width="18" height="18"')} سجّل دخولك لمشاهدة الفيلم</button>`; document.body.appendChild(st);
+      const cta = el.querySelector('.mv-cta'); if (cta && 'IntersectionObserver' in window) { st.classList.add('off'); new IntersectionObserver(([e]) => st.classList.toggle('off', e.isIntersecting)).observe(cta); }
+      return;
     }
-    el.innerHTML = `<div class="mv-ready"><button type="button" class="mv-play" id="mv-play" aria-label="شغّل الفيلم">${ICON.play}</button><span class="mv-ready-t">شغّل الفيلم</span></div>`;
+    el.innerHTML = cover(`<button type="button" class="mv-play" id="mv-play" aria-label="شغّل الفيلم">${ICON.play}</button><span class="mv-ready-t">شغّل الفيلم</span>`);
     document.getElementById('mv-play').addEventListener('click', async () => {
-      const back = https(movie.backdrop_url) || https(movie.poster_url);
-      el.innerHTML = `<div class="mv-boot" ${back ? `style="--mvb:url('${esc(back)}')"` : ''}><div class="mv-ring" aria-hidden="true"></div><b id="mv-bt">نتأكد من حسابك…</b><div class="mv-prog"><i id="mv-pb"></i></div></div>`;
+      el.classList.add('playing'); root.classList.add('is-playing'); const bk = https(movie.backdrop_url) || https(movie.poster_url);
+      el.innerHTML = `<div class="mv-boot" ${bk ? `style="--mvb:url('${esc(bk)}')"` : ''}><div class="mv-ring" aria-hidden="true"></div><b id="mv-bt">نتأكد من حسابك…</b><div class="mv-prog"><i id="mv-pb"></i></div></div>`;
       const step = (t, w) => { const a = document.getElementById('mv-bt'), p = document.getElementById('mv-pb'); if (a) a.textContent = t; if (p) p.style.width = w + '%'; };
       requestAnimationFrame(() => step('نتأكد من حسابك…', 25));
       const { data, error } = await db.from('movies').select('embed_html').eq('id', movie.id).maybeSingle();
       const src = !error && data ? srcOf(data.embed_html) : '';
-      if (!src) { el.innerHTML = '<div class="mv-lock"><div class="mv-lock-in"><h2>الفيلم لسه مش جاهز للعرض</h2><p>جرّب بعد شوية.</p><button type="button" class="mv-btn" id="mv-retry">إعادة المحاولة</button></div></div>'; document.getElementById('mv-retry').addEventListener('click', stage); return; }
+      if (!src) { el.classList.remove('playing'); root.classList.remove('is-playing'); el.innerHTML = '<div class="mv-lock"><div class="mv-lock-in"><h2>الفيلم لسه مش جاهز للعرض</h2><p>جرّب بعد شوية.</p><button type="button" class="mv-btn" id="mv-retry">إعادة المحاولة</button></div></div>'; document.getElementById('mv-retry').addEventListener('click', stage); return; }
       step('نجهّز المشغّل…', 62);
       const frame = document.createElement('div'); frame.className = 'mv-frame'; frame.appendChild(el.firstChild.cloneNode(true)); frame.firstChild.classList.add('over'); el.innerHTML = ''; el.appendChild(frame);
       const f = document.createElement('iframe'); f.src = src; f.title = movie.title; f.allowFullscreen = true; f.setAttribute('allow', 'autoplay; fullscreen; encrypted-media; picture-in-picture'); f.referrerPolicy = 'origin'; f.setAttribute('scrolling', 'no');
       const t0 = Date.now(); let done = false;
       const fin = () => { if (done) return; done = true; step('جاهز! استمتع بالمشاهدة 🍿', 100); setTimeout(() => { const o = frame.querySelector('.over'); if (o) { o.classList.add('out'); setTimeout(() => o.remove(), 400); } }, Math.max(500, 1200 - (Date.now() - t0))); };
       f.addEventListener('load', fin); setTimeout(fin, 9000); frame.insertBefore(f, frame.firstChild);
-      const tools = document.createElement('div'); tools.className = 'mv-tools'; tools.innerHTML = '<span>لو ظهرت رسالة خطأ أو الفيديو ماشتغلش:</span><button type="button" class="mv-re">↻ إعادة تحميل المشغّل</button>'; el.appendChild(tools);
-      tools.querySelector('.mv-re').addEventListener('click', () => { const u = f.src; f.src = 'about:blank'; setTimeout(() => { f.src = u; }, 150); });
+      const tools = document.createElement('div'); tools.className = 'mv-tools';
+      tools.innerHTML = '<button type="button" class="mv-re" id="mv-fs">⛶ ملء الشاشة</button><button type="button" class="mv-re" id="mv-rl">↻ إعادة تحميل المشغّل</button><span>لو ظهرت رسالة خطأ أو الفيديو ماشتغلش، جرّب إعادة التحميل.</span>'; el.appendChild(tools);
+      tools.querySelector('#mv-rl').addEventListener('click', () => { const u = f.src; f.src = 'about:blank'; setTimeout(() => { f.src = u; }, 150); });
+      tools.querySelector('#mv-fs').addEventListener('click', () => { const t = frame.requestFullscreen || frame.webkitRequestFullscreen; if (t) t.call(frame); else if (f.requestFullscreen) f.requestFullscreen(); });
     });
   }
 
@@ -145,6 +156,7 @@
   }
 
   async function init() {
+    const stk = document.getElementById('mv-sticky'); if (stk) stk.remove();
     if (!db) { root.innerHTML = '<div class="mv-empty">الخدمة غير متاحة حاليًا.</div>'; return; }
     const slug = new URLSearchParams(location.search).get('m');
     if (slug) await detail(slug); else await list();
