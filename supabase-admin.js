@@ -92,6 +92,7 @@
 
   const loaded = new Set();
   const loaders = {
+    movies: () => window.yrMoviesAdmin && window.yrMoviesAdmin.load(),
     overview: () => loadOverview(),
     stats: () => loadStats(),
     matches: () => loadMatches(),
@@ -195,6 +196,7 @@
     news: ['الأخبار', 'اكتب أخبارًا حصرية وضمّن منشورات X وإنستجرام وتيك توك ويوتيوب.'],
     users: ['المستخدمون', 'إدارة الحسابات والصلاحيات والحظر.'],
     audit: ['السجل', 'آخر عمليات المسؤولين.'],
+    movies: ['الأفلام', 'إضافة فيلم وكود المشغّل (للمسجّلين فقط).'],
   };
   function openTab(name) {
     if ($('admin-search')) { $('admin-search').value = ''; setTimeout(applySearch, 0); }
