@@ -180,7 +180,7 @@
 
 
   /* ===== كروت البيانات: ترتيب الدوري · الهدافون · التشكيلة (ستايل احترافي، بوست/ستوري) ===== */
-  const DATA = ['standings', 'scorers', 'lineup'];
+  const DATA = ['standings', 'scorers', 'lineup', 'result'];
   const ZCOL = { champ: '#22c55e', uel: '#f59e0b', uecl: '#38bdf8', rel: '#ef4444', promo: '#a78bfa' };
   async function dataHead(c, W, H, d, th, s) {
     await brandTop(c, W, th, s, d.tag);
@@ -193,7 +193,35 @@
     return 330 * s;
   }
   function panelCol(th) { return th.t === '#ffffff' || th.t === '#fff8e6' ? 'rgba(255,255,255,.075)' : 'rgba(11,31,20,.07)'; }
+
+  async function drawResult(c, W, H, d, o, th) {
+    const s = W / 1080; const gl = c.createRadialGradient(W / 2, H * 0.25, 40, W / 2, H * 0.25, Math.max(W, H) * 0.85); gl.addColorStop(0, th.b1); gl.addColorStop(1, th.b2); c.fillStyle = gl; c.fillRect(0, 0, W, H);
+    c.save(); c.strokeStyle = th.t; c.globalAlpha = 0.05; c.lineWidth = 5 * s; c.beginPath(); c.arc(W / 2, H * 0.28, 230 * s, 0, 7); c.stroke(); c.restore();
+    await brandTop(c, W, th, s, d.tag); c.direction = 'rtl'; const L = 60 * s, R = W - 60 * s;
+    c.textAlign = 'center'; c.font = font(800, 32 * s); c.fillStyle = th.a; c.fillText(d.league || '', W / 2, 226 * s);
+    const [hi, ai] = await Promise.all([getImg(d.home && d.home.logo), getImg(d.away && d.away.logo)]);
+    const cy = 400 * s, cr = 100 * s;
+    [[d.home, hi, W * 0.8], [d.away, ai, W * 0.2]].forEach(([t, im, x]) => {
+      c.save(); c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 24 * s; c.fillStyle = '#fff'; c.beginPath(); c.arc(x, cy, cr, 0, 7); c.fill(); c.restore();
+      if (im) contain(c, im, x - cr * 0.72, cy - cr * 0.72, cr * 1.44, cr * 1.44); else { c.fillStyle = '#0b1f14'; c.font = font(900, 80 * s); c.textBaseline = 'middle'; c.fillText(String((t && t.name) || '').trim().charAt(0), x, cy + 4 * s); c.textBaseline = 'alphabetic'; }
+      c.fillStyle = th.t; let fs = 40 * s; c.font = font(900, fs); const nm = (t && t.name) || ''; while (c.measureText(nm).width > 380 * s && fs > 24 * s) { fs -= 2 * s; c.font = font(900, fs); }
+      c.fillText(nm, x, cy + cr + 62 * s);
+    });
+    const sc = String(d.score || '- -').split('-').map((x) => x.trim()); c.font = font(900, 150 * s); c.fillStyle = th.t; c.direction = 'ltr';
+    c.fillText(`${sc[0] ?? ''} : ${sc[1] ?? ''}`.replace(/(\d+) : (\d+)/, (m, a, b) => `${b} : ${a}`), W / 2, cy + 52 * s); c.direction = 'rtl';
+    if (d.status) { c.font = font(800, 32 * s); const w = c.measureText(d.status).width + 56 * s; c.fillStyle = th.a; rr(c, W / 2 - w / 2, cy + 86 * s, w, 54 * s, 27 * s); c.fill(); c.fillStyle = th.on; c.fillText(d.status, W / 2, cy + 124 * s); }
+    const rows = (d.stats || []).slice(0, o.fmt === 'story' ? 9 : 6); const y0 = 660 * s, bottom = H - 300 * s; const rh = Math.min(100 * s, (bottom - y0) / Math.max(rows.length, 1));
+    rows.forEach((r, i) => {
+      const y = y0 + i * rh; const tot = (r.h + r.a) || 1; const hp = r.h / tot; const bw = R - L; const by = y + rh * 0.62; const bh = 16 * s;
+      c.font = font(900, 38 * s); c.textAlign = 'right'; c.fillStyle = hp >= 0.5 ? th.a : th.t; c.fillText(r.hv, R, y + rh * 0.42); c.textAlign = 'left'; c.fillStyle = hp <= 0.5 ? th.a : th.t; c.fillText(r.av, L, y + rh * 0.42);
+      c.textAlign = 'center'; c.font = font(800, 28 * s); c.fillStyle = th.mute; c.fillText(r.label, W / 2, y + rh * 0.42);
+      c.fillStyle = panelCol(th); rr(c, L, by, bw, bh, bh / 2); c.fill();
+      c.fillStyle = hp >= 0.5 ? th.a : th.t; c.globalAlpha = hp >= 0.5 ? 1 : 0.55; rr(c, R - bw * hp, by, Math.max(bw * hp, bh), bh, bh / 2); c.fill(); c.globalAlpha = 1;
+    });
+    await footerPro(c, W, H, th, d, s, true);
+  }
   async function drawData(c, W, H, d, o, th) {
+    if (d.type === 'result') return drawResult(c, W, H, d, o, th);
     const s = W / 1080; const gl = c.createRadialGradient(W / 2, H * 0.3, 40, W / 2, H * 0.3, Math.max(W, H) * 0.8); gl.addColorStop(0, th.b1); gl.addColorStop(1, th.b2); c.fillStyle = gl; c.fillRect(0, 0, W, H);
     c.save(); c.strokeStyle = th.t; c.globalAlpha = 0.05; c.lineWidth = 5 * s; c.beginPath(); c.arc(W / 2, H * 0.5, 260 * s, 0, 7); c.stroke(); c.beginPath(); c.moveTo(0, H * 0.5); c.lineTo(W, H * 0.5); c.stroke(); c.restore();
     const y0 = await dataHead(c, W, H, d, th, s); const bottom = H - 310 * s; const L = 60 * s, R = W - 60 * s; const pc = panelCol(th);
@@ -325,6 +353,7 @@
   function postText(d) {
     const u = d.url;
     if (d.type === 'match') return `⚽ ${d.home.name} × ${d.away.name}\n${d.score ? '🔢 النتيجة: ' + d.score.replace(/\s/g, '') : '🕒 ' + (d.when || '')}\n\n📺 تابع المباراة وكل التفاصيل على ${SITE} 👇\n${u}\n\n#يلا_رياضة`;
+    if (d.type === 'result') return `⚽ ${d.home.name} ${d.score} ${d.away.name}\n${d.league || ''}\n\n📊 كل الإحصائيات على ${SITE} 👇\n${u}\n\n#يلا_رياضة`;
     if (d.type === 'standings') return `🏆 ${d.title} — جدول الترتيب\n${(d.rows || []).slice(0, 5).map((r) => `${r.rank}. ${r.name} — ${r.points} نقطة`).join('\n')}\n\n📊 الترتيب كامل على ${SITE} 👇\n${u}\n\n#يلا_رياضة`;
     if (d.type === 'scorers') return `⚽ هدافو ${d.title}\n${(d.rows || []).slice(0, 5).map((r) => `${r.rank}. ${r.name} — ${r.goals} هدف`).join('\n')}\n\n📲 كل التفاصيل على ${SITE} 👇\n${u}\n\n#يلا_رياضة`;
     if (d.type === 'lineup') return `📋 تشكيلة ${d.title}${d.formation ? ' (' + d.formation + ')' : ''}\n${d.sub || ''}\n\n📺 تابع المباراة على ${SITE} 👇\n${u}\n\n#يلا_رياضة`;

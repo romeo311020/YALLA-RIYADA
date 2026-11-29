@@ -1812,3 +1812,4 @@ article.match.mx.is-followed{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--
 .match.mx{background:linear-gradient(160deg,color-mix(in srgb,var(--text) 6%,var(--panel)),var(--panel));border-color:color-mix(in srgb,var(--text) 13%,transparent);box-shadow:0 14px 30px -24px rgba(0,0,0,.75),inset 0 1px 0 color-mix(in srgb,#fff 16%,transparent);border-radius:22px}
 .match.mx:active{transform:scale(.985)}
 .match.mx.is-live{border-color:color-mix(in srgb,#ef4444 55%,transparent);background:linear-gradient(160deg,color-mix(in srgb,#ef4444 10%,var(--panel)),var(--panel));box-shadow:0 0 0 1px color-mix(in srgb,#ef4444 22%,transparent),0 16px 34px -22px rgba(239,68,68,.6)}
+.st-bar{margin-bottom:8px}.st-bar .stat-head{flex:1;margin:0}

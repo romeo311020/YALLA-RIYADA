@@ -403,7 +403,7 @@
     const a = (res.stats || {})[String(m.away_id)] || {};
     const rows = STAT_ROWS.filter(([k]) => k in h || k in a);
     if (!rows.length) return emptyMsg(m.status === 'scheduled' ? 'الإحصائيات تظهر بعد بداية المباراة.' : 'لا توجد إحصائيات متاحة لهذه المباراة.');
-    return `<div class="stat-head"><span>${escapeHtml(tn(m.home_team))}</span><span>${escapeHtml(tn(m.away_team))}</span></div>` + rows.map(([k, label]) => {
+    return `<div class="lu-bar st-bar"><div class="stat-head"><span>${escapeHtml(tn(m.home_team))}</span><span>${escapeHtml(tn(m.away_team))}</span></div><button type="button" class="lu-glass" id="st-img" aria-label="شارك الإحصائيات كصورة" title="شارك كصورة"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg></button></div>` + rows.map(([k, label]) => {
       const hv = num(h[k]) ?? 0; const av = num(a[k]) ?? 0;
       const total = hv + av;
       const hp = total ? (hv / total) * 100 : 50;
@@ -452,6 +452,14 @@
       });
     };
     bindShare(res, '');
+    const sb = $('st-img'); if (sb) sb.addEventListener('click', () => {
+      const h = (res.stats || {})[String(m.home_id)] || {}; const a = (res.stats || {})[String(m.away_id)] || {};
+      const pick = ['Ball Possession', 'Total Shots', 'Shots on Goal', 'Corner Kicks', 'Fouls', 'Total passes', 'Yellow Cards'];
+      const lab = Object.fromEntries(STAT_ROWS);
+      const stats = pick.filter((k) => k in h || k in a).map((k) => ({ label: lab[k], h: num(h[k]) ?? 0, a: num(a[k]) ?? 0, hv: statValue(h[k]), av: statValue(a[k]) }));
+      const fin = m.status === 'finished'; const live = m.status === 'live';
+      window.yrShareImage({ type: 'result', league: m.league_label || m.league || '', tag: fin ? 'النتيجة النهائية' : live ? 'مباشر الآن' : 'الإحصائيات', status: fin ? 'انتهت المباراة' : live ? 'مباشر' + (m.minute ? " " + m.minute + "'" : '') : '', score: m.home_score != null ? `${m.home_score}-${m.away_score}` : '', home: { name: tn(m.home_team), logo: m.home_logo }, away: { name: tn(m.away_team), logo: m.away_logo }, stats, title: `${tn(m.home_team)} × ${tn(m.away_team)}`, url: location.href });
+    });
     // تشكيلة متوقعة: لو الرسمية لسه ما اتعلنتش — آخر تشكيلة أساسية لكل فريق (مش رسمية، ومكتوب كده بوضوح)
     const hasOfficial = (res.lineups || []).some((l) => l.start && l.start.length);
     const canPred = !hasOfficial && m.status !== 'finished' && Number(m.home_id) > 0 && Number(m.away_id) > 0 && !(manual?.home?.start?.length);
