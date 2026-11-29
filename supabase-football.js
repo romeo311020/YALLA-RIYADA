@@ -29,8 +29,17 @@
   /* الكاش في ذاكرة الصفحة فقط (مش بيتحفظ على جهاز الزائر): بيختفي بمجرد إغلاق/تحديث الصفحة.
      الدالة نفسها على السيرفر عندها كاش، فمفيش داعي لتخزين بيانات المباريات على الجهاز. */
   const memCache = new Map();
-  const cacheRead = (k) => memCache.get(k) || null;
-  const cacheWrite = (k, v) => { memCache.set(k, { t: Date.now(), v }); if (memCache.size > 60) memCache.delete(memCache.keys().next().value); };
+  /* v142: نسخة من الكاش في sessionStorage (بتفضل لحد ما تقفل التبويب) عشان الرجوع من صفحة المباراة لقائمة المباريات يبقى فوري من غير تحميل */
+  const SS = 'yr-fc:';
+  const cacheRead = (k) => {
+    const m = memCache.get(k); if (m) return m;
+    try { const raw = sessionStorage.getItem(SS + k); if (raw) { const o = JSON.parse(raw); memCache.set(k, o); return o; } } catch { /* اختياري */ }
+    return null;
+  };
+  const cacheWrite = (k, v) => {
+    const o = { t: Date.now(), v }; memCache.set(k, o); if (memCache.size > 60) memCache.delete(memCache.keys().next().value);
+    try { if (/"action":"(fixtures|fixture|standings|scorers)"/.test(k)) sessionStorage.setItem(SS + k, JSON.stringify(o)); } catch { try { Object.keys(sessionStorage).filter((x) => x.startsWith(SS)).forEach((x) => sessionStorage.removeItem(x)); } catch { /* اختياري */ } }
+  };
   try { Object.keys(localStorage).filter((x) => x.startsWith('yr-c:')).forEach((x) => localStorage.removeItem(x)); } catch { /* التخزين غير متاح */ } // تنظيف نسخ قديمة اتحفظت قبل كده
   const inflight = new Map();
   const request = async (body) => {
@@ -452,14 +461,6 @@
       });
     };
     bindShare(res, '');
-    const sb = $('st-img'); if (sb) sb.addEventListener('click', () => {
-      const h = (res.stats || {})[String(m.home_id)] || {}; const a = (res.stats || {})[String(m.away_id)] || {};
-      const pick = ['Ball Possession', 'Total Shots', 'Shots on Goal', 'Corner Kicks', 'Fouls', 'Total passes', 'Yellow Cards'];
-      const lab = Object.fromEntries(STAT_ROWS);
-      const stats = pick.filter((k) => k in h || k in a).map((k) => ({ label: lab[k], h: num(h[k]) ?? 0, a: num(a[k]) ?? 0, hv: statValue(h[k]), av: statValue(a[k]) }));
-      const fin = m.status === 'finished'; const live = m.status === 'live';
-      window.yrShareImage({ type: 'result', league: m.league_label || m.league || '', tag: fin ? 'النتيجة النهائية' : live ? 'مباشر الآن' : 'الإحصائيات', status: fin ? 'انتهت المباراة' : live ? 'مباشر' + (m.minute ? " " + m.minute + "'" : '') : '', score: m.home_score != null ? `${m.home_score}-${m.away_score}` : '', home: { name: tn(m.home_team), logo: m.home_logo }, away: { name: tn(m.away_team), logo: m.away_logo }, stats, title: `${tn(m.home_team)} × ${tn(m.away_team)}`, url: location.href });
-    });
     // تشكيلة متوقعة: لو الرسمية لسه ما اتعلنتش — آخر تشكيلة أساسية لكل فريق (مش رسمية، ومكتوب كده بوضوح)
     const hasOfficial = (res.lineups || []).some((l) => l.start && l.start.length);
     const canPred = !hasOfficial && m.status !== 'finished' && Number(m.home_id) > 0 && Number(m.away_id) > 0 && !(manual?.home?.start?.length);
@@ -485,6 +486,14 @@
       }
     }
     $('tab-stats').innerHTML = renderStats(m, res);
+    const sb = $('st-img'); if (sb) sb.addEventListener('click', () => {
+      const h = (res.stats || {})[String(m.home_id)] || {}; const a = (res.stats || {})[String(m.away_id)] || {};
+      const pick = ['Ball Possession', 'Total Shots', 'Shots on Goal', 'Corner Kicks', 'Fouls', 'Total passes', 'Yellow Cards'];
+      const lab = Object.fromEntries(STAT_ROWS);
+      const stats = pick.filter((k) => k in h || k in a).map((k) => ({ label: lab[k], h: num(h[k]) ?? 0, a: num(a[k]) ?? 0, hv: statValue(h[k]), av: statValue(a[k]) }));
+      const fin = m.status === 'finished'; const live = m.status === 'live';
+      window.yrShareImage({ type: 'result', league: m.league_label || m.league || '', tag: fin ? 'النتيجة النهائية' : live ? 'مباشر الآن' : 'الإحصائيات', status: fin ? 'انتهت المباراة' : live ? 'مباشر' + (m.minute ? " " + m.minute + "'" : '') : '', score: m.home_score != null ? `${m.home_score}-${m.away_score}` : '', home: { name: tn(m.home_team), logo: m.home_logo }, away: { name: tn(m.away_team), logo: m.away_logo }, stats, title: `${tn(m.home_team)} × ${tn(m.away_team)}`, url: location.href });
+    });
     if ($('tab-info')) $('tab-info').innerHTML = renderInfo(m, res, manualInfo);
     body.hidden = false;
     const grid = document.querySelector('.watch-grid'); let lastContent = 'summary';
@@ -762,6 +771,16 @@
     if (back) back.href = `matches.html?sport=${sport}&day=${day}`;
 
     if (!db) { if (note) note.textContent = 'بيانات Supabase غير مكتملة، تعذّر تحميل تفاصيل المباراة.'; return; }
+    /* شاشة تحميل: الصفحة ما تظهرش غير لما بيانات المباراة والمشغّل يجهزوا */
+    const mload = document.createElement('div'); mload.id = 'yr-mload'; mload.setAttribute('role', 'status'); mload.setAttribute('aria-live', 'polite');
+    mload.innerHTML = '<div class="ml-box"><div class="ml-ball" aria-hidden="true">⚽</div><b class="ml-t">جاري تحميل بيانات المباراة…</b><div class="ml-bar"><i></i></div><small class="ml-s">بنجهّز التفاصيل والمشغّل</small></div>';
+    document.body.appendChild(mload); document.documentElement.classList.add('yr-mloading');
+    let mlPct = 8; const mlBar = mload.querySelector('.ml-bar i'); const mlTxt = mload.querySelector('.ml-s');
+    const mlSet = (pct, txt) => { mlPct = Math.max(mlPct, pct); mlBar.style.width = mlPct + '%'; if (txt) mlTxt.textContent = txt; };
+    mlSet(8); const mlTick = setInterval(() => { if (mlPct < 90) mlSet(mlPct + (90 - mlPct) * 0.06); }, 400);
+    let mlDone = false;
+    const mlEnd = () => { if (mlDone) return; mlDone = true; clearInterval(mlTick); mlSet(100); setTimeout(() => { mload.classList.add('off'); document.documentElement.classList.remove('yr-mloading'); setTimeout(() => mload.remove(), 400); }, 180); };
+    setTimeout(mlEnd, 25000); // أمان: ما نعلّقش الصفحة أكتر من كده
     (async () => {
       try {
         let res = null; let m = null; let degraded = false; let lastMan = null; let lastInf = null;
@@ -780,8 +799,9 @@
           }
           if (m) { res = {}; degraded = true; }
         }
-        if (!m) { if (note) note.textContent = 'فيه عطل مؤقت في مصدر المباريات دلوقتي، ونعمل على إصلاحه. جرّب تاني بعد شوية.'; return; }
+        if (!m) { mlEnd(); if (note) note.textContent = 'فيه عطل مؤقت في مصدر المباريات دلوقتي، ونعمل على إصلاحه. جرّب تاني بعد شوية.'; return; }
         if (sport === 'football') { const [mm] = await applyOverrides([m]); m = mm; }
+        mlSet(40, 'بنجهّز التشكيلة والإحصائيات…');
         const H = tn(m.home_team); const A = tn(m.away_team);
         title.textContent = `${H} × ${A}`;
         document.title = `${H} × ${A} | يلا رياضة`;
@@ -813,7 +833,7 @@
             if (q.error) q = await db.from('fixture_manual').select('lineups').eq('fixture_id', Number(fixtureId)).maybeSingle(); // العمود info غير موجود بعد
             manual = q.data?.lineups || null; manualInfo = q.data?.info || null;
           } catch (e) { console.error('manual lineup lookup:', e); }
-          lastMan = manual; lastInf = manualInfo; renderDetails(m, res, manual, manualInfo);
+          lastMan = manual; lastInf = manualInfo; renderDetails(m, res, manual, manualInfo); mlSet(65, 'بنجهّز المشغّل…');
         }
 
         // بطاقة المشاهدة: بتظهر فقط لو المسؤول أضاف رابط (بث/ملخص) لهذه المباراة. مفيش روابط = مفيش بطاقة ولا زر
@@ -828,6 +848,7 @@
           });
           if (shown) { player.hidden = false; window.yrPlayerReady && window.yrPlayerReady(); window.yrSelectTab && window.yrSelectTab('player'); }
         }
+        mlEnd();
         // تحديث تلقائي من نفس المصدر: المباشرة وقبل البداية بقليل، كل دقيقة (الدالة بتقدّم الكاش فمش بيستهلك حصة زيادة)
         if (sport === 'football' && Number(fixtureId) < 3e9 && !degraded && m.status !== 'finished') {
           let busyR = false; let timer = 0;
@@ -854,7 +875,7 @@
       } catch (error) {
         console.error('match details:', error);
         if (note) note.textContent = `تعذّر تحميل تفاصيل المباراة: ${error.message || 'خطأ غير معروف'}.`;
-      }
+      } finally { mlEnd(); }
     })();
   }
 

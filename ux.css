@@ -55,3 +55,16 @@ button,.btn,a.btn{-webkit-tap-highlight-color:transparent}
 .lu-pred-b{justify-self:start;padding:4px 12px;border-radius:99px;background:var(--acc);color:var(--on-acc);font-weight:900;font-size:12.5px}
 .lu-predicted .benches{display:none}
 @media(prefers-reduced-motion:reduce){.lu-load i::after{animation:none;width:100%;opacity:.5}}
+
+/* v142: شاشة تحميل صفحة المباراة */
+#yr-mload{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:var(--bg);transition:opacity .35s}
+#yr-mload.off{opacity:0;pointer-events:none}
+#yr-mload .ml-box{display:grid;gap:14px;justify-items:center;width:min(86vw,340px);text-align:center}
+#yr-mload .ml-ball{font-size:46px;animation:mlSpin 1.4s linear infinite;filter:drop-shadow(0 8px 18px color-mix(in srgb,var(--acc) 50%,transparent))}
+#yr-mload .ml-t{font-size:17px;font-weight:900;color:var(--text)}
+#yr-mload .ml-s{color:var(--muted);font-weight:700;font-size:12.5px}
+#yr-mload .ml-bar{width:100%;height:8px;border-radius:99px;background:color-mix(in srgb,var(--text) 12%,transparent);overflow:hidden}
+#yr-mload .ml-bar i{display:block;height:100%;width:8%;border-radius:99px;background:linear-gradient(90deg,var(--acc),color-mix(in srgb,var(--acc) 55%,#fff));box-shadow:0 0 14px var(--acc);transition:width .5s ease}
+@keyframes mlSpin{to{transform:rotate(360deg)}}
+html.yr-mloading{overflow:hidden}
+@media(prefers-reduced-motion:reduce){#yr-mload .ml-ball{animation:none}}
