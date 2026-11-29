@@ -1,68 +1,124 @@
-/* صفحة الفيلم: الفيلم بيتشغّل للمسجّلين بس. كود المشغّل نفسه مش بيوصل للزائر من قاعدة البيانات (انظر sql/supabase-movies.sql). */
+/* الأفلام: movie.html = كروت كل الأفلام، movie.html?m=slug = صفحة الفيلم. التشغيل للمسجّلين فقط (كود المشغّل محمي من قاعدة البيانات: sql/supabase-movies.sql). */
 (() => {
   const db = window.yrSupabase; const root = document.getElementById('mv-root'); if (!root) return;
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const https = (u) => { try { const x = new URL(String(u || '')); return x.protocol === 'https:' ? x.href : ''; } catch { return ''; } };
   const nAr = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
-  const COLS = 'id,slug,title,tagline,description,year,duration_min,genre,age_rating,poster_url,backdrop_url';
-  // نقبل كود iframe كامل أو رابط، ونبني الـ iframe بنفسنا (مفيش HTML خام بيتحط في الصفحة)
+  const bd = (s) => `<bdi>${esc(s)}</bdi>`; // عنوان إنجليزي جوه صفحة عربي من غير ما الأرقام تتلخبط
+  const COLS = 'id,slug,title,tagline,description,year,duration_min,genre,age_rating,poster_url,backdrop_url,created_at';
   const srcOf = (raw) => { const s = String(raw || '').trim(); const m = s.match(/src\s*=\s*["']([^"']+)["']/i); return https(m ? m[1].replace(/&amp;/g, '&') : s); };
   const dur = (m) => { if (!m) return ''; const h = Math.floor(m / 60), r = m % 60; return h ? `${nAr(h)} س${r ? ' ' + nAr(r) + ' د' : ''}` : `${nAr(r)} د`; };
-  let movie = null;
+  const genres = (g) => String(g || '').split(/[,،]/).map((x) => x.trim()).filter(Boolean);
+  const url = (slug) => `movie.html?m=${encodeURIComponent(slug)}`;
+  const ICON = {
+    share: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>',
+    play: '<svg viewBox="0 0 24 24" width="40" height="40" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
+  };
+  let movie = null; let sessionOn = false;
+  const session = async () => { try { const { data } = await db.auth.getSession(); return !!data?.session; } catch { return false; } };
 
-  async function load() {
-    if (!db) { root.innerHTML = '<div class="mv-empty">الخدمة غير متاحة حاليًا.</div>'; return; }
-    const slug = new URLSearchParams(location.search).get('m');
-    let q = db.from('movies').select(COLS).eq('is_published', true);
-    q = slug ? q.eq('slug', slug).limit(1) : q.order('created_at', { ascending: false }).limit(1);
-    const { data, error } = await q;
-    if (error || !data || !data[0]) { root.innerHTML = '<div class="mv-empty"><b>مفيش فيلم متاح دلوقتي</b><p>هنعلن عن الفيلم الجديد قريب.</p></div>'; return; }
-    movie = data[0]; document.title = `${movie.title} | يلا رياضة`; paint();
+  /* ---------- قائمة الأفلام (كروت) ---------- */
+  async function list() {
+    document.title = 'الأفلام | يلا رياضة';
+    const { data, error } = await db.from('movies').select(COLS).eq('is_published', true).order('created_at', { ascending: false });
+    if (error || !data || !data.length) { root.innerHTML = '<div class="mv-empty"><b>مفيش أفلام متاحة دلوقتي</b><p>هنعلن عن الفيلم الجديد قريب.</p></div>'; return; }
+    sessionOn = await session();
+    root.innerHTML = `<header class="mv-top"><span class="mv-kick">يلا رياضة</span><h1>الأفلام</h1><p>أفلام حصرية للأعضاء المسجّلين${sessionOn ? '' : ' — سجّل دخولك عشان تشاهد'}.</p></header>
+      <div class="mv-grid">${data.map((m) => card(m)).join('')}</div>`;
+  }
+  function card(m) {
+    const po = https(m.poster_url) || https(m.backdrop_url); const g = genres(m.genre).slice(0, 2);
+    return `<a class="mv-card" href="${url(m.slug)}" aria-label="${esc(m.title)}">
+      <div class="mv-card-img">${po ? `<img src="${esc(po)}" alt="" loading="lazy" decoding="async">` : '<span class="mv-noimg">🎬</span>'}
+        <span class="mv-card-new">جديد</span>${sessionOn ? '' : `<span class="mv-card-lock">${ICON.lock} للأعضاء</span>`}
+        <span class="mv-card-play" aria-hidden="true">${ICON.play}</span></div>
+      <div class="mv-card-b"><h3>${bd(m.title)}</h3><div class="mv-card-m">${[m.year && nAr(m.year), dur(m.duration_min), ...g].filter(Boolean).map((c) => `<span>${esc(c)}</span>`).join('')}</div></div></a>`;
   }
 
-  async function session() { try { const { data } = await db.auth.getSession(); return data?.session || null; } catch { return null; } }
-
-  async function paint() {
-    const m = movie; const bd = https(m.backdrop_url) || https(m.poster_url); const po = https(m.poster_url);
-    const chips = [m.year && nAr(m.year), dur(m.duration_min), m.age_rating, ...String(m.genre || '').split(/[,،]/).map((x) => x.trim()).filter(Boolean)].filter(Boolean);
+  /* ---------- صفحة الفيلم ---------- */
+  async function detail(slug) {
+    const { data, error } = await db.from('movies').select(COLS).eq('is_published', true).eq('slug', slug).limit(1);
+    if (error || !data || !data[0]) { root.innerHTML = '<div class="mv-empty"><b>الفيلم غير موجود</b><p><a href="movie.html">شوف كل الأفلام</a></p></div>'; return; }
+    movie = data[0]; document.title = `${movie.title} | يلا رياضة`; sessionOn = await session();
+    const m = movie; const back = https(m.backdrop_url) || https(m.poster_url); const po = https(m.poster_url);
+    const facts = [['السنة', m.year && nAr(m.year)], ['المدة', dur(m.duration_min)], ['النوع', genres(m.genre).join('، ')], ['التصنيف العمري', m.age_rating]].filter((x) => x[1]);
     root.innerHTML = `
-      <section class="mv-hero">
-        ${bd ? `<div class="mv-bg" style="background-image:url('${esc(bd)}')" aria-hidden="true"></div>` : ''}
-        <div class="mv-hero-in">
-          ${po ? `<img class="mv-poster" src="${esc(po)}" alt="بوستر ${esc(m.title)}" width="220" height="330" decoding="async">` : ''}
-          <div class="mv-info">
-            <span class="mv-new">جديد</span>
-            <h1>${esc(m.title)}</h1>
-            ${m.tagline ? `<p class="mv-tag">${esc(m.tagline)}</p>` : ''}
-            <div class="mv-chips">${chips.map((c) => `<span>${esc(c)}</span>`).join('')}</div>
-          </div>
+      <nav class="mv-crumb"><a href="movie.html">← كل الأفلام</a></nav>
+      <section class="mv-stage-wrap">
+        <div class="mv-stage" id="mv-stage" ${back ? `style="--mvb:url('${esc(back)}')"` : ''}></div>
+      </section>
+      <section class="mv-head">
+        ${po ? `<img class="mv-poster" src="${esc(po)}" alt="بوستر ${esc(m.title)}" decoding="async">` : ''}
+        <div class="mv-info">
+          <span class="mv-new">جديد</span>
+          <h1>${bd(m.title)}</h1>
+          ${m.tagline ? `<p class="mv-tag">${esc(m.tagline)}</p>` : ''}
+          <div class="mv-chips">${[m.year && nAr(m.year), dur(m.duration_min), m.age_rating, ...genres(m.genre)].filter(Boolean).map((c) => `<span>${esc(c)}</span>`).join('')}</div>
+          <div class="mv-actions"><button type="button" class="mv-share" id="mv-share">${ICON.share}<span>مشاركة</span></button></div>
         </div>
       </section>
-      <section class="mv-stage" id="mv-stage"><div class="mv-skel"><i></i></div></section>
-      ${m.description ? `<section class="mv-desc"><h2>قصة الفيلم</h2><p>${esc(m.description).replace(/\n/g, '<br>')}</p></section>` : ''}`;
-    stage(await session());
+      ${m.description ? `<section class="mv-box"><h2>قصة الفيلم</h2><p>${esc(m.description).replace(/\n/g, '<br>')}</p></section>` : ''}
+      ${facts.length ? `<section class="mv-box"><h2>تفاصيل الفيلم</h2><dl class="mv-facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></section>` : ''}
+      <section class="mv-more" id="mv-more" hidden><h2>أفلام أخرى</h2><div class="mv-grid" id="mv-more-g"></div></section>`;
+    stage(); wireShare(); more();
   }
 
-  async function stage(sess) {
+  function stage() {
     const el = document.getElementById('mv-stage'); if (!el || !movie) return;
-    const bd = https(movie.backdrop_url) || https(movie.poster_url);
-    const bg = bd ? `style="--mvb:url('${esc(bd)}')"` : '';
-    if (!sess) {
-      el.innerHTML = `<div class="mv-lock" ${bg}><div class="mv-lock-in"><span class="mv-lock-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span><h2>الفيلم للأعضاء المسجّلين فقط</h2><p>سجّل دخولك أو اعمل حساب مجاني في ثواني، وتقدر تشاهد الفيلم كامل هنا.</p><button type="button" class="mv-btn" data-yr-login>تسجيل الدخول / إنشاء حساب</button></div></div>`;
-      return;
+    if (!sessionOn) {
+      el.innerHTML = `<div class="mv-lock"><div class="mv-lock-in"><span class="mv-lock-ic" aria-hidden="true">${ICON.lock.replace('width="16" height="16"', 'width="34" height="34"')}</span><h2>الفيلم للأعضاء المسجّلين فقط</h2><p>سجّل دخولك أو اعمل حساب مجاني في ثواني، وشاهد الفيلم كامل هنا.</p><button type="button" class="mv-btn" data-yr-login>تسجيل الدخول / إنشاء حساب</button></div></div>`; return;
     }
-    el.innerHTML = `<div class="mv-ready" ${bg}><button type="button" class="mv-play" id="mv-play" aria-label="شغّل الفيلم"><svg viewBox="0 0 24 24" width="40" height="40" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button><span class="mv-ready-t">شغّل الفيلم</span></div>`;
+    el.innerHTML = `<div class="mv-ready"><button type="button" class="mv-play" id="mv-play" aria-label="شغّل الفيلم">${ICON.play}</button><span class="mv-ready-t">شغّل الفيلم</span></div>`;
     document.getElementById('mv-play').addEventListener('click', async () => {
       el.innerHTML = '<div class="mv-load"><i></i><span>جارٍ تجهيز الفيلم…</span></div>';
       const { data, error } = await db.from('movies').select('embed_html').eq('id', movie.id).maybeSingle();
       const src = !error && data ? srcOf(data.embed_html) : '';
-      if (!src) { el.innerHTML = '<div class="mv-empty"><b>الفيلم لسه مش جاهز للعرض</b><p>رابط المشغّل لم يُضاف بعد. جرّب بعد شوية.</p></div>'; return; }
+      if (!src) { el.innerHTML = '<div class="mv-lock"><div class="mv-lock-in"><h2>الفيلم لسه مش جاهز للعرض</h2><p>جرّب بعد شوية.</p></div></div>'; return; }
       el.innerHTML = '<div class="mv-frame"></div>';
-      const f = document.createElement('iframe'); f.src = src; f.title = movie.title; f.allowFullscreen = true; f.setAttribute('allow', 'autoplay; fullscreen; encrypted-media; picture-in-picture'); f.referrerPolicy = 'no-referrer-when-downgrade'; f.setAttribute('scrolling', 'no'); f.loading = 'eager';
+      const f = document.createElement('iframe'); f.src = src; f.title = movie.title; f.allowFullscreen = true; f.setAttribute('allow', 'autoplay; fullscreen; encrypted-media; picture-in-picture'); f.referrerPolicy = 'no-referrer-when-downgrade'; f.setAttribute('scrolling', 'no');
       el.firstChild.appendChild(f);
     });
   }
 
-  load();
-  if (db) db.auth.onAuthStateChange((ev) => { if (movie && (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT')) setTimeout(async () => stage(await session()), 50); });
+  async function more() {
+    const { data } = await db.from('movies').select(COLS).eq('is_published', true).neq('id', movie.id).order('created_at', { ascending: false }).limit(4);
+    if (!data || !data.length) return; document.getElementById('mv-more-g').innerHTML = data.map(card).join(''); document.getElementById('mv-more').hidden = false;
+  }
+
+  /* ---------- مشاركة احترافية ---------- */
+  function wireShare() {
+    const b = document.getElementById('mv-share'); if (!b) return;
+    const link = () => `${location.origin}${location.pathname.replace(/[^/]*$/, '')}${url(movie.slug)}`;
+    const text = () => `🎬 ${movie.title}${movie.tagline ? ' — ' + movie.tagline : ''}\nشاهده على يلا رياضة 👇`;
+    b.addEventListener('click', async () => {
+      const old = document.getElementById('mv-sheet'); if (old) { old.remove(); return; }
+      const u = link(); const t = text(); const enc = encodeURIComponent;
+      const items = [
+        ['واتساب', `https://wa.me/?text=${enc(t + '\n' + u)}`, '#25d366', '<path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 9c0 3.3 2.7 6 6 6l1-1.5-2-1-1 .7a4 4 0 0 1-1.7-1.7l.7-1-1-2z"/>'],
+        ['تيليجرام', `https://t.me/share/url?url=${enc(u)}&text=${enc(t)}`, '#2aabee', '<path d="M21 4L3 11l6 2.2L18 7l-7.5 7.5V19l3-3 4.5 3z"/>'],
+        ['فيسبوك', `https://www.facebook.com/sharer/sharer.php?u=${enc(u)}`, '#1877f2', '<path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H7v4h3v7h4v-7h3l1-4h-4V8.5c0-.3.2-.5.5-.5z"/>'],
+        ['X', `https://twitter.com/intent/tweet?text=${enc(t)}&url=${enc(u)}`, '#e7e7e7', '<path fill="currentColor" stroke="none" d="M18.9 3H22l-7.2 8.2L23 21h-6.6l-5.2-6.8L5 21H2l7.7-8.8L1.5 3h6.8l4.7 6.2z"/>'],
+      ];
+      const sh = document.createElement('div'); sh.id = 'mv-sheet'; sh.className = 'mv-sheet'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-label', 'مشاركة الفيلم');
+      sh.innerHTML = `<div class="mv-sheet-bg" data-x></div><div class="mv-sheet-card"><div class="mv-sheet-grip"></div><h3>مشاركة «${bd(movie.title)}»</h3>
+        <div class="mv-sheet-row">${items.map(([n, h, c, p]) => `<a class="mv-sh-i" href="${esc(h)}" target="_blank" rel="noopener noreferrer" style="--c:${c}"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg></span><b>${n}</b></a>`).join('')}</div>
+        <div class="mv-sheet-link"><input readonly dir="ltr" value="${esc(u)}" aria-label="رابط الفيلم"><button type="button" id="mv-copy">نسخ الرابط</button></div>
+        ${navigator.share ? '<button type="button" class="mv-sheet-native" id="mv-native">مشاركة عبر تطبيقات الجهاز</button>' : ''}</div>`;
+      document.body.appendChild(sh); requestAnimationFrame(() => sh.classList.add('on'));
+      const close = () => { sh.classList.remove('on'); setTimeout(() => sh.remove(), 220); document.removeEventListener('keydown', esc2); };
+      const esc2 = (e) => { if (e.key === 'Escape') close(); }; document.addEventListener('keydown', esc2);
+      sh.addEventListener('click', (e) => { if (e.target.closest('[data-x]')) close(); });
+      sh.querySelector('#mv-copy').addEventListener('click', async (e) => { try { await navigator.clipboard.writeText(u); e.target.textContent = 'تم النسخ ✓'; } catch { sh.querySelector('input').select(); e.target.textContent = 'اضغط نسخ'; } });
+      const nb = sh.querySelector('#mv-native'); if (nb) nb.addEventListener('click', () => { navigator.share({ title: movie.title, text: t, url: u }).catch(() => {}); });
+    });
+  }
+
+  async function init() {
+    if (!db) { root.innerHTML = '<div class="mv-empty">الخدمة غير متاحة حاليًا.</div>'; return; }
+    const slug = new URLSearchParams(location.search).get('m');
+    if (slug) await detail(slug); else await list();
+  }
+  init();
+  if (db) db.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') setTimeout(async () => { if ((await session()) !== sessionOn) init(); }, 60); });
 })();
