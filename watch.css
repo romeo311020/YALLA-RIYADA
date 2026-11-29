@@ -156,3 +156,9 @@ html.ws-lock,html.ws-lock body{overflow:hidden}
 .wc-btn:disabled{background:rgba(255,255,255,.14);color:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.2)}
 @media(min-width:760px){.wc{min-height:300px}}
 @media(prefers-reduced-motion:reduce){.wc .wc-ic::after,.wc-live .wc-ic{animation:none}}
+
+/* v146: أزرار السيرفرات ظاهرة تحت المشغّل */
+.ws-srvs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.ws-srvs span{font-size:12.5px;font-weight:800;color:var(--muted)}
+.ws-srvs button{padding:8px 15px;border-radius:99px;border:1px solid color-mix(in srgb,var(--text) 18%,transparent);background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.03));color:inherit;font:inherit;font-weight:800;font-size:13px;cursor:pointer;backdrop-filter:blur(8px)}
+.ws-srvs button.on{background:linear-gradient(180deg,var(--acc),color-mix(in srgb,var(--acc) 70%,#000));color:var(--on-acc,#fff);border-color:transparent;box-shadow:0 8px 20px -10px var(--acc)}

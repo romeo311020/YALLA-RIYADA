@@ -659,8 +659,10 @@
                 <label>صورة عريضة للخلفية <small>(اختياري — لو سبتها فاضية هنستخدم البوستر)</small><input id="mv-backdrop" type="url" dir="ltr" placeholder="https://..."></label>
               </fieldset>
               <fieldset class="mvA-card"><legend><i>3</i> المشغّل</legend>
-                <label>كود المشغّل Embed <em>*</em> <small>(الصق كود &lt;iframe&gt; كامل، أو الرابط بس)</small><textarea id="mv-embed" rows="3" dir="ltr" maxlength="4000" placeholder='<iframe src="https://..."></iframe>'></textarea></label>
-                <p id="mv-embed-st" class="mvA-st">لسه ما اتحطش كود.</p>
+                <p class="mvA-st">ضيف سيرفر واحد أو أكتر. كل سيرفر ليه اسم (مثلاً «سيرفر 1» أو «جودة عالية») وكود Embed. المشاهد يبدّل بينهم من تحت المشغّل.</p>
+                <div id="mv-servers" class="mvA-srvs"></div>
+                <button type="button" class="btn outline" id="mv-addsrv">＋ إضافة سيرفر</button>
+                <input type="hidden" id="mv-embed">
               </fieldset>
               <fieldset class="mvA-card"><legend><i>4</i> الرابط</legend>
                 <label>الرابط المختصر <small>(إنجليزي — بيتعمل تلقائي من الاسم، وتقدر تعدّله)</small><input id="mv-slug" maxlength="60" pattern="[a-z0-9\-]{2,60}" dir="ltr" placeholder="7-dogs"></label>

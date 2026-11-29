@@ -215,3 +215,9 @@ main.mv-page.wrap.page{width:100%}
 @keyframes mvKenP{to{transform:scale(1.07)}}
 .mv-poster{box-shadow:0 26px 48px -18px #000,0 0 40px -12px color-mix(in srgb,var(--acc) 40%,transparent),inset 0 1px 0 rgba(255,255,255,.35)}
 @media(prefers-reduced-motion:reduce){.mv-cover-p,.mv-cover-bg{animation:none}}
+
+/* v146: أزرار السيرفرات */
+.mv-servers{width:100%;box-sizing:border-box;justify-content:center;padding-inline:12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 4px}
+.mv-sv-l{font-size:13px;font-weight:800;color:var(--muted)}
+.mv-sv{padding:8px 16px;border-radius:99px;border:1px solid color-mix(in srgb,var(--text) 18%,transparent);background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.03));color:var(--text);font:inherit;font-weight:800;font-size:13px;cursor:pointer;backdrop-filter:blur(8px);transition:.2s}
+.mv-sv.on{background:linear-gradient(180deg,var(--acc),color-mix(in srgb,var(--acc) 70%,#000));color:var(--on-acc);border-color:transparent;box-shadow:0 8px 20px -10px var(--acc)}

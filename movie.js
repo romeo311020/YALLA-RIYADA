@@ -98,17 +98,27 @@
       el.innerHTML = `<div class="mv-boot" ${bk ? `style="--mvb:url('${esc(bk)}')"` : ''}><div class="mv-ring" aria-hidden="true"></div><b id="mv-bt">نتأكد من حسابك…</b><div class="mv-prog"><i id="mv-pb"></i></div></div>`;
       const step = (t, w) => { const a = document.getElementById('mv-bt'), p = document.getElementById('mv-pb'); if (a) a.textContent = t; if (p) p.style.width = w + '%'; };
       requestAnimationFrame(() => step('نتأكد من حسابك…', 25));
-      const { data, error } = await db.from('movies').select('embed_html').eq('id', movie.id).maybeSingle();
-      const src = !error && data ? srcOf(data.embed_html) : '';
+      let q = await db.from('movies').select('embed_html,servers').eq('id', movie.id).maybeSingle();
+      if (q.error) q = await db.from('movies').select('embed_html').eq('id', movie.id).maybeSingle(); // لو عمود servers لسه مش متضاف
+      const data = q.data; const error = q.error;
+      let list = data && Array.isArray(data.servers) ? data.servers.map((x, i) => ({ name: String((x && x.name) || '').trim() || ('سيرفر ' + (i + 1)), src: https(x && x.src) })).filter((x) => x.src) : [];
+      if (!list.length && data) { const u = srcOf(data.embed_html); if (u) list = [{ name: 'سيرفر 1', src: u }]; }
+      const src = !error && list.length ? list[0].src : '';
       if (!src) { el.classList.remove('playing'); root.classList.remove('is-playing'); el.innerHTML = '<div class="mv-lock"><div class="mv-lock-in"><h2>الفيلم لسه مش جاهز للعرض</h2><p>جرّب بعد شوية.</p><button type="button" class="mv-btn" id="mv-retry">إعادة المحاولة</button></div></div>'; document.getElementById('mv-retry').addEventListener('click', stage); return; }
       step('نجهّز المشغّل…', 62);
       const frame = document.createElement('div'); frame.className = 'mv-frame'; frame.appendChild(el.firstChild.cloneNode(true)); frame.firstChild.classList.add('over'); el.innerHTML = ''; el.appendChild(frame);
-      const f = document.createElement('iframe'); f.src = src; f.title = movie.title; f.allowFullscreen = true; f.setAttribute('allow', 'autoplay; fullscreen; encrypted-media; picture-in-picture'); f.referrerPolicy = 'origin'; f.setAttribute('scrolling', 'no');
+      let cur = 0; const f = document.createElement('iframe'); f.src = src; f.title = movie.title; f.allowFullscreen = true; f.setAttribute('allow', 'autoplay; fullscreen; encrypted-media; picture-in-picture'); f.referrerPolicy = 'origin'; f.setAttribute('scrolling', 'no');
       const t0 = Date.now(); let done = false;
       const fin = () => { if (done) return; done = true; step('جاهز! استمتع بالمشاهدة 🍿', 100); setTimeout(() => { const o = frame.querySelector('.over'); if (o) { o.classList.add('out'); setTimeout(() => o.remove(), 400); } }, Math.max(500, 1200 - (Date.now() - t0))); };
       f.addEventListener('load', fin); setTimeout(fin, 9000); frame.insertBefore(f, frame.firstChild);
       const tools = document.createElement('div'); tools.className = 'mv-tools';
       tools.innerHTML = '<button type="button" class="mv-re" id="mv-fs">⛶ ملء الشاشة</button><button type="button" class="mv-re" id="mv-rl">↻ إعادة تحميل المشغّل</button><span>لو ظهرت رسالة خطأ أو الفيديو ماشتغلش، جرّب إعادة التحميل.</span>'; el.appendChild(tools);
+      if (list.length > 1) {
+        const bar = document.createElement('div'); bar.className = 'mv-servers'; bar.setAttribute('role', 'tablist'); bar.setAttribute('aria-label', 'سيرفرات المشاهدة');
+        bar.innerHTML = '<span class="mv-sv-l">السيرفر:</span>' + list.map((x, i) => `<button type="button" role="tab" class="mv-sv${i === 0 ? ' on' : ''}" data-i="${i}">${esc(x.name)}</button>`).join('');
+        bar.addEventListener('click', (e) => { const b = e.target.closest('.mv-sv'); if (!b) return; const i = Number(b.dataset.i); if (i === cur) return; cur = i; bar.querySelectorAll('.mv-sv').forEach((x) => x.classList.toggle('on', x === b)); f.src = 'about:blank'; setTimeout(() => { f.src = list[i].src; }, 120); });
+        el.insertBefore(bar, tools);
+      }
       tools.querySelector('#mv-rl').addEventListener('click', () => { const u = f.src; f.src = 'about:blank'; setTimeout(() => { f.src = u; }, 150); });
       tools.querySelector('#mv-fs').addEventListener('click', () => { const t = frame.requestFullscreen || frame.webkitRequestFullscreen; if (t) t.call(frame); else if (f.requestFullscreen) f.requestFullscreen(); });
     });

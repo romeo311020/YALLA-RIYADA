@@ -205,7 +205,9 @@
     const st = c.status === 'live' ? ['LIVE', 'live'] : c.status === 'finished' ? ['FULL TIME', 'fin'] : ['لم تبدأ', 'soon'];
     el.innerHTML = `<h2>${esc(c.title)}</h2><p class="ws-lg">${esc(c.league || '')}</p>
       <div class="ws-chips"><span class="ws-chip ${st[1]}">${st[1] === 'live' ? '<i></i>' : ''}${st[0]}</span><span class="ws-chip">${src.kind === 'live' ? 'بث مباشر' : 'ملخص المباراة'}</span></div>
-      <div class="ws-src"><span class="ws-tv">${I.tv}</span><div><b>${esc(src.channel || 'مصدر البث')}</b><small id="ws-q">الجودة: ${esc(qualityLabel(src, state.engine))}</small></div></div>`;
+      <div class="ws-src"><span class="ws-tv">${I.tv}</span><div><b>${esc(src.channel || 'مصدر البث')}</b><small id="ws-q">الجودة: ${esc(qualityLabel(src, state.engine))}</small></div></div>`
+      + (state.sources.length > 1 ? `<div class="ws-srvs" role="tablist" aria-label="السيرفرات"><span>السيرفر:</span>${state.sources.map((x, i) => `<button type="button" role="tab" data-sv="${i}" class="${i === state.index ? 'on' : ''}">${x.kind === 'live' && state.sources.some((y) => y.kind !== 'live') ? '🔴 ' : x.kind !== 'live' && state.sources.some((y) => y.kind === 'live') ? '▶ ' : ''}${esc(x.channel || ('سيرفر ' + (i + 1)))}</button>`).join('')}</div>` : '');
+    if (!el.dataset.svb) { el.dataset.svb = '1'; el.addEventListener('click', (e) => { const b = e.target.closest('[data-sv]'); if (b) play(Number(b.dataset.sv)); }); }
   }
   async function play(i) {
     const src = state.sources[i]; if (!src) return;

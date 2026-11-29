@@ -34,3 +34,9 @@
 .mvA-card label>input,.mvA-card label>textarea{flex:1 0 100%}
 .mvA-2 label{align-content:start}
 #mv-ptitle,#mv-pmeta{unicode-bidi:plaintext}
+
+.mvA-srvs{display:grid;gap:10px}
+.mvA-srv{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--text) 3%,var(--panel))}
+.mvA-srv-h{display:flex;align-items:center;justify-content:space-between}
+.mvA-x{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+.mvA-x:hover{color:#ef4444;border-color:#ef4444}
