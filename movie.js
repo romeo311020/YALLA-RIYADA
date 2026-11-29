@@ -86,31 +86,16 @@
     if (!data || !data.length) return; document.getElementById('mv-more-g').innerHTML = data.map(card).join(''); document.getElementById('mv-more').hidden = false;
   }
 
-  /* ---------- مشاركة احترافية ---------- */
+  /* ---------- المشاركة: نفس كارت المشاركة بتاع الموقع (صورة + بوست) ---------- */
   function wireShare() {
     const b = document.getElementById('mv-share'); if (!b) return;
-    const link = () => `${location.origin}${location.pathname.replace(/[^/]*$/, '')}${url(movie.slug)}`;
-    const text = () => `🎬 ${movie.title}${movie.tagline ? ' — ' + movie.tagline : ''}\nشاهده على يلا رياضة 👇`;
-    b.addEventListener('click', async () => {
-      const old = document.getElementById('mv-sheet'); if (old) { old.remove(); return; }
-      const u = link(); const t = text(); const enc = encodeURIComponent;
-      const items = [
-        ['واتساب', `https://wa.me/?text=${enc(t + '\n' + u)}`, '#25d366', '<path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 9c0 3.3 2.7 6 6 6l1-1.5-2-1-1 .7a4 4 0 0 1-1.7-1.7l.7-1-1-2z"/>'],
-        ['تيليجرام', `https://t.me/share/url?url=${enc(u)}&text=${enc(t)}`, '#2aabee', '<path d="M21 4L3 11l6 2.2L18 7l-7.5 7.5V19l3-3 4.5 3z"/>'],
-        ['فيسبوك', `https://www.facebook.com/sharer/sharer.php?u=${enc(u)}`, '#1877f2', '<path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H7v4h3v7h4v-7h3l1-4h-4V8.5c0-.3.2-.5.5-.5z"/>'],
-        ['X', `https://twitter.com/intent/tweet?text=${enc(t)}&url=${enc(u)}`, '#e7e7e7', '<path fill="currentColor" stroke="none" d="M18.9 3H22l-7.2 8.2L23 21h-6.6l-5.2-6.8L5 21H2l7.7-8.8L1.5 3h6.8l4.7 6.2z"/>'],
-      ];
-      const sh = document.createElement('div'); sh.id = 'mv-sheet'; sh.className = 'mv-sheet'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-label', 'مشاركة الفيلم');
-      sh.innerHTML = `<div class="mv-sheet-bg" data-x></div><div class="mv-sheet-card"><div class="mv-sheet-grip"></div><h3>مشاركة «${bd(movie.title)}»</h3>
-        <div class="mv-sheet-row">${items.map(([n, h, c, p]) => `<a class="mv-sh-i" href="${esc(h)}" target="_blank" rel="noopener noreferrer" style="--c:${c}"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg></span><b>${n}</b></a>`).join('')}</div>
-        <div class="mv-sheet-link"><input readonly dir="ltr" value="${esc(u)}" aria-label="رابط الفيلم"><button type="button" id="mv-copy">نسخ الرابط</button></div>
-        ${navigator.share ? '<button type="button" class="mv-sheet-native" id="mv-native">مشاركة عبر تطبيقات الجهاز</button>' : ''}</div>`;
-      document.body.appendChild(sh); requestAnimationFrame(() => sh.classList.add('on'));
-      const close = () => { sh.classList.remove('on'); setTimeout(() => sh.remove(), 220); document.removeEventListener('keydown', esc2); };
-      const esc2 = (e) => { if (e.key === 'Escape') close(); }; document.addEventListener('keydown', esc2);
-      sh.addEventListener('click', (e) => { if (e.target.closest('[data-x]')) close(); });
-      sh.querySelector('#mv-copy').addEventListener('click', async (e) => { try { await navigator.clipboard.writeText(u); e.target.textContent = 'تم النسخ ✓'; } catch { sh.querySelector('input').select(); e.target.textContent = 'اضغط نسخ'; } });
-      const nb = sh.querySelector('#mv-native'); if (nb) nb.addEventListener('click', () => { navigator.share({ title: movie.title, text: t, url: u }).catch(() => {}); });
+    b.addEventListener('click', () => {
+      const u = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}${url(movie.slug)}`;
+      const iso = (x) => '\u2068' + x + '\u2069'; // عزل الاتجاه عشان الأرقام والإنجليزي ما يتلخبطوش على الصورة
+      const sub = [movie.year && nAr(movie.year), dur(movie.duration_min), genres(movie.genre).slice(0, 2).join('، ')].filter(Boolean).map(iso).join('  •  ');
+      const d = { type: 'movie', title: iso(movie.title), tag: 'فيلم - شاهده على يلا رياضة', sub, image: https(movie.poster_url) || https(movie.backdrop_url), url: u, text: `🎬 ${movie.title}${movie.tagline ? ' — ' + movie.tagline : ''}` };
+      if (window.yrShareImage) window.yrShareImage(d);
+      else if (navigator.share) navigator.share({ title: movie.title, url: u }).catch(() => {});
     });
   }
 

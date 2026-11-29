@@ -353,6 +353,7 @@
   function postText(d) {
     const u = d.url;
     if (d.type === 'match') return `⚽ ${d.home.name} × ${d.away.name}\n${d.score ? '🔢 النتيجة: ' + d.score.replace(/\s/g, '') : '🕒 ' + (d.when || '')}\n\n📺 تابع المباراة وكل التفاصيل على ${SITE} 👇\n${u}\n\n#يلا_رياضة`;
+    if (d.type === 'movie') return `${d.text || '🎬 ' + d.title}\n\n🍿 شاهده على ${SITE} (للأعضاء المسجّلين) 👇\n${u}\n\n#يلا_رياضة`;
     if (d.type === 'result') return `⚽ ${d.home.name} ${d.score} ${d.away.name}\n${d.league || ''}\n\n📊 كل الإحصائيات على ${SITE} 👇\n${u}\n\n#يلا_رياضة`;
     if (d.type === 'standings') return `🏆 ${d.title} — جدول الترتيب\n${(d.rows || []).slice(0, 5).map((r) => `${r.rank}. ${r.name} — ${r.points} نقطة`).join('\n')}\n\n📊 الترتيب كامل على ${SITE} 👇\n${u}\n\n#يلا_رياضة`;
     if (d.type === 'scorers') return `⚽ هدافو ${d.title}\n${(d.rows || []).slice(0, 5).map((r) => `${r.rank}. ${r.name} — ${r.goals} هدف`).join('\n')}\n\n📲 كل التفاصيل على ${SITE} 👇\n${u}\n\n#يلا_رياضة`;
