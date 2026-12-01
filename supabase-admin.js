@@ -93,6 +93,7 @@
   const loaded = new Set();
   const loaders = {
     movies: () => window.yrMoviesAdmin && window.yrMoviesAdmin.load(),
+    ticker: () => window.yrTickerAdmin && window.yrTickerAdmin.load(),
     overview: () => loadOverview(),
     stats: () => loadStats(),
     matches: () => loadMatches(),
@@ -196,6 +197,7 @@
     news: ['الأخبار', 'اكتب أخبارًا حصرية وضمّن منشورات X وإنستجرام وتيك توك ويوتيوب.'],
     users: ['المستخدمون', 'إدارة الحسابات والصلاحيات والحظر.'],
     audit: ['السجل', 'آخر عمليات المسؤولين.'],
+    ticker: ['الشريط العاجل', 'أخبار عاجلة بتتكتب أعلى الموقع.'],
     movies: ['الأفلام', 'إضافة فيلم وكود المشغّل (للمسجّلين فقط).'],
   };
   function openTab(name) {

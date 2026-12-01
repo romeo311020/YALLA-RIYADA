@@ -321,3 +321,6 @@ window.yrShareBloom = function (d) {
 };
 
 ;(function(){var l=function(){var s=document.createElement('script');s.src='ads.js';s.defer=true;document.body.appendChild(s)};if(document.readyState==='complete')l();else window.addEventListener('load',l)})();
+
+/* شريط الأخبار العاجلة (v149) */
+;(function(){try{if(/admin/.test(location.pathname))return;var l=document.createElement('link');l.rel='stylesheet';l.href='ticker.css';document.head.appendChild(l);var s=document.createElement('script');s.src='ticker.js';s.defer=true;document.body.appendChild(s)}catch(e){}})();

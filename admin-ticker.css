@@ -1,0 +1,11 @@
+.tk-admin{display:grid;gap:12px}
+.tk-form{display:grid;grid-template-columns:2fr 1.2fr auto;gap:8px}
+.tk-form input{padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;min-width:0}
+.tk-list{display:grid;gap:8px}
+.tk-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}
+.tk-row.off{opacity:.55}
+.tk-row b{display:block;font-size:14px;overflow-wrap:anywhere}
+.tk-row small{color:var(--muted);direction:ltr;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tk-acts{display:flex;gap:6px;flex-wrap:wrap}
+.tk-acts .btn{min-height:32px;padding:4px 10px;font-size:12px}
+@media(max-width:720px){.tk-form{grid-template-columns:1fr}.tk-row{grid-template-columns:1fr}}

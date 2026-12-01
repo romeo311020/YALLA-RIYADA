@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="admin.css">
   <link rel="stylesheet" href="admin-movies.css">
+  <link rel="stylesheet" href="admin-ticker.css">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="يلا رياضة"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="robots" content="noindex,nofollow"></head>
 <body class="adm">
   <div id="shared-header"></div>
@@ -53,6 +54,7 @@
         <button type="button" class="atab" role="tab" data-atab="pushtargets" aria-selected="false"><i class="ti" aria-hidden="true">🎯</i>فرق ولاعبو الإشعارات</button>
         <span class="nav-label">المحتوى والمتجر</span>
         <button type="button" class="atab" role="tab" data-atab="news" aria-selected="false"><i class="ti" aria-hidden="true">📰</i>الأخبار</button>
+        <button type="button" class="atab" role="tab" data-atab="ticker" aria-selected="false"><i class="ti" aria-hidden="true">🔴</i>الشريط العاجل</button>
         <button type="button" class="atab" role="tab" data-atab="movies" aria-selected="false"><i class="ti" aria-hidden="true">🎬</i>الأفلام</button>
         <button type="button" class="atab" role="tab" data-atab="transfers" aria-selected="false"><i class="ti" aria-hidden="true">🔄</i>الانتقالات</button>
         <button type="button" class="atab" role="tab" data-atab="ads" aria-selected="false"><i class="ti" aria-hidden="true">📣</i>الإعلانات</button>
@@ -641,6 +643,19 @@
           <div id="ad-list"></div>
         </div>
       </section>
+      <section class="admin-pane" id="pane-ticker" role="tabpanel" hidden>
+        <div class="panel tk-admin">
+          <h2>الشريط العاجل</h2>
+          <p class="note">الأخبار اللي هنا بتظهر في شريط أعلى كل صفحات الموقع، وبتتكتب حرف حرف واحد ورا التاني. لازم تشغّل ملف <b>sql/supabase-ticker.sql</b> مرة واحدة في Supabase.</p>
+          <form id="tk-form" class="tk-form">
+            <input id="tk-text" maxlength="200" required placeholder="اكتب الخبر العاجل (حتى 200 حرف)">
+            <input id="tk-link" dir="ltr" maxlength="300" placeholder="رابط الخبر (اختياري) — https://... أو article.html?id=..">
+            <button class="btn" type="submit">＋ إضافة</button>
+          </form>
+          <p id="tk-msg" class="note"></p>
+          <div id="tk-list" class="tk-list"></div>
+        </div>
+      </section>
       <section class="admin-pane" id="pane-movies" role="tabpanel" hidden>
         <div class="mvA">
           <div class="mvA-intro"><b>إزاي تضيف فيلم؟</b><ol><li>اكتب بيانات الفيلم.</li><li>حط رابط البوستر.</li><li>الصق كود المشغّل (Embed).</li><li>اضغط <b>«حفظ ونشر»</b>.</li></ol><p>الفيلم بيظهر للمسجّلين بس، وكود المشغّل مش بيظهر للزوار.</p></div>
@@ -798,5 +813,6 @@
   <script src="richtext.js"></script>
   <script src="supabase-admin.js"></script>
   <script src="admin-movies.js"></script>
+  <script src="admin-ticker.js"></script>
 <script src="install.js" defer></script></body>
 </html>

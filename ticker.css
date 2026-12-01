@@ -1,0 +1,16 @@
+/* شريط الأخبار العاجلة — v149 */
+#yr-ticker{display:flex;align-items:stretch;gap:0;height:38px;background:color-mix(in srgb,var(--bg) 90%,#000);border-bottom:1px solid var(--line);font-size:13px;overflow:hidden;position:relative;z-index:35}
+#yr-ticker .tk-lab{flex:none;display:flex;align-items:center;gap:7px;padding:0 14px;background:linear-gradient(180deg,#ef4444,#b91c1c);color:#fff;font-weight:900;font-size:12.5px;letter-spacing:0;position:relative}
+#yr-ticker .tk-lab i{width:7px;height:7px;border-radius:50%;background:#fff;animation:tkPulse 1.2s ease-in-out infinite}
+#yr-ticker .tk-lab::after{content:"";position:absolute;inset-block:0;inset-inline-end:-9px;width:18px;background:inherit;transform:skewX(-14deg);z-index:-1}
+#yr-ticker .tk-txt{flex:1;min-width:0;display:flex;align-items:center;padding-inline:18px 12px;font-weight:700;color:var(--text)}
+#yr-ticker .tk-txt a,#yr-ticker .tk-txt span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:100%}
+#yr-ticker .tk-txt a:hover{color:var(--acc)}
+#yr-ticker .tk-caret{display:inline-block;width:2px;height:1.1em;margin-inline-start:3px;background:var(--acc);vertical-align:-2px;animation:tkBlink .8s steps(1) infinite}
+#yr-ticker .tk-n{flex:none;display:flex;align-items:center;padding-inline:12px;color:var(--muted);font-size:11.5px;font-weight:800;border-inline-start:1px solid var(--line)}
+#yr-ticker .tk-x{flex:none;width:34px;border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:14px}
+#yr-ticker .tk-x:hover{color:var(--text)}
+@keyframes tkBlink{50%{opacity:0}}
+@keyframes tkPulse{50%{opacity:.35;transform:scale(.7)}}
+@media(max-width:620px){#yr-ticker{height:34px;font-size:12px}#yr-ticker .tk-lab{padding:0 10px}#yr-ticker .tk-txt{padding-inline:14px 8px}#yr-ticker .tk-n{display:none}}
+@media(prefers-reduced-motion:reduce){#yr-ticker .tk-caret,#yr-ticker .tk-lab i{animation:none}}
