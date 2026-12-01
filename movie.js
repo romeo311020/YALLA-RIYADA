@@ -98,8 +98,9 @@
       el.innerHTML = `<div class="mv-boot" ${bk ? `style="--mvb:url('${esc(bk)}')"` : ''}><div class="mv-ring" aria-hidden="true"></div><b id="mv-bt">نتأكد من حسابك…</b><div class="mv-prog"><i id="mv-pb"></i></div></div>`;
       const step = (t, w) => { const a = document.getElementById('mv-bt'), p = document.getElementById('mv-pb'); if (a) a.textContent = t; if (p) p.style.width = w + '%'; };
       requestAnimationFrame(() => step('نتأكد من حسابك…', 25));
-      let q = await db.from('movies').select('embed_html,servers').eq('id', movie.id).maybeSingle();
-      if (q.error) q = await db.from('movies').select('embed_html').eq('id', movie.id).maybeSingle(); // لو عمود servers لسه مش متضاف
+      let q = await db.from('movies').select('embed_html,servers,download_url').eq('id', movie.id).maybeSingle();
+      if (q.error) q = await db.from('movies').select('embed_html,servers').eq('id', movie.id).maybeSingle();
+      if (q.error) q = await db.from('movies').select('embed_html').eq('id', movie.id).maybeSingle(); // لو الأعمدة الجديدة لسه مش متضافة
       const data = q.data; const error = q.error;
       let list = data && Array.isArray(data.servers) ? data.servers.map((x, i) => ({ name: String((x && x.name) || '').trim() || ('سيرفر ' + (i + 1)), src: https(x && x.src) })).filter((x) => x.src) : [];
       if (!list.length && data) { const u = srcOf(data.embed_html); if (u) list = [{ name: 'سيرفر 1', src: u }]; }
@@ -117,8 +118,10 @@
         const bar = document.createElement('div'); bar.className = 'mv-servers'; bar.setAttribute('role', 'tablist'); bar.setAttribute('aria-label', 'سيرفرات المشاهدة');
         bar.innerHTML = '<span class="mv-sv-l">السيرفر:</span>' + list.map((x, i) => `<button type="button" role="tab" class="mv-sv${i === 0 ? ' on' : ''}" data-i="${i}">${esc(x.name)}</button>`).join('');
         bar.addEventListener('click', (e) => { const b = e.target.closest('.mv-sv'); if (!b) return; const i = Number(b.dataset.i); if (i === cur) return; cur = i; bar.querySelectorAll('.mv-sv').forEach((x) => x.classList.toggle('on', x === b)); f.src = 'about:blank'; setTimeout(() => { f.src = list[i].src; }, 120); });
-        el.insertBefore(bar, tools);
+        el.insertBefore(bar, frame);
       }
+      const dl = https(data && data.download_url);
+      if (dl) { const a = document.createElement('a'); a.className = 'mv-re mv-dl'; a.href = dl; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.setAttribute('download', ''); a.innerHTML = '⬇ تحميل الفيلم'; tools.insertBefore(a, tools.firstChild); }
       tools.querySelector('#mv-rl').addEventListener('click', () => { const u = f.src; f.src = 'about:blank'; setTimeout(() => { f.src = u; }, 150); });
       tools.querySelector('#mv-fs').addEventListener('click', () => { const t = frame.requestFullscreen || frame.webkitRequestFullscreen; if (t) t.call(frame); else if (f.requestFullscreen) f.requestFullscreen(); });
     });

@@ -221,3 +221,20 @@ main.mv-page.wrap.page{width:100%}
 .mv-sv-l{font-size:13px;font-weight:800;color:var(--muted)}
 .mv-sv{padding:8px 16px;border-radius:99px;border:1px solid color-mix(in srgb,var(--text) 18%,transparent);background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.03));color:var(--text);font:inherit;font-weight:800;font-size:13px;cursor:pointer;backdrop-filter:blur(8px);transition:.2s}
 .mv-sv.on{background:linear-gradient(180deg,var(--acc),color-mix(in srgb,var(--acc) 70%,#000));color:var(--on-acc);border-color:transparent;box-shadow:0 8px 20px -10px var(--acc)}
+
+.mv-dl{background:linear-gradient(180deg,var(--acc),color-mix(in srgb,var(--acc) 70%,#000))!important;color:var(--on-acc)!important;border-color:transparent!important;text-decoration:none;display:inline-flex;align-items:center;gap:6px;font-weight:900}
+
+/* ===== v147: موبايل — هيرو سينمائي بملء العرض + كروت أحلى ===== */
+@media(max-width:620px){
+  .mv-feat{aspect-ratio:3/4.1;border-radius:26px;border:1px solid rgba(255,255,255,.22);box-shadow:0 30px 60px -28px #000,0 0 40px -16px var(--acc)}
+  .mv-feat-in{position:absolute;inset:0;padding:0;display:block}
+  .mv-feat-p{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;box-shadow:none;aspect-ratio:auto;object-position:top center}
+  .mv-feat::after{background:linear-gradient(180deg,rgba(0,0,0,.18) 0,transparent 30%,rgba(0,0,0,.35) 55%,rgba(0,0,0,.9) 100%)}
+  .mv-feat-t{position:absolute;inset-inline:12px;bottom:12px;padding:16px 14px;border-radius:22px;background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.4);justify-items:center;text-align:center;gap:8px}
+  .mv-feat-t h2{font-size:26px}
+  .mv-feat-t p{-webkit-line-clamp:2;font-size:13.5px;line-height:1.7}
+  .mv-feat-t .mv-new{position:absolute;top:-14px;inset-inline-start:14px}
+  .mv-feat-go{width:100%;justify-content:center;min-height:48px;margin-top:2px}
+  .mv-feat:hover .mv-feat-p{transform:none}
+  .mv-servers{margin:10px 0 8px}
+}

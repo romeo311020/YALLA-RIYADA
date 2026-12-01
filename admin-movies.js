@@ -6,7 +6,7 @@
   const say = (m, bad) => { const e = $('mv-msg'); e.textContent = m || ''; e.style.color = bad ? '#ef4444' : ''; };
   const srcOf = (raw) => { const s = String(raw || '').trim(); const m = s.match(/src\s*=\s*["']([^"']+)["']/i); return https(m ? m[1].replace(/&amp;/g, '&') : s); };
   let rows = []; let slugTouched = false;
-  const F = { title: 'mv-title', slug: 'mv-slug', tagline: 'mv-tagline', description: 'mv-desc', genre: 'mv-genre', age_rating: 'mv-age', poster_url: 'mv-poster', backdrop_url: 'mv-backdrop' };
+  const F = { title: 'mv-title', slug: 'mv-slug', tagline: 'mv-tagline', description: 'mv-desc', genre: 'mv-genre', age_rating: 'mv-age', poster_url: 'mv-poster', backdrop_url: 'mv-backdrop', download_url: 'mv-dl' };
   const slugify = (t) => { const x = String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50); return x.length >= 2 ? x : ''; };
 
   /* ----- السيرفرات: صفوف (اسم + كود) ----- */
@@ -50,7 +50,7 @@
     if (pub && miss.length) { say('ناقص عشان تنشر: ' + miss.join('، '), true); return; }
     if (!$('mv-title').value.trim() || !/^[a-z0-9-]{2,60}$/.test($('mv-slug').value.trim())) { say('اكتب اسم الفيلم والرابط المختصر على الأقل.', true); return; }
     say('جارٍ الحفظ…');
-    const rec = { title: $('mv-title').value.trim(), slug: $('mv-slug').value.trim().toLowerCase(), tagline: $('mv-tagline').value.trim(), description: $('mv-desc').value.trim(), genre: $('mv-genre').value.trim(), age_rating: $('mv-age').value.trim(), poster_url: $('mv-poster').value.trim(), backdrop_url: $('mv-backdrop').value.trim(), embed_html: (servers().find((x) => x.src) || {}).src || '', servers: servers().filter((x) => x.src).map((x) => ({ name: x.name.slice(0, 40), src: x.src })), year: $('mv-year').value ? Number($('mv-year').value) : null, duration_min: $('mv-dur').value ? Number($('mv-dur').value) : null, is_published: pub };
+    const rec = { title: $('mv-title').value.trim(), slug: $('mv-slug').value.trim().toLowerCase(), tagline: $('mv-tagline').value.trim(), description: $('mv-desc').value.trim(), genre: $('mv-genre').value.trim(), age_rating: $('mv-age').value.trim(), poster_url: $('mv-poster').value.trim(), backdrop_url: $('mv-backdrop').value.trim(), download_url: https($('mv-dl').value) || '', embed_html: (servers().find((x) => x.src) || {}).src || '', servers: servers().filter((x) => x.src).map((x) => ({ name: x.name.slice(0, 40), src: x.src })), year: $('mv-year').value ? Number($('mv-year').value) : null, duration_min: $('mv-dur').value ? Number($('mv-dur').value) : null, is_published: pub };
     const id = $('mv-id').value; const r = id ? await db.from('movies').update(rec).eq('id', id).select('id').maybeSingle() : await db.from('movies').insert(rec).select('id').maybeSingle();
     if (r.error) { say('تعذر الحفظ: ' + (/duplicate/.test(r.error.message) ? 'الرابط المختصر مستخدم قبل كده، غيّره.' : /row-level|permission/.test(r.error.message) ? 'مفيش صلاحية — ادخل بحساب المسؤول.' : r.error.message), true); return; }
     say(pub ? 'تم الحفظ والنشر ✅' : 'تم الحفظ كمسودة ✅'); if (!id) fill(null); await load();
