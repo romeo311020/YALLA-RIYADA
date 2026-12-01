@@ -1,5 +1,5 @@
 /* يلا رياضة — هوية أبيض وأسود. الألوان كلها متغيّرات في الأعلى: غيّرها من هنا فقط. */
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Lalezar&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Cairo:wght@600;700;800;900&family=Lalezar&display=swap');
 
 :root{
   --bg:#06100b; --bg2:#0a1811; --panel:#0e1c15; --panel2:#142a1f; --line:#1f3a2b;
@@ -1835,4 +1835,34 @@ button:active:not(:disabled){transform:scale(.97)}
   .yrnp-bar.yrnp-bar{padding:8px 10px}
   .results-count{margin:2px 0 0}
   .page-matches .wrap>*{scroll-margin-top:70px}
+}
+
+/* ===== v148 هوية أنضف: خط أوضح + أحجام أصغر + مسافات أهدى ===== */
+body{font-family:'IBM Plex Sans Arabic',Cairo,'Segoe UI',Tahoma,Arial,sans-serif;font-size:14.5px;line-height:1.65;font-weight:400;letter-spacing:0;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3,h4,.brand b,.mhero h1,.sec-title{font-family:Cairo,'IBM Plex Sans Arabic',sans-serif;letter-spacing:0}
+h1{font-size:clamp(24px,3.4vw,38px);line-height:1.25}
+h2{font-size:clamp(17px,2.2vw,21px)}
+h3{font-size:16px}
+.sub{font-size:14.5px}
+.note{font-size:12px}
+.page{padding-block:24px 48px}
+.wrap{width:min(1080px,calc(100% - 28px))}
+.btn{min-height:40px;padding:7px 16px;border-radius:11px;font-size:13.5px;font-weight:700}
+.icon-btn{width:38px;height:38px;border-radius:11px;font-size:16px}
+.header nav{font-size:13px}
+.brand b{font-size:16px}
+.tag{font-size:10.5px;padding:1px 9px}
+.back{font-size:13px}
+@media(max-width:620px){
+  body{font-size:14px}
+  h1{font-size:23px}
+  .page{padding-block:14px 90px}
+  .wrap{width:calc(100% - 24px)}
+  .tabbar{padding:4px 4px calc(4px + env(safe-area-inset-bottom))!important}
+  .tabbar a,.tabbar .tab{font-size:10.5px}
+  .tabbar svg{width:20px;height:20px}
+  .btn{min-height:38px;font-size:13px}
+  .match.mx{border-radius:16px}
+  .mv-feat-t h2{font-size:22px}
+  .mv-head1 h1{font-size:22px}
 }
