@@ -35,8 +35,8 @@
   }
   const cover = (c, img, x, y, w, h) => { const r = Math.max(w / img.width, h / img.height); const iw = img.width * r, ih = img.height * r; c.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); };
   const contain = (c, img, x, y, w, h) => { const r = Math.min(w / img.width, h / img.height); const iw = img.width * r, ih = img.height * r; c.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); };
-  const font = (w, s) => `${w} ${s}px Cairo, Tahoma, "Segoe UI", sans-serif`;
-  const nAr = (v) => String(v).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+  const font = (w, s) => `${w} ${s}px "Abd Elrady Pro", Cairo, Tahoma, "Segoe UI", sans-serif`;
+  const nAr = (v) => String(v).replace(/\d/g, (d) => d);
 
   function pill(c, text, xRight, y, th, fill, color, size = 30) {
     text = String(text).replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, '').trim();
@@ -312,7 +312,7 @@
   async function draw(cv, d, o) {
     const [W, H] = FMT[o.fmt] || FMT.post; cv.width = W; cv.height = H; const th = THEMES[o.theme] || THEMES.night;
     const c = cv.getContext('2d'); c.direction = 'rtl'; c.textAlign = 'right';
-    try { await document.fonts.load('900 60px Cairo'); await document.fonts.load('700 30px Cairo'); } catch { /* خط النظام */ }
+    try { await document.fonts.load('700 60px "Abd Elrady Pro"'); await document.fonts.load('400 30px "Abd Elrady Pro"'); await document.fonts.load('900 60px Cairo'); await document.fonts.load('700 30px Cairo'); } catch { /* خط النظام */ }
     if (DATA.includes(d.type)) { await drawData(c, W, H, d, o, th); return; }
     if (o.style !== 'classic') { await drawPro(c, W, H, d, o, th); return; }
     bgFor(c, W, H, th); const PH = H - FOOT;
@@ -328,7 +328,7 @@
       c.fillStyle = th.t; c.textAlign = 'center'; c.font = font(900, 52);
       [[d.home, W * 0.8], [d.away, W * 0.2]].forEach(([t, x]) => { const ls = wrap(c, (t && t.name) || '', 330, 2); ls.forEach((l, i) => c.fillText(l, x, cy + R + 80 + i * 62)); });
       c.direction = 'ltr'; c.textAlign = 'center';
-      if (d.score) { c.font = '900 140px "Segoe UI", Cairo, Arial'; c.fillStyle = th.t; c.fillText(d.score, W / 2, cy + 50); }
+      if (d.score) { c.font = '900 140px "Abd Elrady Pro", Cairo, Arial'; c.fillStyle = th.t; c.fillText(d.score, W / 2, cy + 50); }
       else { c.direction = 'rtl'; c.font = font(900, 84); c.fillStyle = th.a; c.fillText(d.time || 'VS', W / 2, cy + 30); }
       c.direction = 'rtl'; if (d.when) { c.font = font(700, 36); c.fillStyle = th.mute; c.textAlign = 'center'; c.fillText(d.when, W / 2, cy + R + 270); c.textAlign = 'right'; }
       if (o.fmt === 'story' && d.title) { c.font = font(900, 54); c.fillStyle = th.t; wrap(c, d.title, W - 160, 2).forEach((l, i) => c.fillText(l, W / 2, PH - 220 + i * 70)); }

@@ -19,7 +19,7 @@
     d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
     return d.toISOString().slice(0, 16);
   };
-  const fmt = (value) => value ? new Date(value).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', dateStyle: 'medium', timeStyle: 'short' }) : '—';
+  const fmt = (value) => value ? new Date(value).toLocaleString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', dateStyle: 'medium', timeStyle: 'short' }) : '—';
   const cairoDate = (offset) => {
     const v = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()).map(({ type, value }) => [type, value]));
     return new Date(Date.UTC(Number(v.year), Number(v.month) - 1, Number(v.day) + offset)).toISOString().slice(0, 10);
@@ -243,7 +243,7 @@
     });
     $('sv-count').textContent = `${list.length} من ${svRows.length}`;
     $('sv-list').innerHTML = list.length ? list.map((o) => { const s = o.s; const sc = s.home_score != null && s.away_score != null ? `${s.home_score} - ${s.away_score}` : '—';
-      return `<article class="sv-item"><div class="sv-main"><strong>${esc(ar(s.home_team))} × ${esc(ar(s.away_team))}</strong><small>${esc(s.league_label || s.league || '')} · ${s.kickoff ? esc(new Date(s.kickoff).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) : 'بدون موعد'}</small></div><span class="sv-st sv-${esc(s.status || 'scheduled')}">${esc(SV_ST[s.status] || 'لم تبدأ')}</span><b class="sv-sc">${esc(sc)}</b><button type="button" class="btn outline" data-sv-edit="${esc(o.fixture_id)}">✏️ تعديل</button></article>`; }).join('') : '<p class="note">مفيش مباريات محفوظة بالشكل ده. احفظ مباريات من تاب «المباريات المهمة».</p>';
+      return `<article class="sv-item"><div class="sv-main"><strong>${esc(ar(s.home_team))} × ${esc(ar(s.away_team))}</strong><small>${esc(s.league_label || s.league || '')} · ${s.kickoff ? esc(new Date(s.kickoff).toLocaleString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) : 'بدون موعد'}</small></div><span class="sv-st sv-${esc(s.status || 'scheduled')}">${esc(SV_ST[s.status] || 'لم تبدأ')}</span><b class="sv-sc">${esc(sc)}</b><button type="button" class="btn outline" data-sv-edit="${esc(o.fixture_id)}">✏️ تعديل</button></article>`; }).join('') : '<p class="note">مفيش مباريات محفوظة بالشكل ده. احفظ مباريات من تاب «المباريات المهمة».</p>';
   }
   $('sv-q').addEventListener('input', svRender); $('sv-f').addEventListener('change', svRender);
   $('sv-list').addEventListener('click', (e) => {
@@ -371,7 +371,7 @@
   }
 
   /* ======================== الإحصائيات والتقارير ======================== */
-  const nAr = (n) => Number(n || 0).toLocaleString('ar-EG');
+  const nAr = (n) => Number(n || 0).toLocaleString('ar-EG-u-nu-latn');
   const dayKey = (d) => { const x = new Date(d); return new Date(x.getTime() + 2 * 3600e3).toISOString().slice(0, 10); }; // بتوقيت القاهرة تقريبًا
   const lastDays = (n) => Array.from({ length: n }, (_, i) => dayKey(Date.now() - (n - 1 - i) * 864e5));
   function bars(days, map, unit = '') {
@@ -618,9 +618,9 @@
     const keys = new Set(); tmList.forEach((t) => { if (t.en) keys.add(normQ(t.en)); if (t.ar) keys.add(normQ(t.ar)); });
     return [f.home_team, f.away_team].some((n) => n && (keys.has(normQ(n)) || keys.has(normQ(ar(n)))));
   };
-  const impDayLabel = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
+  const impDayLabel = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' });
   const impCount = () => { const n = $('imp-list').querySelectorAll('input[type=checkbox]:checked').length; $('imp-count').textContent = `${n} محددة`; };
-  const impTime = (k) => (k ? new Date(k).toLocaleTimeString('ar-EG', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' }) : '');
+  const impTime = (k) => (k ? new Date(k).toLocaleTimeString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' }) : '');
   async function loadImportant() {
     if (!$('imp-date').value) $('imp-date').value = cairoDate(0);
     if (!tmList.length) await loadTopTeamsAdmin();
@@ -630,7 +630,7 @@
     const data = (all || []).filter((o) => o.snapshot);
     impSavedMap = new Map(data.map((o) => [Number(o.fixture_id), o]));
     const rows = (data || []).slice().sort((a, b) => String(a.snapshot?.kickoff || '').localeCompare(String(b.snapshot?.kickoff || '')));
-    $('imp-saved').innerHTML = rows.length ? rows.map((o) => { const s = o.snapshot || {}; return `<article class="admin-list-item"><div><strong>${esc(ar(s.home_team))} × ${esc(ar(s.away_team))}</strong><small>${esc(s.league_label || s.league || '')} · ${s.kickoff ? esc(new Date(s.kickoff).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) : ''}</small></div><div class="row"><button type="button" class="btn outline" data-imp-ov="${esc(o.fixture_id)}">🛠️ تعديل</button><button type="button" class="btn outline" data-imp-lu="${esc(o.fixture_id)}">📋 تشكيلة وأحداث</button><button type="button" class="btn outline" data-imp-del="${esc(o.fixture_id)}">إزالة من المهمة</button></div></article>`; }).join('') : '<p class="note">لسه مفيش مباريات محفوظة. حمّل مباريات واحفظ المهم منها.</p>';
+    $('imp-saved').innerHTML = rows.length ? rows.map((o) => { const s = o.snapshot || {}; return `<article class="admin-list-item"><div><strong>${esc(ar(s.home_team))} × ${esc(ar(s.away_team))}</strong><small>${esc(s.league_label || s.league || '')} · ${s.kickoff ? esc(new Date(s.kickoff).toLocaleString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) : ''}</small></div><div class="row"><button type="button" class="btn outline" data-imp-ov="${esc(o.fixture_id)}">🛠️ تعديل</button><button type="button" class="btn outline" data-imp-lu="${esc(o.fixture_id)}">📋 تشكيلة وأحداث</button><button type="button" class="btn outline" data-imp-del="${esc(o.fixture_id)}">إزالة من المهمة</button></div></article>`; }).join('') : '<p class="note">لسه مفيش مباريات محفوظة. حمّل مباريات واحفظ المهم منها.</p>';
   }
   $('imp-saved').addEventListener('click', async (e) => {
     const bo = e.target.closest('[data-imp-ov]'); const bl = e.target.closest('[data-imp-lu]'); const b = e.target.closest('[data-imp-del]');
@@ -817,7 +817,7 @@
     if (error) { $('ad-list').innerHTML = ''; say('ad-msg', /site_ads|relation/.test(error.message) ? 'شغّل ملف supabase-ads.sql في Supabase الأول.' : error.message); return; }
     adCache = data || [];
     const T = { image: '🖼️ صورة', video: '🎬 فيديو', youtube: '▶️ يوتيوب' };
-    $('ad-list').innerHTML = adCache.length ? adCache.map((a) => `<article class="admin-list-item"><div><strong>${esc(a.title)} · ${esc(T[a.media_type] || a.media_type)} ${a.active ? '' : '(متوقف)'}</strong><small>👁️ ${Number(a.impressions).toLocaleString('ar-EG')} مشاهدة · 👆 ${Number(a.clicks).toLocaleString('ar-EG')} نقرة${a.impressions ? ' (' + (a.clicks / a.impressions * 100).toFixed(1) + '%)' : ''} · ${esc(a.pages)}</small></div><div class="row"><button class="btn outline" type="button" data-ad-edit="${esc(a.id)}">تعديل</button><button class="btn outline" type="button" data-ad-tg="${esc(a.id)}">${a.active ? 'إيقاف' : 'تشغيل'}</button><button class="btn outline" type="button" data-ad-del="${esc(a.id)}">حذف</button></div></article>`).join('') : '<p class="note">مفيش إعلانات لسه.</p>';
+    $('ad-list').innerHTML = adCache.length ? adCache.map((a) => `<article class="admin-list-item"><div><strong>${esc(a.title)} · ${esc(T[a.media_type] || a.media_type)} ${a.active ? '' : '(متوقف)'}</strong><small>👁️ ${Number(a.impressions).toLocaleString('ar-EG-u-nu-latn')} مشاهدة · 👆 ${Number(a.clicks).toLocaleString('ar-EG-u-nu-latn')} نقرة${a.impressions ? ' (' + (a.clicks / a.impressions * 100).toFixed(1) + '%)' : ''} · ${esc(a.pages)}</small></div><div class="row"><button class="btn outline" type="button" data-ad-edit="${esc(a.id)}">تعديل</button><button class="btn outline" type="button" data-ad-tg="${esc(a.id)}">${a.active ? 'إيقاف' : 'تشغيل'}</button><button class="btn outline" type="button" data-ad-del="${esc(a.id)}">حذف</button></div></article>`).join('') : '<p class="note">مفيش إعلانات لسه.</p>';
   }
   $('ad-reset')?.addEventListener('click', adReset);
   $('ad-form')?.addEventListener('submit', async (e) => {
@@ -986,7 +986,7 @@
   /* ---------- نسخة كاملة من المباراة (تشكيلة + أحداث + إحصائيات) تتحفظ مع المباراة ---------- */
   let snap = null; // { fixture_id, home_id, away_id, events, lineups, stats, info, manual, saved_at }
   const snapSummary = (s) => !s ? 'لا يوجد. اختر مباراة من القائمة أعلاه لحفظ التشكيلة والأحداث والإحصائيات مع المباراة.'
-    : `تشكيلة ${(s.lineups || []).length ? '✓' : '✗'} · أحداث ${(s.events || []).length ? `✓ (${s.events.length})` : '✗'} · إحصائيات ${Object.keys(s.stats || {}).length ? '✓' : '✗'} · معلومات ${s.info && Object.keys(s.info).length ? '✓' : '✗'}${s.saved_at ? ` · آخر تحديث ${new Date(s.saved_at).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', dateStyle: 'short', timeStyle: 'short' })}` : ''}`;
+    : `تشكيلة ${(s.lineups || []).length ? '✓' : '✗'} · أحداث ${(s.events || []).length ? `✓ (${s.events.length})` : '✗'} · إحصائيات ${Object.keys(s.stats || {}).length ? '✓' : '✗'} · معلومات ${s.info && Object.keys(s.info).length ? '✓' : '✗'}${s.saved_at ? ` · آخر تحديث ${new Date(s.saved_at).toLocaleString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', dateStyle: 'short', timeStyle: 'short' })}` : ''}`;
   const paintSnap = () => { $('match-snap-status').textContent = snapSummary(snap); $('match-snap-refresh').hidden = !snap?.fixture_id; };
   async function pullSnapshot(fid) {
     const res = await callFn('football-matches', { action: 'fixture', sport: 'football', fixtureId: Number(fid) });
@@ -1096,7 +1096,7 @@
     $('wa-count').textContent = `${list.length} من ${waRows.length}`;
     host.innerHTML = list.length ? list.map((s) => { const n = waNames.get(Number(s.fixture_id)) || {};
       const host2 = (() => { try { return new URL(s.url).hostname.replace(/^www\./, ''); } catch { return s.url; } })();
-      return `<article class="sv-item wa-item"><div class="sv-main"><strong>${esc(n.t || `مباراة رقم ${s.fixture_id}`)}</strong><small>${s.kind === 'live' ? '🔴 بث مباشر' : '🎬 ملخص'} · ${esc(wsType[s.src_type] || s.src_type)}${s.channel ? ' · ' + esc(s.channel) : ''}${s.is_default ? ' · افتراضي' : ''} · <span dir="ltr">${esc(host2)}</span>${n.k ? ' · ' + esc(new Date(n.k).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) : ''}</small></div><span class="sv-st ${s.active ? 'sv-finished' : 'sv-postponed'}">${s.active ? 'مفعّل' : 'معطّل'}</span><div class="wa-btns"><button type="button" class="btn outline" data-wa-play="${esc(s.id)}">▶ تجربة</button><button type="button" class="btn outline" data-wa-edit="${esc(s.id)}">✏️ تعديل</button><button type="button" class="btn outline" data-wa-toggle="${esc(s.id)}">${s.active ? 'تعطيل' : 'تفعيل'}</button><button type="button" class="btn danger" data-wa-del="${esc(s.id)}">حذف</button></div></article>`; }).join('') : '<p class="note">مفيش بث مضاف بالشكل ده.</p>';
+      return `<article class="sv-item wa-item"><div class="sv-main"><strong>${esc(n.t || `مباراة رقم ${s.fixture_id}`)}</strong><small>${s.kind === 'live' ? '🔴 بث مباشر' : '🎬 ملخص'} · ${esc(wsType[s.src_type] || s.src_type)}${s.channel ? ' · ' + esc(s.channel) : ''}${s.is_default ? ' · افتراضي' : ''} · <span dir="ltr">${esc(host2)}</span>${n.k ? ' · ' + esc(new Date(n.k).toLocaleString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) : ''}</small></div><span class="sv-st ${s.active ? 'sv-finished' : 'sv-postponed'}">${s.active ? 'مفعّل' : 'معطّل'}</span><div class="wa-btns"><button type="button" class="btn outline" data-wa-play="${esc(s.id)}">▶ تجربة</button><button type="button" class="btn outline" data-wa-edit="${esc(s.id)}">✏️ تعديل</button><button type="button" class="btn outline" data-wa-toggle="${esc(s.id)}">${s.active ? 'تعطيل' : 'تفعيل'}</button><button type="button" class="btn danger" data-wa-del="${esc(s.id)}">حذف</button></div></article>`; }).join('') : '<p class="note">مفيش بث مضاف بالشكل ده.</p>';
   }
   $('wa-q').addEventListener('input', waRender); $('wa-f').addEventListener('change', waRender);
   $('wa-list').addEventListener('click', async (e) => {
@@ -1298,14 +1298,14 @@
     refreshOrdersBadge();
     ordersCache = data || []; const rows = filterOrders(ordersCache);
     const money = rows.filter((o) => o.status !== 'cancelled').reduce((t, o) => t + Number(o.total || 0), 0);
-    $('orders-sum').textContent = rows.length ? `${nAr(rows.length)} طلب · إجمالي المبيعات (من غير الملغي): ${money.toLocaleString('ar-EG')} ج.م` : '';
+    $('orders-sum').textContent = rows.length ? `${nAr(rows.length)} طلب · إجمالي المبيعات (من غير الملغي): ${money.toLocaleString('ar-EG-u-nu-latn')} ج.م` : '';
     host.innerHTML = rows.map((o) => `<article class="order-item st-${esc(o.status)}">
       <div class="order-head"><strong>#${esc(o.order_no)} · ${esc(o.product_name)} × ${esc(o.quantity)}</strong><span class="tag">${esc(ORDER_STATUS[o.status] || o.status)}</span></div>
       <p class="order-meta">حساب العميل: <a dir="ltr" href="mailto:${esc(o.user_email)}">${esc(o.user_email || 'غير متاح')}</a></p>
       <p class="order-meta">${esc(o.customer_name)} · <a dir="ltr" href="tel:${esc(o.phone)}">${esc(o.phone)}</a> · <a href="https://wa.me/${esc(String(o.phone).replace(/^0/, '20').replace(/\D/g, ''))}" target="_blank" rel="noopener noreferrer">واتساب</a></p>
       <p class="order-meta">${esc([o.city, o.address].filter(Boolean).join('، '))}</p>
       ${o.notes ? `<p class="order-meta">ملاحظات العميل: ${esc(o.notes)}</p>` : ''}
-      <p class="order-meta">${o.total != null ? `الإجمالي: ${esc(Number(o.total).toLocaleString('ar-EG'))} ج.م · ` : ''}${esc(fmt(o.created_at))}</p>
+      <p class="order-meta">${o.total != null ? `الإجمالي: ${esc(Number(o.total).toLocaleString('ar-EG-u-nu-latn'))} ج.م · ` : ''}${esc(fmt(o.created_at))}</p>
       <div class="row"><select data-order-status="${esc(o.id)}" aria-label="حالة الطلب">${Object.entries(ORDER_STATUS).map(([k, v]) => `<option value="${k}"${k === o.status ? ' selected' : ''}>${v}</option>`).join('')}</select>
       <input data-order-note="${esc(o.id)}" value="${esc(o.admin_note)}" maxlength="300" placeholder="ملاحظة داخلية" aria-label="ملاحظة داخلية">
       <button type="button" class="btn outline" data-save-order="${esc(o.id)}">حفظ</button><button type="button" class="btn outline" data-delete-order="${esc(o.id)}">حذف</button></div></article>`).join('') || '<p class="note">لا توجد طلبات.</p>';
@@ -1529,7 +1529,7 @@
     const { data, error } = await client.from('push_target_requests').select('id,kind,name,created_at').eq('status', 'pending').order('created_at');
     if (error) { box.innerHTML = /push_target_requests|relation/.test(error.message) ? '<p class="note">لتفعيل طلبات المستخدمين شغّل ملف supabase-push-requests.sql في Supabase.</p>' : ''; return; }
     if (!data?.length) { box.innerHTML = ''; return; }
-    box.innerHTML = `<div class="ptr-wrap"><h3>🕓 طلبات إضافة (${data.length})</h3>${data.map((r) => `<article class="admin-list-item ptr-item" data-rid="${esc(r.id)}"><div><strong>${r.kind === 'team' ? '👕 فريق' : '⚽ لاعب'} · ${esc(r.name)}</strong><small>${new Date(r.created_at).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' })}</small></div><div class="ptr-fields"><input data-f="ar" maxlength="80" value="${esc(r.name)}" placeholder="الاسم بالعربي" aria-label="الاسم بالعربي"><input data-f="en" dir="ltr" maxlength="80" placeholder="English name (as in the API)" aria-label="الاسم بالإنجليزي"></div><div class="row"><button type="button" class="btn primary" data-ptr-ok="${esc(r.id)}">✓ موافق</button><button type="button" class="btn outline" data-ptr-no="${esc(r.id)}">رفض</button></div></article>`).join('')}</div>`;
+    box.innerHTML = `<div class="ptr-wrap"><h3>🕓 طلبات إضافة (${data.length})</h3>${data.map((r) => `<article class="admin-list-item ptr-item" data-rid="${esc(r.id)}"><div><strong>${r.kind === 'team' ? '👕 فريق' : '⚽ لاعب'} · ${esc(r.name)}</strong><small>${new Date(r.created_at).toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long' })}</small></div><div class="ptr-fields"><input data-f="ar" maxlength="80" value="${esc(r.name)}" placeholder="الاسم بالعربي" aria-label="الاسم بالعربي"><input data-f="en" dir="ltr" maxlength="80" placeholder="English name (as in the API)" aria-label="الاسم بالإنجليزي"></div><div class="row"><button type="button" class="btn primary" data-ptr-ok="${esc(r.id)}">✓ موافق</button><button type="button" class="btn outline" data-ptr-no="${esc(r.id)}">رفض</button></div></article>`).join('')}</div>`;
   }
   $('ptr-box')?.addEventListener('click', async (e) => {
     const ok = e.target.closest('[data-ptr-ok]'); const no = e.target.closest('[data-ptr-no]'); if (!ok && !no) return;

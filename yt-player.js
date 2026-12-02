@@ -45,8 +45,8 @@
         <div class="yr-seek"><div class="yr-track"><div class="yr-buf"></div><div class="yr-prog"></div><div class="yr-knob"></div></div></div>
         <div class="yr-row">
           <button type="button" class="yr-btn main b-play" aria-label="تشغيل">${IC.play}</button>
-          <button type="button" class="yr-btn b-back" aria-label="رجوع ١٠ ثواني">${IC.back}</button>
-          <button type="button" class="yr-btn b-fwd" aria-label="تقديم ١٠ ثواني">${IC.fwd}</button>
+          <button type="button" class="yr-btn b-back" aria-label="رجوع 10 ثواني">${IC.back}</button>
+          <button type="button" class="yr-btn b-fwd" aria-label="تقديم 10 ثواني">${IC.fwd}</button>
           <div class="yr-vol"><button type="button" class="yr-btn b-mute" aria-label="الصوت">${IC.vol}</button><input class="b-vol" type="range" min="0" max="100" value="100" aria-label="مستوى الصوت"></div>
           <span class="yr-time">0:00 / 0:00</span><span class="yr-live">● مباشر</span><span class="yr-sp"></span>
           <button type="button" class="yr-btn yr-speed b-speed" aria-label="السرعة">1×</button>

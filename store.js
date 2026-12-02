@@ -9,7 +9,7 @@
   const soon = $('coming-soon');
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const https = (u) => { try { const x = new URL(u); return x.protocol === 'https:' ? x.href : ''; } catch { return ''; } };
-  const price = (p) => (p == null || p === '' ? '' : `${Number(p).toLocaleString('ar-EG')} ج.م`);
+  const price = (p) => (p == null || p === '' ? '' : `${Number(p).toLocaleString('ar-EG-u-nu-latn')} ج.م`);
   const showSoon = () => { root.hidden = true; root.removeAttribute('aria-busy'); if (soon) soon.hidden = false; };
 
   async function storeOpen() {
@@ -46,7 +46,7 @@
       if (state.sort === 'low') rows = rows.slice().sort((x, y) => priceOf(x) - priceOf(y));
       else if (state.sort === 'high') rows = rows.slice().sort((x, y) => (y.price == null ? -1 : Number(y.price)) - (x.price == null ? -1 : Number(x.price)));
       else if (state.sort === 'name') rows = rows.slice().sort((x, y) => String(x.name).localeCompare(String(y.name), 'ar'));
-      count.textContent = rows.length ? `${rows.length.toLocaleString('ar-EG')} منتج` : '';
+      count.textContent = rows.length ? `${rows.length.toLocaleString('ar-EG-u-nu-latn')} منتج` : '';
       grid.innerHTML = rows.map((p, i) => {
         const img = https(p.image_url);
         return `<a class="product-card" style="--i:${Math.min(i, 11)}" href="product.html?id=${encodeURIComponent(p.id)}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : '<div class="product-ph" aria-hidden="true">◈</div>'}

@@ -16,8 +16,8 @@
     return new Date(Date.UTC(Number(v.year), Number(v.month) - 1, Number(v.day) + offset)).toISOString().slice(0, 10);
   };
   const cairoDay = (value) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(value));
-  const formatDate = (value) => value ? new Date(value).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', dateStyle: 'medium', timeStyle: 'short' }) : 'الموعد لم يحدد';
-  const formatTime = (value) => value ? new Date(value).toLocaleTimeString('ar-EG', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' }) : '—';
+  const formatDate = (value) => value ? new Date(value).toLocaleString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', dateStyle: 'medium', timeStyle: 'short' }) : 'الموعد لم يحدد';
+  const formatTime = (value) => value ? new Date(value).toLocaleTimeString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' }) : '—';
   const SPORT_ICON = { football: '⚽', basketball: '🏀' };
   const SPORT_NAME = { football: 'كرة القدم', basketball: 'كرة السلة' };
 
@@ -322,7 +322,7 @@
   const posAr = (p) => (p ? POS_AR[p] || p : '');
   const unitAr = (v) => String(v || '').replace(/\s*cm\b/i, ' سم').replace(/\s*kg\b/i, ' كجم');
   const dash = (v) => (v == null || v === '' || v === 0 ? '—' : v);
-  const fmtBirth = (d) => (d ? new Date(d).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
+  const fmtBirth = (d) => (d ? new Date(d).toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
 
   let lastFocus = null;
   const closeModal = () => { const m = document.querySelector('.pmodal'); if (m) { m.remove(); document.body.classList.remove('modal-open'); lastFocus?.focus?.(); } };
@@ -469,7 +469,7 @@
         const el = $('tab-lineup'); if (!el || !pr || !pr.home?.lineup || !pr.away?.lineup) return;
         const mk = (t, x) => ({ team_id: t, formation: x.lineup.formation || '', coach: x.lineup.coach || '', start: x.lineup.start, subs: [] });
         const res2 = { ...res, lineups: [mk(m.home_id, pr.home), mk(m.away_id, pr.away)] };
-        const dt = (x) => x.from ? new Date(x.from.date).toLocaleDateString('ar-EG', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short' }) : '';
+        const dt = (x) => x.from ? new Date(x.from.date).toLocaleDateString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short' }) : '';
         const html = renderLineup(m, res2);
         if (/empty-note/.test(html)) return;
         el.innerHTML = `<div class="lu-pred"><span class="lu-pred-b">تشكيلة متوقعة</span><p>مش رسمية — دي التشكيلة الأساسية اللي لعب بيها كل فريق في آخر مباراة له (${escapeHtml(tn(m.home_team))}: ${dt(pr.home)} · ${escapeHtml(tn(m.away_team))}: ${dt(pr.away)}). بتتبدّل أوتوماتيك لما التشكيلة الرسمية تتعلن.</p></div><div class="lu-predicted">${html}</div>`;
@@ -549,9 +549,9 @@
         strip.dataset.built = '1';
         strip.innerHTML = Array.from({ length: 15 }, (_, i) => i - 7).map((o) => {
           const d = new Date(`${localDate(o)}T12:00:00Z`);
-          const wk = o === 0 ? 'اليوم' : o === -1 ? 'أمس' : o === 1 ? 'غدًا' : d.toLocaleDateString('ar-EG', { weekday: 'long', timeZone: 'UTC' });
-          const num = d.toLocaleDateString('ar-EG', { day: 'numeric', timeZone: 'UTC' });
-          const mon = d.toLocaleDateString('ar-EG', { month: 'short', timeZone: 'UTC' });
+          const wk = o === 0 ? 'اليوم' : o === -1 ? 'أمس' : o === 1 ? 'غدًا' : d.toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', timeZone: 'UTC' });
+          const num = d.toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', timeZone: 'UTC' });
+          const mon = d.toLocaleDateString('ar-EG-u-nu-latn', { month: 'short', timeZone: 'UTC' });
           return `<button type="button" class="dchip${o === 0 ? ' is-today' : ''}" data-off="${o}"><small>${wk}</small><b>${num}</b><em>${mon}</em></button>`;
         }).join('');
       }
@@ -602,7 +602,7 @@
     const renderSeg = () => {
       const box = $('st-seg'); if (!box) return;
       const list = all(); const c = { all: list.length, live: 0, up: 0, fin: 0 }; list.forEach((m) => { c[stOf(m)] += 1; });
-      box.innerHTML = [['all', 'الكل'], ['live', 'مباشرة'], ['up', 'قادمة'], ['fin', 'منتهية']].map(([k, l]) => `<button type="button" data-st="${k}" class="${k === 'live' ? 'is-live' : ''}" aria-pressed="${state.st === k}">${k === 'live' ? '<i class="ld" aria-hidden="true"></i>' : ''}<span>${l}</span><em>${c[k].toLocaleString('ar-EG')}</em></button>`).join('');
+      box.innerHTML = [['all', 'الكل'], ['live', 'مباشرة'], ['up', 'قادمة'], ['fin', 'منتهية']].map(([k, l]) => `<button type="button" data-st="${k}" class="${k === 'live' ? 'is-live' : ''}" aria-pressed="${state.st === k}">${k === 'live' ? '<i class="ld" aria-hidden="true"></i>' : ''}<span>${l}</span><em>${c[k].toLocaleString('ar-EG-u-nu-latn')}</em></button>`).join('');
     };
     const render = () => {
       paintControls(); renderChips(); renderSeg();
@@ -887,9 +887,9 @@
     const root = $('team-root');
     const id = Number(new URLSearchParams(location.search).get('id'));
     const isTeam = page === 'team.html';
-    const fmtDay = (v) => new Date(v).toLocaleDateString('ar-EG', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short' });
-    const fmtTime = (v) => new Date(v).toLocaleTimeString('ar-EG', { timeZone: 'Africa/Cairo', hour: 'numeric', minute: '2-digit', hour12: true });
-    const nAr = (n) => (n == null || n === '' ? '—' : Number(n).toLocaleString('ar-EG'));
+    const fmtDay = (v) => new Date(v).toLocaleDateString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short' });
+    const fmtTime = (v) => new Date(v).toLocaleTimeString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', hour: 'numeric', minute: '2-digit', hour12: true });
+    const nAr = (n) => (n == null || n === '' ? '—' : Number(n).toLocaleString('ar-EG-u-nu-latn'));
     const setTitle = (t) => { const e = $('tp-ttl'); if (e) e.textContent = t; };
     const tile = (ico, v, k) => `<div class="tp-t"><b>${escapeHtml(v)}</b><span>${k}</span></div>`;
     const bindTabs = () => {

@@ -5,12 +5,12 @@
   const $ = (s, r = document) => r.querySelector(s);
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const https = (u) => { try { const x = new URL(u); return x.protocol === 'https:' ? x.href : ''; } catch { return ''; } };
-  const nAr = (n) => Number(n).toLocaleString('ar-EG');
+  const nAr = (n) => Number(n).toLocaleString('ar-EG-u-nu-latn');
   const tn = (n) => (window.YR_NAMES ? window.YR_NAMES.team(n) : n);
   const ico = (n) => (window.yrIco ? window.yrIco(n) : '');
   const MAXG = 20;
   const crest = (name, logo) => `<span class="pq-cr">${https(logo) ? `<img src="${esc(https(logo))}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '⚽'}</span><b>${esc(tn(name))}</b>`;
-  const dtf = (iso, o) => { try { return new Date(iso).toLocaleString('ar-EG', { ...o, timeZone: 'Africa/Cairo' }); } catch { return ''; } };
+  const dtf = (iso, o) => { try { return new Date(iso).toLocaleString('ar-EG-u-nu-latn', { ...o, timeZone: 'Africa/Cairo' }); } catch { return ''; } };
   const when = (iso) => dtf(iso, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
   const cairoDay = (off = 0) => new Date(Date.now() + off * 864e5).toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
   const missing = (e) => /relation|schema|function|does not exist|could not find/i.test(e?.message || '');
@@ -44,7 +44,7 @@
         </div>
         <div class="pq-score" aria-label="النتيجة المتوقعة">
           <div class="pq-st"><button type="button" class="pq-b" data-k="h-" aria-label="قلّل أهداف ${esc(HN)}">−</button><output>${nAr(h)}</output><button type="button" class="pq-b" data-k="h+" aria-label="زوّد أهداف ${esc(HN)}">+</button></div>
-          <span class="pq-hint">النتيجة الدقيقة = ٥ نقاط</span>
+          <span class="pq-hint">النتيجة الدقيقة = 5 نقاط</span>
           <div class="pq-st"><button type="button" class="pq-b" data-k="a-" aria-label="قلّل أهداف ${esc(AN)}">−</button><output>${nAr(a)}</output><button type="button" class="pq-b" data-k="a+" aria-label="زوّد أهداف ${esc(AN)}">+</button></div>
         </div>
         <button type="button" class="pq-save${clean ? ' ok' : ''}" ${clean ? 'disabled' : ''}>${clean ? ico('check') + ' تم حفظ توقعك' : (saved ? 'حدّث التوقع' : 'حفظ التوقع') + ' ' + ico('check')}</button>

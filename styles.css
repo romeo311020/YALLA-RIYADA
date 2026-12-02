@@ -1,5 +1,7 @@
 /* يلا رياضة — هوية أبيض وأسود. الألوان كلها متغيّرات في الأعلى: غيّرها من هنا فقط. */
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Cairo:wght@600;700;800;900&family=Lalezar&display=swap');
+@font-face{font-family:'Abd Elrady Pro';src:url('Abd_Elrady_Pro_Regular.otf') format('opentype');font-weight:100 500;font-style:normal;font-display:swap}
+@font-face{font-family:'Abd Elrady Pro';src:url('Abd_Elrady_Pro_Bold.otf') format('opentype');font-weight:600 900;font-style:normal;font-display:swap}
 
 :root{
   --bg:#06100b; --bg2:#0a1811; --panel:#0e1c15; --panel2:#142a1f; --line:#1f3a2b;
@@ -15,7 +17,7 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);
-  font-family:Cairo,'Segoe UI',Tahoma,Arial,sans-serif;line-height:1.7;
+  font-family:'Abd Elrady Pro',Cairo,'Segoe UI',Tahoma,Arial,sans-serif;line-height:1.7;
   touch-action:manipulation;overflow-x:hidden}
 a{color:inherit;text-decoration:none}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -1030,7 +1032,7 @@ a.news-card{color:inherit;display:block}
 .yr-top{position:absolute;inset:0 0 auto 0;z-index:4;padding:12px 14px 40px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;background:linear-gradient(180deg,rgba(0,0,0,.65),transparent);pointer-events:none;transition:opacity .35s}
 .yr-logo{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:5px 10px 5px 8px}
 .yr-logo svg{width:34px;height:34px;border-radius:9px}
-.yr-logo b{font-family:Lalezar,Cairo,sans-serif;font-size:22px;line-height:1;font-weight:400;letter-spacing:.3px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.7),0 0 18px rgba(198,255,61,.35)}
+.yr-logo b{font-family:'Abd Elrady Pro',Cairo,sans-serif;font-size:22px;line-height:1;font-weight:700;letter-spacing:.3px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.7),0 0 18px rgba(198,255,61,.35)}
 .yr-logo small{display:block;margin-top:2px;font-size:9px;letter-spacing:2px;color:#b7c4bb;font-weight:700}
 .yr-title{font-size:14px;font-weight:700;opacity:.9;text-shadow:0 1px 6px #000;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
@@ -1073,7 +1075,7 @@ a.news-card{color:inherit;display:block}
 .yr-live{display:none;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#fff;background:#e5383b;border-radius:8px;padding:3px 9px}
 .yr-toast{position:absolute;top:50%;left:50%;z-index:7;transform:translate(-50%,-50%);background:rgba(0,0,0,.7);padding:8px 16px;border-radius:12px;font-weight:800;opacity:0;transition:opacity .2s;pointer-events:none}
 .yr-toast.on{opacity:1}
-.yr-player{color:#fff;font-family:Cairo,"Segoe UI",Tahoma,Arial,sans-serif}.yr-player *{color:inherit}.yr-player .yr-btn.main{color:#000}.yr-player .yr-time{color:#dfe8e2}.yr-player .yr-load small{color:#b7c4bb}.yr-player .yr-big span{color:#000}.yr-player input{accent-color:#c6ff3d}
+.yr-player{color:#fff;font-family:'Abd Elrady Pro',Cairo,"Segoe UI",Tahoma,Arial,sans-serif}.yr-player *{color:inherit}.yr-player .yr-btn.main{color:#000}.yr-player .yr-time{color:#dfe8e2}.yr-player .yr-load small{color:#b7c4bb}.yr-player .yr-big span{color:#000}.yr-player input{accent-color:#c6ff3d}
 
 /* ===== v41: تضمين منشورات المنصات داخل الخبر ===== */
 .emb{margin:22px auto;max-width:560px;display:flex;justify-content:center;border-radius:16px;overflow:hidden}
@@ -1838,8 +1840,8 @@ button:active:not(:disabled){transform:scale(.97)}
 }
 
 /* ===== v148 هوية أنضف: خط أوضح + أحجام أصغر + مسافات أهدى ===== */
-body{font-family:'IBM Plex Sans Arabic',Cairo,'Segoe UI',Tahoma,Arial,sans-serif;font-size:14.5px;line-height:1.65;font-weight:400;letter-spacing:0;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-h1,h2,h3,h4,.brand b,.mhero h1,.sec-title{font-family:Cairo,'IBM Plex Sans Arabic',sans-serif;letter-spacing:0}
+body{font-family:'Abd Elrady Pro','IBM Plex Sans Arabic',Cairo,'Segoe UI',Tahoma,Arial,sans-serif;font-size:14.5px;line-height:1.65;font-weight:400;letter-spacing:0;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3,h4,.brand b,.mhero h1,.sec-title{font-family:'Abd Elrady Pro',Cairo,'IBM Plex Sans Arabic',sans-serif;letter-spacing:0}
 h1{font-size:clamp(24px,3.4vw,38px);line-height:1.25}
 h2{font-size:clamp(17px,2.2vw,21px)}
 h3{font-size:16px}
@@ -1881,3 +1883,7 @@ h1 em{text-decoration-color:var(--acc2)}
 html{background:var(--bg)}
 body,body.page-match,body.tp-page{background:var(--page-bg)!important;background-attachment:fixed!important}
 footer.footer{background:color-mix(in srgb,var(--bg2) 60%,transparent)}
+
+/* v152 خط الموقع: Abd Elrady Pro + أرقام إنجليزي */
+body,button,input,select,textarea{font-variant-numeric:lining-nums;font-feature-settings:'lnum' 1}
+button,input,select,textarea{font-family:inherit}

@@ -73,3 +73,15 @@
   const end = () => { if (--n > 0) return; n = 0; clearTimeout(show); clearInterval(tm); if (!bar || !bar.classList.contains('on')) return; set(1); setTimeout(() => { bar.classList.remove('on'); setTimeout(() => set(0), 300); }, 220); };
   window.yrBar = { begin, end, wrap: (pr) => { begin(); return Promise.resolve(pr).finally(end); } };
 })();
+
+/* ربط الشريط بطلبات Supabase تلقائيًا: أول 15 ثانية من فتح الصفحة، أو بعد لمسة/ضغطة المستخدم (من غير ما يومّض مع التحديث التلقائي) */
+(() => {
+  if (!window.fetch || window.__yrBarFetch) return; window.__yrBarFetch = true;
+  const t0 = Date.now(); let lastTap = 0; const f0 = window.fetch.bind(window);
+  ['pointerdown', 'keydown'].forEach((e) => addEventListener(e, () => { lastTap = Date.now(); }, { capture: true, passive: true }));
+  window.fetch = (input, init) => {
+    let u = ''; try { u = typeof input === 'string' ? input : input.url || ''; } catch { /* تجاهل */ }
+    const track = /\.supabase\.co\/(functions|rest)\//.test(u) && window.yrBar && (Date.now() - t0 < 15000 || Date.now() - lastTap < 4000);
+    return track ? window.yrBar.wrap(f0(input, init)) : f0(input, init);
+  };
+})();

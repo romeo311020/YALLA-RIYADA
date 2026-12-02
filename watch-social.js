@@ -12,7 +12,7 @@
     dots: S('<circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/>'),
   };
   const num = (n) => { n = Number(n) || 0; return n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K' : String(n); };
-  const ago = (d) => { const s = Math.max(0, (Date.now() - new Date(d).getTime()) / 1000); if (s < 60) return 'الآن'; const m = s / 60; if (m < 60) return `منذ ${Math.floor(m)} د`; const h = m / 60; if (h < 24) return `منذ ${Math.floor(h)} س`; const dd = h / 24; if (dd < 30) return `منذ ${Math.floor(dd)} يوم`; return new Date(d).toLocaleDateString('ar-EG'); };
+  const ago = (d) => { const s = Math.max(0, (Date.now() - new Date(d).getTime()) / 1000); if (s < 60) return 'الآن'; const m = s / 60; if (m < 60) return `منذ ${Math.floor(m)} د`; const h = m / 60; if (h < 24) return `منذ ${Math.floor(h)} س`; const dd = h / 24; if (dd < 30) return `منذ ${Math.floor(dd)} يوم`; return new Date(d).toLocaleDateString('ar-EG-u-nu-latn'); };
   const avatar = (name, url) => { const u = (() => { try { const x = new URL(url || ''); return x.protocol === 'https:' ? x.href : ''; } catch { return ''; } })(); return `<span class="wsc-av">${u ? `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : esc(String(name || '؟').trim().charAt(0).toUpperCase())}</span>`; };
   const deviceKey = () => { try { let k = localStorage.getItem('yr-dk'); if (!k) { k = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); localStorage.setItem('yr-dk', k); } return k; } catch { return ''; } };
 

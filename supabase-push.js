@@ -4,7 +4,7 @@
   const db = window.yrSupabase; const host = document.getElementById('my-notifs');
   if (!db || !host) return;
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const nAr = (n) => Number(n).toLocaleString('ar-EG');
+  const nAr = (n) => Number(n).toLocaleString('ar-EG-u-nu-latn');
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;

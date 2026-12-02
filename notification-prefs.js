@@ -4,7 +4,7 @@
   const db = window.yrSupabase; const host = document.getElementById('pf-root');
   if (!db || !host) return;
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const nAr = (n) => Number(n).toLocaleString('ar-EG');
+  const nAr = (n) => Number(n).toLocaleString('ar-EG-u-nu-latn');
   const sv = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
   const I = { ok: sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), plus: sv('<path d="M12 5v14M5 12h14"/>'), search: sv('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>') };
   const KIND = {

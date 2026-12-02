@@ -4,8 +4,8 @@
   const db = window.yrSupabase; const host = document.getElementById('pl'); if (!db || !host) return;
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const https = (u) => { try { const x = new URL(u); return x.protocol === 'https:' ? x.href : ''; } catch { return ''; } };
-  const nAr = (n) => Number(n).toLocaleString('ar-EG');
-  const date = (d) => { try { return new Date(d + 'T12:00:00').toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }); } catch { return ''; } };
+  const nAr = (n) => Number(n).toLocaleString('ar-EG-u-nu-latn');
+  const date = (d) => { try { return new Date(d + 'T12:00:00').toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }); } catch { return ''; } };
   const I = (n) => (window.yrIco ? window.yrIco(n) : '');
   const STL = { official: ['check', 'رسمي'], advanced: ['fire', 'مفاوضات متقدمة'], rumor: ['chat', 'إشاعة'], loan: ['loan', 'إعارة'], free: ['free', 'انتقال حر'], extended: ['pen', 'تجديد عقد'] };
   const ST = new Proxy({}, { get: (_, k) => (STL[k] ? `${I(STL[k][0])} ${STL[k][1]}` : '') });

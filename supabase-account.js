@@ -101,7 +101,7 @@
     const providers = providersOf(user);
     $('profile-provider').textContent = providers.includes('google') ? 'حساب Google' : 'حساب بالبريد الإلكتروني';
     $('profile-since').textContent = user.created_at
-      ? `عضو منذ ${new Date(user.created_at).toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' })}`
+      ? `عضو منذ ${new Date(user.created_at).toLocaleDateString('ar-EG-u-nu-latn', { month: 'long', year: 'numeric' })}`
       : '';
     const hasPassword = providers.includes('email');
     $('password-block').hidden = !hasPassword;
@@ -263,7 +263,7 @@
     const { data, error } = await db.from('orders').select('order_no,product_name,quantity,total,status,created_at').order('created_at', { ascending: false }).limit(20);
     const st = document.getElementById('st-orders'); if (st) st.textContent = error ? '–' : String((data || []).length);
     if (error || !data?.length) { host.innerHTML = error ? '' : '<div class="ac-empty"><i aria-hidden="true">🛍️</i><b>مفيش طلبات لسه</b><p class="note">أول ما تطلب من المتجر هتلاقيها هنا.</p><a class="btn primary" href="store.html">روح للمتجر</a></div>'; return; }
-    host.innerHTML = `<div class="follow-box my-orders"><div class="follow-head"><span class="kicker">MY ORDERS</span><h3>طلباتي</h3></div>${data.map((o) => `<div class="my-order st-${o.status}"><div><b>#${o.order_no} · ${escapeHtml(o.product_name)} × ${o.quantity}</b><small>${new Date(o.created_at).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' })}${o.total != null ? ` · ${Number(o.total).toLocaleString('ar-EG')} ج.م` : ''}</small></div><span class="tag">${ST[o.status] || o.status}</span></div>`).join('')}</div>`;
+    host.innerHTML = `<div class="follow-box my-orders"><div class="follow-head"><span class="kicker">MY ORDERS</span><h3>طلباتي</h3></div>${data.map((o) => `<div class="my-order st-${o.status}"><div><b>#${o.order_no} · ${escapeHtml(o.product_name)} × ${o.quantity}</b><small>${new Date(o.created_at).toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long' })}${o.total != null ? ` · ${Number(o.total).toLocaleString('ar-EG-u-nu-latn')} ج.م` : ''}</small></div><span class="tag">${ST[o.status] || o.status}</span></div>`).join('')}</div>`;
   };
   const escapeHtml = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const loadStats = async (user) => {

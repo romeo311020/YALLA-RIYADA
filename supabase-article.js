@@ -5,7 +5,7 @@
   if (!host) return;
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const https = (v) => { try { const u = new URL(v); return u.protocol === 'https:' ? u.href : ''; } catch { return ''; } };
-  const fdate = (v) => v ? new Date(v).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', dateStyle: 'long', timeStyle: 'short' }) : '';
+  const fdate = (v) => v ? new Date(v).toLocaleString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', dateStyle: 'long', timeStyle: 'short' }) : '';
   const id = new URLSearchParams(location.search).get('id') || new URLSearchParams(location.search).get('n');
 
   const render = (body) => window.yrRich.render(body);
@@ -37,7 +37,7 @@
         <div class="art-tags"><span class="tag excl">★ حصري على يلا رياضة</span>${n.category ? `<span class="tag">${esc(n.category)}</span>` : ''}</div>
         <h1>${esc(n.title)}</h1>
         ${n.excerpt ? `<p class="art-lead">${esc(n.excerpt)}</p>` : ''}
-        <div class="art-meta"><span>🕒 ${esc(fdate(n.created_at))}</span><span>📖 ${minutes(n.body).toLocaleString('ar-EG')} دقائق قراءة</span>${n.views != null ? `<span>👁 ${Number(n.views).toLocaleString('ar-EG')} مشاهدة</span>` : ''}</div>
+        <div class="art-meta"><span>🕒 ${esc(fdate(n.created_at))}</span><span>📖 ${minutes(n.body).toLocaleString('ar-EG-u-nu-latn')} دقائق قراءة</span>${n.views != null ? `<span>👁 ${Number(n.views).toLocaleString('ar-EG-u-nu-latn')} مشاهدة</span>` : ''}</div>
       </header>
       ${img ? `<figure class="art-hero"><img src="${esc(img)}" alt="${esc(n.title)}"></figure>` : ''}
       ${shareBar()}
