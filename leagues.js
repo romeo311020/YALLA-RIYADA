@@ -58,7 +58,7 @@
       const rows = flat.map((t) => { const [z, l] = ZONE(t.note); const k = ZMAP[z] || ''; if (k && !seen.has(k)) { seen.add(k); legend.push({ k, l }); } return { rank: t.rank, name: tn(t.team.name), logo: https(t.team.logo), played: t.played, gd: t.gd, points: t.points, zone: k }; });
       window.yrShareImage({ ...base, type: 'standings', sub: 'جدول الترتيب' + (cur.d.league && Number(cur.d.league.season) ? ' · موسم ' + cur.d.league.season + '/' + String(Number(cur.d.league.season) + 1).slice(2) : ''), rows, legend });
     } else {
-      const rows = (cur.d.players || []).map((p, i) => ({ rank: i + 1, name: pn(p.name), photo: https(p.photo), team: tn(p.team.name), teamLogo: https(p.team.logo), goals: p.goals, assists: p.assists }));
+      const rows = (cur.d.players || []).map((p, i) => ({ rank: i + 1, name: pn(p.name), photo: https(p.photo) || (window.yrPhotos && window.yrPhotos.cached(p.name)) || '', team: tn(p.team.name), teamLogo: https(p.team.logo), goals: p.goals, assists: p.assists }));
       window.yrShareImage({ ...base, type: 'scorers', sub: 'ترتيب الهدافين', rows });
     }
   });
@@ -83,7 +83,8 @@
     try {
       const d = await get({ action: 'scorers', leagueId: id }, 180);
       cur = { type: 'scorers', d };
-      body.innerHTML = `<div class="lg-sc">${d.players.map((p, i) => `<article class="lg-p${https(p.photo) ? '' : ' np'}"><b class="rk">${nAr(i + 1)}</b>${https(p.photo) ? `<span class="ph"><img src="${esc(https(p.photo))}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>` : ''}<span class="nm"><b>${esc(pn(p.name))}</b><small>${https(p.team.logo) ? `<img src="${esc(https(p.team.logo))}" alt="" referrerpolicy="no-referrer">` : ''}${esc(tn(p.team.name))}</small></span><span class="st"><small>صناعة</small><b>${nAr(p.assists)}</b></span><span class="st"><small>مباريات</small><b>${nAr(p.apps)}</b></span><span class="gl"><b>${nAr(p.goals)}</b><small>هدف</small></span></article>`).join('')}</div>`;
+      setTimeout(() => window.yrPhotos && window.yrPhotos.fill(body), 0);
+      body.innerHTML = `<div class="lg-sc">${d.players.map((p, i) => `<article class="lg-p"><b class="rk">${nAr(i + 1)}</b><span class="ph" data-pn="${esc(p.name)}">${https(p.photo) ? `<img src="${esc(https(p.photo))}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<i class="ini">${esc((pn(p.name) || '?').trim().charAt(0))}</i>`}</span><span class="nm"><b>${esc(pn(p.name))}</b><small>${https(p.team.logo) ? `<img src="${esc(https(p.team.logo))}" alt="" referrerpolicy="no-referrer">` : ''}${esc(tn(p.team.name))}</small></span><span class="st"><small>صناعة</small><b>${nAr(p.assists)}</b></span><span class="st"><small>مباريات</small><b>${nAr(p.apps)}</b></span><span class="gl"><b>${nAr(p.goals)}</b><small>هدف</small></span></article>`).join('')}</div>`;
     } catch (e) { body.innerHTML = window.yrEmpty ? window.yrEmpty(navigator.onLine === false ? 'offline' : 'error', navigator.onLine === false ? 'مفيش اتصال بالإنترنت' : 'تعذّر تحميل البيانات', esc(e.message)) : `<p class="note">${esc(e.message)}</p>`; }
     body.setAttribute('aria-busy', 'false');
   }
