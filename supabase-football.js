@@ -522,7 +522,7 @@
       sport: SPORT_NAME[params.get('sport')] ? params.get('sport') : 'football',
       day: String(dayOff(params.get('day'))),
       league: params.get('league') || 'all',
-      q: '',
+      q: (params.get('q') || '').slice(0, 60),
       fav: false,
       st: 'all',
     };
@@ -742,6 +742,7 @@
       if (e.target.closest('#reset-filters')) { state.q = ''; state.league = 'all'; $('match-search').value = ''; $('search-clear').hidden = true; syncUrl(); render(); }
     });
     const input = $('match-search'); const clear = $('search-clear');
+    if (input && state.q) { input.value = state.q; if (clear) clear.hidden = false; }
     let timer;
     input?.addEventListener('input', () => { clear.hidden = !input.value; clearTimeout(timer); timer = setTimeout(() => { state.q = input.value; render(); }, 150); });
     input?.addEventListener('keydown', (e) => { if (e.key === 'Escape') { input.value = ''; clear.click(); } });

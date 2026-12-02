@@ -1875,3 +1875,9 @@ body{background:radial-gradient(1000px 520px at 85% -8%,color-mix(in srgb,var(--
 .panel,.card,.match.mx,.news-card{background-image:linear-gradient(160deg,color-mix(in srgb,var(--acc2) 5%,transparent),transparent 55%)}
 .tag{border-color:color-mix(in srgb,var(--acc2) 35%,var(--line));background:color-mix(in srgb,var(--acc2) 7%,transparent)}
 h1 em{text-decoration-color:var(--acc2)}
+
+/* v151 خلفية موحّدة لكل الصفحات */
+:root{--page-bg:radial-gradient(1000px 520px at 85% -8%,color-mix(in srgb,var(--acc) 11%,transparent),transparent 62%),radial-gradient(900px 480px at 5% 0%,color-mix(in srgb,var(--acc2,#2dd4bf) 9%,transparent),transparent 60%),var(--bg)}
+html{background:var(--bg)}
+body,body.page-match,body.tp-page{background:var(--page-bg)!important;background-attachment:fixed!important}
+footer.footer{background:color-mix(in srgb,var(--bg2) 60%,transparent)}
