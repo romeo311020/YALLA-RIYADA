@@ -200,7 +200,7 @@
           <details class="acc" open><summary>🛠️ تعديل مباراة API — تأجيل / إلغاء / نتيجة / ⭐ مباراة مهمة</summary>
           <form id="ov-form" class="form-stack admin-form import-box">
             <p class="note">اختار اليوم ثم المباراة، وعدّل اللي محتاجه. اللي تسيبه فاضي هيفضل زي ما هو من الـ API. التعديل بيظهر للزوار في القائمة وصفحة المباراة.</p>
-            <div class="row"><select id="ov-day" aria-label="اليوم"><option value="0">اليوم</option><option value="1">غدًا</option><option value="-1">أمس</option><option value="2">بعد غد</option><option value="-2">أول أمس</option><option value="3">+٣ أيام</option><option value="-3">-٣ أيام</option></select>
+            <div class="row"><select id="ov-day" aria-label="اليوم"><option value="0">اليوم</option><option value="1">غدًا</option><option value="-1">أمس</option><option value="2">بعد غد</option><option value="-2">أول أمس</option><option value="3">+3 أيام</option><option value="-3">-3 أيام</option></select>
             <button class="btn outline" id="ov-load" type="button">تحميل المباريات</button></div>
             <select id="ov-fixture" aria-label="المباراة"><option value="">— اختر مباراة —</option></select>
             <label>الحالة
@@ -230,7 +230,7 @@
           <div class="admin-section-heading"><div><span class="tag">⭐</span><h2>إضافة المباريات المهمة حسب التاريخ</h2></div><p class="note">اختار تاريخ وعدد الأيام، حمّل المباريات، علّم اللي عايزه، واحفظها كلها مرة واحدة. بتفضل ظاهرة حتى لو الـ API خلص.</p></div>
           <div class="imp-bar">
             <label>من تاريخ<input id="imp-date" type="date"></label>
-            <label>عدد الأيام<select id="imp-days"><option value="1">يوم واحد</option><option value="2">يومين</option><option value="3" selected>٣ أيام</option><option value="5">٥ أيام</option><option value="7">أسبوع</option></select></label>
+            <label>عدد الأيام<select id="imp-days"><option value="1">يوم واحد</option><option value="2">يومين</option><option value="3" selected>3 أيام</option><option value="5">5 أيام</option><option value="7">أسبوع</option></select></label>
             <button class="btn primary" id="imp-load" type="button">تحميل المباريات</button>
           </div>
           <p class="note" id="imp-msg" role="status"></p>
@@ -303,7 +303,7 @@
           <div id="lu-editor" hidden>
             <details class="acc" id="mlu-box" open>
               <summary>✍️ تشكيلة وملخص المباراة يدويًا (من غير الإحصائيات)</summary>
-              <p class="note">اختار طريقة اللعب وهتظهر ١١ خانة، كل خانة مكتوب عليها المركز (حارس، ظهير أيمن، قلب دفاع…). اكتب رقم واسم اللاعب في مكانه، ورسم الملعب بيتعمل لوحده. الخانات الفاضية مش بتظهر.</p>
+              <p class="note">اختار طريقة اللعب وهتظهر 11 خانة، كل خانة مكتوب عليها المركز (حارس، ظهير أيمن، قلب دفاع…). اكتب رقم واسم اللاعب في مكانه، ورسم الملعب بيتعمل لوحده. الخانات الفاضية مش بتظهر.</p>
               <div class="mlu-grid">
                 <div class="mlu-side"><h5>الفريق الأول</h5>
                 <div class="row"><label>طريقة اللعب<select id="mlu-home-form" dir="ltr"></select></label><label>المدرب<input id="mlu-home-coach" maxlength="60"></label></div>
@@ -419,7 +419,7 @@
             <p class="note">اختار اليوم، وعدّل اسم أي فريق وحفظه. التعديل بيظهر في كل الموقع. استخدم شريط البحث فوق للوصول لفريق معيّن.</p>
           </div>
           <div id="nm-unknown"></div>
-          <div class="row"><select id="nm-day" aria-label="اليوم"><option value="0">اليوم</option><option value="1">غدًا</option><option value="2">بعد غد</option><option value="-1">أمس</option><option value="-2">أول أمس</option><option value="3">+٣ أيام</option><option value="-3">-٣ أيام</option></select>
+          <div class="row"><select id="nm-day" aria-label="اليوم"><option value="0">اليوم</option><option value="1">غدًا</option><option value="2">بعد غد</option><option value="-1">أمس</option><option value="-2">أول أمس</option><option value="3">+3 أيام</option><option value="-3">-3 أيام</option></select>
           <button class="btn outline" id="nm-load" type="button">تحميل فرق اليوم</button></div>
           <div id="nm-list"></div>
           <p class="note" id="nm-msg" role="status"></p>
@@ -646,7 +646,7 @@
       <section class="admin-pane" id="pane-ticker" role="tabpanel" hidden>
         <div class="panel tk-admin">
           <h2>الشريط العاجل</h2>
-          <p class="note">الأخبار اللي هنا بتظهر في شريط البث العاجل أعلى الموقع. النص بيتكتب حرف حرف، وتقدر ترتّب الأخبار وتتحكم في ظهورها. لازم تشغّل ملف <b>sql/supabase-ticker.sql</b> مرة واحدة في Supabase.</p>
+          <p class="note">الأخبار اللي هنا بتظهر في شريط أعلى كل صفحات الموقع، وبتتكتب حرف حرف واحد ورا التاني. لازم تشغّل ملف <b>sql/supabase-ticker.sql</b> مرة واحدة في Supabase.</p>
           <form id="tk-form" class="tk-form">
             <input id="tk-text" maxlength="200" required placeholder="اكتب الخبر العاجل (حتى 200 حرف)">
             <input id="tk-link" dir="ltr" maxlength="300" placeholder="رابط الخبر (اختياري) — https://... أو article.html?id=..">

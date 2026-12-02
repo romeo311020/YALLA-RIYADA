@@ -4,7 +4,7 @@
   const db = window.yrSupabase; const page = location.pathname.split('/').pop();
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const https = (u) => { try { const x = new URL(u); return x.protocol === 'https:' ? x.href : ''; } catch { return ''; } };
-  const nAr = (n) => Number(n).toLocaleString('ar-EG');
+  const nAr = (n) => Number(n).toLocaleString('ar-EG-u-nu-latn');
   const tn = (n) => (window.YR_NAMES ? window.YR_NAMES.team(n) : n);
   const pn = (n) => (window.YR_NAMES ? window.YR_NAMES.player(n) : n);
   const L = [

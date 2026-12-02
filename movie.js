@@ -3,7 +3,7 @@
   const db = window.yrSupabase; const root = document.getElementById('mv-root'); if (!root) return;
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const https = (u) => { try { const x = new URL(String(u || '')); return x.protocol === 'https:' ? x.href : ''; } catch { return ''; } };
-  const nAr = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+  const nAr = (n) => String(n).replace(/\d/g, (d) => d);
   const bd = (s) => `<bdi>${esc(s)}</bdi>`; // عنوان إنجليزي جوه صفحة عربي من غير ما الأرقام تتلخبط
   const COLS = 'id,slug,title,tagline,description,year,duration_min,genre,age_rating,poster_url,backdrop_url,created_at';
   const srcOf = (raw) => { const s = String(raw || '').trim(); const m = s.match(/src\s*=\s*["']([^"']+)["']/i); return https(m ? m[1].replace(/&amp;/g, '&') : s); };

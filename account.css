@@ -11,7 +11,7 @@
 /* ---------- زائر ---------- */
 .ac-auth{display:grid;gap:26px;padding-top:34px}
 .ac-pitch .kicker{margin-bottom:6px}
-.ac-pitch h1{font-family:Lalezar,Cairo,sans-serif;font-weight:400;font-size:clamp(44px,9vw,84px);line-height:1.02;margin:6px 0 12px;letter-spacing:0}
+.ac-pitch h1{font-family:'Abd Elrady Pro',Cairo,sans-serif;font-weight:700;font-size:clamp(44px,9vw,84px);line-height:1.02;margin:6px 0 12px;letter-spacing:0}
 .ac-pitch h1 em{color:var(--acc);text-decoration:none}
 .ac-pitch>p{max-width:460px;font-size:16px}
 .ac-perks{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:10px;max-width:460px}
@@ -36,7 +36,7 @@
 .ac-me{display:flex;align-items:center;gap:20px}
 .ac .ac-avatar{width:104px;height:104px;font-size:44px;flex:none;box-shadow:0 0 0 4px var(--bg),0 0 0 7px var(--acc),0 18px 40px -12px color-mix(in srgb,var(--acc) 60%,transparent)}
 .ac-me-id{min-width:0;flex:1}
-.ac-me-id h2{font-family:Lalezar,Cairo,sans-serif;font-weight:400;font-size:clamp(30px,5vw,44px);line-height:1.1;margin:2px 0 0;overflow-wrap:anywhere}
+.ac-me-id h2{font-family:'Abd Elrady Pro',Cairo,sans-serif;font-weight:700;font-size:clamp(30px,5vw,44px);line-height:1.1;margin:2px 0 0;overflow-wrap:anywhere}
 .ac-email{margin:2px 0 10px;font-size:14px;direction:ltr;text-align:right;overflow-wrap:anywhere}
 .ac .tag:empty{display:none}
 .ac:has(.ac-dash:not([hidden])) .ac-bg::after{opacity:.07}
@@ -46,7 +46,7 @@
 .ac-me.compact h2{font-size:26px}
 .ac-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:24px 0 14px}
 .ac-stat{padding:14px 8px;border:1px solid var(--line);border-radius:20px;background:var(--panel);text-align:center}
-.ac-stat b{display:block;font-family:Lalezar,Cairo,sans-serif;font-weight:400;font-size:34px;line-height:1.1;color:var(--acc)}
+.ac-stat b{display:block;font-family:'Abd Elrady Pro',Cairo,sans-serif;font-weight:700;font-size:34px;line-height:1.1;color:var(--acc)}
 .ac-stat span{font-size:12px;color:var(--muted);font-weight:700}
 
 .ac-notify{display:flex;align-items:center;gap:16px;padding:18px 20px;margin-bottom:14px;border-radius:24px;border:1px solid transparent;

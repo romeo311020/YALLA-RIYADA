@@ -9,11 +9,3 @@
 .tk-acts{display:flex;gap:6px;flex-wrap:wrap}
 .tk-acts .btn{min-height:32px;padding:4px 10px;font-size:12px}
 @media(max-width:720px){.tk-form{grid-template-columns:1fr}.tk-row{grid-template-columns:1fr}}
-
-
-/* Broadcast ticker admin refinements */
-.tk-admin>h2{display:flex;align-items:center;gap:10px}
-.tk-admin>h2::before{content:"LIVE";display:inline-flex;align-items:center;padding:4px 8px;border-radius:6px;background:#c92735;color:#fff;font:900 10px Arial,sans-serif;letter-spacing:1px}
-.tk-form input:focus{outline:2px solid color-mix(in srgb,var(--acc) 65%,transparent);outline-offset:1px}
-.tk-row{transition:border-color .18s ease,transform .18s ease}
-.tk-row:hover{border-color:var(--acc);transform:translateY(-1px)}

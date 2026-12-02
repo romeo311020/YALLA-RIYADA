@@ -149,7 +149,7 @@ window.yrMountPlayer = function (url, title) {
     frame.sandbox = 'allow-scripts allow-same-origin allow-presentation';
     const load = document.createElement('div'); load.className = 'pf-load'; load.innerHTML = '<i></i><span>جارٍ تحميل البث…</span><div class="pf-bar" role="progressbar" aria-label="تحميل البث"><b></b></div><small class="pf-pct">0%</small>';
     box.replaceChildren(frame, load);
-    // شريط تحميل: بيتقدم تدريجيًا لحد ~٩٣٪ وبيكمّل ١٠٠٪ أول ما البث يفتح، والرسالة بتتغير عشان المستخدم يطمّن
+    // شريط تحميل: بيتقدم تدريجيًا لحد ~93٪ وبيكمّل 100٪ أول ما البث يفتح، والرسالة بتتغير عشان المستخدم يطمّن
     const msg = load.querySelector('span'); const pct = load.querySelector('.pf-pct'); const t0 = Date.now();
     const steps = [[0, 'جارٍ تحميل البث…'], [2500, 'جارٍ الاتصال بالسيرفر…'], [6000, 'لحظات ويبدأ البث…'], [10000, 'التحميل بياخد وقت أطول من المعتاد… ممكن تضغط تحديث']];
     const tick = setInterval(() => {
@@ -240,7 +240,7 @@ window.yrHero = function (m) {
   if (window.__yrCount) { clearInterval(window.__yrCount); window.__yrCount = null; }
   const t = m.kickoff ? new Date(m.kickoff).getTime() : NaN;
   if (m.status !== 'scheduled' || !Number.isFinite(t)) { box.hidden = true; return; }
-  const n = (v) => Number(v).toLocaleString('ar-EG', { minimumIntegerDigits: 2, useGrouping: false });
+  const n = (v) => Number(v).toLocaleString('ar-EG-u-nu-latn', { minimumIntegerDigits: 2, useGrouping: false });
   const tick = () => {
     const d = t - Date.now();
     if (d <= 0) { box.innerHTML = '<span class="cd-now">حان موعد المباراة — حدّث الصفحة</span>'; clearInterval(window.__yrCount); return; }

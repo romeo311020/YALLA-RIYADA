@@ -12,7 +12,7 @@ body.adm [hidden]{display:none!important}
 .adm-root{min-height:100vh}
 .adm-login{max-width:400px;margin:12vh auto;padding:34px 28px;border-radius:24px;text-align:center;background:var(--panel);border:1px solid var(--line);box-shadow:0 30px 60px -30px rgba(15,23,42,.35)}
 .adm-login .form-stack{text-align:start}
-.adm-logo{font-family:'Lalezar',inherit;font-size:34px;margin-bottom:6px}.adm-logo span{color:var(--acc)}
+.adm-logo{font-family:'Abd Elrady Pro',Cairo,sans-serif;font-weight:700;font-size:34px;margin-bottom:6px}.adm-logo span{color:var(--acc)}
 .adm-shell{display:grid;grid-template-columns:264px 1fr;min-height:100vh}
 .adm-side{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--side);color:var(--side-t);padding:18px 14px;display:flex;flex-direction:column;gap:2px;scrollbar-width:thin}
 .adm-brand{display:flex;align-items:center;gap:12px;padding:6px 8px 18px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:8px}
@@ -187,7 +187,7 @@ body.adm .ptr-fields input{flex:1;min-width:0;min-height:40px}
   --acc:#c6ff3d;--on-acc:#0a1400;--side:#000;--side2:#12170a;--side-t:#b4b4b4;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;
   --glow:rgba(198,255,61,.12);--shadow:0 1px 0 rgba(255,255,255,.03) inset,0 16px 36px -26px #000
 }
-body.adm{--side-acc:#c6ff3d;--on-side-acc:#0a1400;font-family:Cairo,'Segoe UI',Tahoma,Arial,sans-serif}
+body.adm{--side-acc:#c6ff3d;--on-side-acc:#0a1400;font-family:'Abd Elrady Pro',Cairo,'Segoe UI',Tahoma,Arial,sans-serif}
 /* الشريط الجانبي */
 .adm-side{background:radial-gradient(120% 40% at 100% 0,color-mix(in srgb,var(--side-acc) 14%,transparent),transparent 70%),var(--side);border-inline-end:1px solid rgba(255,255,255,.05)}
 .adm-brand{border-bottom-color:rgba(255,255,255,.07)}
@@ -205,7 +205,7 @@ body.adm .atab .badge{background:var(--side-acc);color:var(--on-side-acc);font-w
 .adm-lnk.danger{color:#ff8f8f}
 /* الشريط العلوي والمحتوى */
 .adm-top{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(16px) saturate(1.2)}
-.adm-pt h1{font-family:Lalezar,Cairo,sans-serif;font-weight:400;font-size:28px;letter-spacing:0}
+.adm-pt h1{font-family:'Abd Elrady Pro',Cairo,sans-serif;font-weight:700;font-size:28px;letter-spacing:0}
 .adm-pt h1::after{content:"";display:block;width:34px;height:4px;margin-top:3px;border-radius:4px;background:var(--acc)}
 .adm-content{position:relative}
 .adm-content::before{content:"";position:absolute;inset:0 0 auto 0;height:260px;pointer-events:none;background:radial-gradient(60% 100% at 85% 0,var(--glow),transparent 75%)}
@@ -219,7 +219,7 @@ body.adm .admin-section-heading h2::before,body.adm .panel>h2::before{content:""
 body.adm .stat-card{border-radius:20px;box-shadow:var(--shadow);transition:transform .18s,border-color .18s}
 body.adm .stat-card:hover{transform:translateY(-3px);border-color:var(--acc)}
 body.adm .stat-card::before{content:"";position:absolute;inset-inline:0;top:0;height:3px;background:linear-gradient(90deg,var(--acc),transparent)}
-body.adm .stat-card b{font-family:Lalezar,Cairo,sans-serif;font-weight:400;font-size:38px;line-height:1.1;color:var(--acc)}
+body.adm .stat-card b{font-family:'Abd Elrady Pro',Cairo,sans-serif;font-weight:700;font-size:38px;line-height:1.1;color:var(--acc)}
 body.adm .qa{border-radius:18px;box-shadow:var(--shadow);transition:transform .18s,border-color .18s,box-shadow .18s}
 body.adm .qa:hover{transform:translateY(-3px);box-shadow:0 14px 30px -18px var(--acc)}
 body.adm .qa i{background:color-mix(in srgb,var(--acc) 16%,var(--panel2))}
@@ -255,7 +255,7 @@ body.adm .pill{display:inline-flex;align-items:center;justify-content:center;wid
 /* الإحصائيات */
 body.adm .st-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px}
 body.adm .st-grid .panel{margin:0}
-.st-total{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}.st-total b{font:400 32px/1.1 Lalezar,Cairo,sans-serif;color:var(--acc)}.st-total span{color:var(--muted);font-size:12.5px;font-weight:700}
+.st-total{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}.st-total b{font:700 32px/1.1 'Abd Elrady Pro',Cairo,sans-serif;color:var(--acc)}.st-total span{color:var(--muted);font-size:12.5px;font-weight:700}
 .st-bars{display:flex;align-items:flex-end;gap:3px;height:120px;padding:6px;border-radius:14px;background:var(--panel2)}
 .st-bars i{flex:1;min-width:2px;border-radius:4px 4px 2px 2px;background:linear-gradient(180deg,var(--acc),color-mix(in srgb,var(--acc) 45%,transparent));transition:filter .15s}
 .st-bars i:hover{filter:brightness(1.25)}.st-bars i.z{background:var(--line)}
