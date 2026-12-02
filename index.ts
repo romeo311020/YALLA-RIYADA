@@ -857,6 +857,42 @@ Deno.serve(async (request) => {
     return jsonResponse({ days: ok });
   }
 
+  // التشكيلة المتوقعة: مش بيانات رسمية — هي التشكيلة الأساسية للفريق في آخر مباراة منتهية، وبتتجاب عن طريق نفس مسار "fixture" (نفس الكاش والحصة)
+  if (body.action === 'predicted') {
+    const tid = Number(body.teamId); if (!Number.isSafeInteger(tid) || tid < 1) return jsonResponse({ error: 'رقم الفريق غير صالح.' }, 400);
+    const pkey = `football:predxi:${tid}`;
+    const ph = await dbGet(pkey); if (ph && ph.expires > Date.now()) return jsonResponse(ph.payload);
+    let out: Record<string, unknown> = { lineup: null };
+    let ttl = 3 * 60 * MIN;
+    try {
+      let rows = await archivedFor(tid);
+      const okRow = (r: { fixture_id: number; date: string; status: string }) => ['FT', 'AET', 'PEN'].includes(String(r.status)) && r.fixture_id !== Number(body.fixtureId) && new Date(r.date).getTime() < Date.now();
+      if (!rows.some(okRow)) {
+        // الأرشيف فاضي لهذا الفريق (محدش فتح صفحته): نطلب آخر نتائجه من نفس خدمة "form" المخزّنة، وهي بتملأ الأرشيف
+        try {
+          const h0 = new Headers(request.headers); h0.delete('content-length');
+          const rf = await fetch(request.url, { method: 'POST', headers: h0, body: JSON.stringify({ action: 'form', teamId: tid }) });
+          const df = rf.ok ? await rf.json().catch(() => null) : null;
+          const ms = df && Array.isArray(df.matches) ? df.matches : [];
+          rows = ms.map((m: { fixture_id: number; date: string; home: string; away: string; home_goals: number; away_goals: number; home_id?: number }) => ({ fixture_id: m.fixture_id, date: m.date, status: 'FT', home: m.home, away: m.away, home_goals: m.home_goals, away_goals: m.away_goals, home_id: m.home_id ?? null }));
+        } catch (e) { console.error('predicted form fallback failed:', e); }
+      }
+      const last = rows.find((r: { fixture_id: number; date: string; status: string }) => ['FT', 'AET', 'PEN'].includes(String(r.status)) && r.fixture_id !== Number(body.fixtureId) && new Date(r.date).getTime() < Date.now());
+      if (last) {
+        const h = new Headers(request.headers); h.delete('content-length');
+        const r = await fetch(request.url, { method: 'POST', headers: h, body: JSON.stringify({ action: 'fixture', sport: 'football', fixtureId: last.fixture_id }) });
+        const d = r.ok ? await r.json().catch(() => null) : null;
+        const lu = d && Array.isArray(d.lineups) ? d.lineups.find((l: { team_id: number }) => Number(l.team_id) === tid) : null;
+        if (lu && Array.isArray(lu.start) && lu.start.length >= 9) {
+          out = { lineup: { formation: lu.formation, coach: lu.coach, start: lu.start }, from: { fixture_id: last.fixture_id, date: last.date, home: last.home, away: last.away, home_goals: last.home_goals, away_goals: last.away_goals, home_id: last.home_id } };
+          ttl = 12 * 60 * MIN;
+        }
+      }
+    } catch (e) { console.error('predicted failed:', e); }
+    await dbSet(pkey, out, Date.now() + ttl);
+    return jsonResponse(out);
+  }
+
   const sport: Sport = body.sport === 'basketball' ? 'basketball' : 'football';
   const params = new URLSearchParams({ timezone: 'Africa/Cairo' });
   if (body.action === 'fixtures') {
