@@ -1866,3 +1866,12 @@ h3{font-size:16px}
   .mv-feat-t h2{font-size:22px}
   .mv-head1 h1{font-size:22px}
 }
+
+/* ===== v150 ألوان أعمق وأهدى: خلفية متدرّجة + لمسة زرقاء/تركواز مع الأخضر ===== */
+:root{--acc2:#2dd4bf;--bg:#050e0a;--bg2:#091510;--panel:#0d1b14;--panel2:#132619;--line:#1d382a;--text:#edf6f0;--muted:#8fa89a}
+:root[data-theme="light"]{--acc2:#0d9488;--bg:#f3f8f5;--bg2:#e8f1ec;--panel:#fff;--panel2:#eaf3ee;--line:#d3e3d9}
+body{background:radial-gradient(1000px 520px at 85% -8%,color-mix(in srgb,var(--acc) 11%,transparent),transparent 62%),radial-gradient(900px 480px at 5% 0%,color-mix(in srgb,var(--acc2) 9%,transparent),transparent 60%),var(--bg);background-attachment:fixed}
+.btn:not(.outline):not(.ghost){background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 100%,#fff 12%),var(--acc));box-shadow:0 8px 22px -12px var(--acc),inset 0 1px 0 rgba(255,255,255,.35)}
+.panel,.card,.match.mx,.news-card{background-image:linear-gradient(160deg,color-mix(in srgb,var(--acc2) 5%,transparent),transparent 55%)}
+.tag{border-color:color-mix(in srgb,var(--acc2) 35%,var(--line));background:color-mix(in srgb,var(--acc2) 7%,transparent)}
+h1 em{text-decoration-color:var(--acc2)}

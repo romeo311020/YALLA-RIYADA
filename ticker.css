@@ -1,69 +1,16 @@
-/* Yalla Riyada — Broadcast Ticker */
-#yr-ticker{
-  --tk-red:#d92735;--tk-red-dark:#991b27;--tk-ink:#080d13;--tk-panel:#101821;
-  --tk-line:rgba(255,255,255,.12);--tk-muted:#9aa8b7;
-  position:sticky;top:0;z-index:9998;isolation:isolate;
-  display:flex;align-items:stretch;width:100%;min-height:46px;
-  overflow:hidden;background:linear-gradient(105deg,#080d13 0%,#111a24 58%,#0b1118 100%);
-  border-bottom:1px solid rgba(255,255,255,.13);
-  box-shadow:0 5px 18px rgba(0,0,0,.18);direction:rtl;
-  font-family:"IBM Plex Sans Arabic","Cairo",Tahoma,sans-serif;
-}
-#yr-ticker::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(180deg,#f14b55,var(--tk-red-dark));}
-#yr-ticker .tk-brand{
-  flex:none;display:flex;align-items:center;gap:9px;padding:0 16px;
-  color:#fff;background:linear-gradient(145deg,#e43a46,#ad1725);
-  position:relative;font-size:12px;font-weight:900;letter-spacing:.15px;
-}
-#yr-ticker .tk-brand::after{
-  content:"";position:absolute;inset-block:0;inset-inline-end:-10px;width:20px;
-  background:inherit;transform:skewX(-13deg);z-index:-1;
-}
-#yr-ticker .tk-live{
-  display:inline-flex;align-items:center;gap:5px;direction:ltr;
-  font:800 9px/1 Arial,sans-serif;letter-spacing:1px;color:#fff;opacity:.95;
-}
-#yr-ticker .tk-live i{width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.16);animation:tkLivePulse 1.5s ease-out infinite;}
-#yr-ticker .tk-label{white-space:nowrap}
-#yr-ticker .tk-main{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:0 22px 0 12px;}
-#yr-ticker .tk-kicker{flex:none;color:#ef5962;font-size:10px;font-weight:900;white-space:nowrap}
-#yr-ticker .tk-txt{min-width:0;flex:1;display:flex;align-items:center;min-height:46px;color:#f5f7fa;font-size:14px;font-weight:700;line-height:1.65;letter-spacing:0;}
-#yr-ticker .tk-txt a,#yr-ticker .tk-txt span{
-  display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-  color:inherit;text-decoration:none;transition:color .18s ease;
-}
-#yr-ticker .tk-txt a:hover{color:#fff;text-decoration:underline;text-decoration-color:#ef5962;text-underline-offset:4px}
-#yr-ticker .tk-caret{display:inline-block;width:2px;height:1.12em;margin-inline-start:4px;background:#ef5962;vertical-align:-2px;animation:tkBlink .78s steps(1) infinite}
-#yr-ticker .tk-meta{flex:none;display:flex;align-items:center;gap:10px;padding-inline:12px;border-inline-start:1px solid var(--tk-line);color:var(--tk-muted)}
-#yr-ticker .tk-n{font:800 10px/1 Arial,sans-serif;direction:ltr;white-space:nowrap;font-variant-numeric:tabular-nums}
-#yr-ticker .tk-controls{display:flex;align-items:center;gap:3px;padding-inline:7px;border-inline-start:1px solid var(--tk-line)}
-#yr-ticker .tk-nav,#yr-ticker .tk-x{
-  display:grid;place-items:center;width:29px;height:29px;padding:0;border:1px solid transparent;
-  border-radius:7px;background:transparent;color:#b8c3ce;cursor:pointer;font:600 16px/1 Arial,sans-serif;
-  transition:background .18s ease,color .18s ease,border-color .18s ease;
-}
-#yr-ticker .tk-nav:hover,#yr-ticker .tk-x:hover{background:rgba(255,255,255,.09);border-color:var(--tk-line);color:#fff}
-#yr-ticker .tk-x{font-size:17px;margin-inline-start:3px}
-#yr-ticker button:focus-visible,#yr-ticker a:focus-visible{outline:2px solid #f05b65;outline-offset:2px}
+/* شريط الأخبار العاجلة — v149 */
+#yr-ticker{margin:8px auto 0;width:min(1080px,calc(100% - 28px));border:1px solid var(--line);border-radius:14px;display:flex;align-items:stretch;gap:0;height:38px;background:color-mix(in srgb,var(--bg) 90%,#000);font-size:13px;overflow:hidden;position:relative;z-index:35}
+#yr-ticker .tk-lab{flex:none;display:flex;align-items:center;gap:7px;padding:0 14px;background:linear-gradient(180deg,#ef4444,#b91c1c);color:#fff;font-weight:900;font-size:12.5px;letter-spacing:0;position:relative}
+#yr-ticker .tk-lab i{width:7px;height:7px;border-radius:50%;background:#fff;animation:tkPulse 1.2s ease-in-out infinite}
+#yr-ticker .tk-lab::after{content:"";position:absolute;inset-block:0;inset-inline-end:-9px;width:18px;background:inherit;transform:skewX(-14deg);z-index:-1}
+#yr-ticker .tk-txt{flex:1;min-width:0;display:flex;align-items:center;padding-inline:18px 12px;font-weight:700;color:var(--text)}
+#yr-ticker .tk-txt a,#yr-ticker .tk-txt span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:100%}
+#yr-ticker .tk-txt a:hover{color:var(--acc)}
+#yr-ticker .tk-caret{display:inline-block;width:2px;height:1.1em;margin-inline-start:3px;background:var(--acc);vertical-align:-2px;animation:tkBlink .8s steps(1) infinite}
+#yr-ticker .tk-n{flex:none;display:flex;align-items:center;padding-inline:12px;color:var(--muted);font-size:11.5px;font-weight:800;border-inline-start:1px solid var(--line)}
+#yr-ticker .tk-x{flex:none;width:34px;border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:14px}
+#yr-ticker .tk-x:hover{color:var(--text)}
 @keyframes tkBlink{50%{opacity:0}}
-@keyframes tkLivePulse{50%{box-shadow:0 0 0 5px rgba(255,255,255,0);opacity:.65}}
-@media(max-width:700px){
-  #yr-ticker{min-height:42px}
-  #yr-ticker .tk-brand{padding-inline:11px;gap:7px}
-  #yr-ticker .tk-main{gap:7px;padding-inline:17px 7px}
-  #yr-ticker .tk-kicker{display:none}
-  #yr-ticker .tk-txt{min-height:42px;font-size:12px}
-  #yr-ticker .tk-meta{padding-inline:8px}
-  #yr-ticker .tk-controls{gap:0;padding-inline:4px}
-  #yr-ticker .tk-nav{width:25px;height:27px}
-}
-@media(max-width:420px){
-  #yr-ticker .tk-brand{padding-inline:9px}
-  #yr-ticker .tk-label{font-size:11px}
-  #yr-ticker .tk-live{font-size:8px}
-  #yr-ticker .tk-meta{display:none}
-  #yr-ticker .tk-main{padding-inline-start:15px}
-}
-@media(prefers-reduced-motion:reduce){
-  #yr-ticker *,#yr-ticker *::before{animation:none!important;scroll-behavior:auto!important;transition:none!important}
-}
+@keyframes tkPulse{50%{opacity:.35;transform:scale(.7)}}
+@media(max-width:620px){#yr-ticker{width:calc(100% - 24px);margin-top:6px;height:34px;font-size:12px}#yr-ticker .tk-lab{padding:0 10px}#yr-ticker .tk-txt{padding-inline:14px 8px}#yr-ticker .tk-n{display:none}}
+@media(prefers-reduced-motion:reduce){#yr-ticker .tk-caret,#yr-ticker .tk-lab i{animation:none}}
