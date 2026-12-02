@@ -18,3 +18,9 @@ html.gs-lock{overflow:hidden}
 .gs-none{margin:6px 8px;color:var(--muted);font-size:13px}
 @media(max-width:620px){.gs-box{margin-top:0;border-radius:20px}}
 .gs-in input::-webkit-search-cancel-button{display:none}
+.gs-bar{display:flex;align-items:center;gap:10px;width:min(1080px,calc(100% - 28px));margin:10px auto 0;height:44px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(135deg,color-mix(in srgb,var(--text) 7%,transparent),color-mix(in srgb,var(--text) 2%,transparent));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--muted);font:inherit;font-size:13.5px;font-weight:600;cursor:text;text-align:start;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.gs-bar:hover{border-color:color-mix(in srgb,var(--acc) 50%,var(--line))}
+.gs-bar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gs-bar kbd{font:inherit;font-size:11px;padding:1px 8px;border-radius:7px;border:1px solid var(--line);color:var(--muted)}
+@media(max-width:620px){.gs-bar{width:calc(100% - 24px);height:42px;margin-top:8px}.gs-bar kbd{display:none}}
+@media(max-width:620px){#gs-open{display:none}}

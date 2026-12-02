@@ -43,3 +43,16 @@
   document.addEventListener('click', (e) => { if (e.target.closest('#gs-open')) { e.preventDefault(); open(); } });
   document.addEventListener('keydown', (e) => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '') && !(document.activeElement || {}).isContentEditable) { e.preventDefault(); open(); } });
 })();
+
+/* شريط بحث ظاهر تحت الهيدر في كل الأقسام (صفحة المباريات ليها شريطها الخاص) */
+(() => {
+  const put = () => {
+    if (document.getElementById('gs-bar') || document.getElementById('match-search')) return true;
+    const hd = document.querySelector('header.header, .header'); if (!hd) return false;
+    const b = document.createElement('button'); b.type = 'button'; b.id = 'gs-bar'; b.className = 'gs-bar'; b.setAttribute('aria-label', 'بحث في الموقع');
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>ابحث عن فريق أو مباراة أو خبر أو فيلم…</span><kbd>/</kbd>';
+    b.addEventListener('click', () => document.getElementById('gs-open') ? document.getElementById('gs-open').click() : null);
+    hd.insertAdjacentElement('afterend', b); return true;
+  };
+  let n = 0; const t = setInterval(() => { if (put() || ++n > 20) clearInterval(t); }, 150);
+})();
