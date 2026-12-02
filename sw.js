@@ -35,12 +35,17 @@ self.addEventListener('push', (event) => {
   let d = {};
   try { d = event.data ? event.data.json() : {}; } catch (e) { d = { title: 'يلا رياضة', body: event.data ? event.data.text() : '' }; }
   const title = String(d.title || 'يلا رياضة').slice(0, 80);
-  event.waitUntil(self.registration.showNotification(title, {
+  const img = /^https:\/\//i.test(String(d.image || '')) ? String(d.image) : '';
+  const opts = {
     body: String(d.body || '').slice(0, 200),
-    icon: 'icon-192.png', badge: 'icon-192.png', lang: 'ar', dir: 'rtl',
-    tag: d.tag || 'yr-news', renotify: true,
+    icon: /^https:\/\//i.test(String(d.icon || '')) ? String(d.icon) : 'icon-192.png', badge: 'icon-192.png', lang: 'ar', dir: 'rtl',
+    tag: d.tag || 'yr-news', renotify: true, silent: false, timestamp: Date.now(),
+    vibrate: [180, 90, 180], requireInteraction: !!d.sticky,
+    actions: [{ action: 'open', title: 'افتح' }],
     data: { url: String(d.url || 'news.html') },
-  }));
+  };
+  if (img) opts.image = img; // صورة كبيرة (أندرويد وكروم الكمبيوتر؛ آيفون بيتجاهلها)
+  event.waitUntil(self.registration.showNotification(title, opts));
 });
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();

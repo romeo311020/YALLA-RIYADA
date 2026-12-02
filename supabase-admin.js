@@ -1340,7 +1340,7 @@
     if (wantPush) {
       const plain = String(row.excerpt || row.body || '').replace(/[#>*\[\]()!-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140);
       try {
-        const r = await callFn('send-push', { action: 'send', title: row.title.slice(0, 80), body: plain, url: `article.html?id=${newId}`, audience: 'all' });
+        const r = await callFn('send-push', { action: 'send', title: row.title.slice(0, 80), body: plain, url: `article.html?id=${newId}`, image: /^https:\/\//i.test(row.image_url || '') ? row.image_url : undefined, audience: 'all' });
         say('news-message', `تم نشر الخبر ✓ والإشعار اتبعت لـ ${nAr(r?.sent ?? 0)} جهاز.`);
       } catch (e) { say('news-message', `تم نشر الخبر ✓ بس الإشعار ما اتبعتش: ${e.message}`); }
     }
@@ -1501,13 +1501,13 @@
       $('push-audience').innerHTML = `<option value="all">كل المشتركين (${st.devices} جهاز)</option>` + ts.map((t) => `<option value="${esc(t.id)}">متابعو: ${esc(t.name_ar)} (${t.followers})</option>`).join('');
       $('push-stats').innerHTML = ts.length ? ts.map((t) => `<article class="admin-list-item"><div><strong>${t.api_id ? `<img src="https://media.api-sports.io/football/${t.kind === 'team' ? 'teams' : 'players'}/${Number(t.api_id)}.png" alt="" width="26" height="26" loading="lazy" style="border-radius:50%;vertical-align:middle;background:#fff;object-fit:contain" onerror="this.remove()"> ` : (t.kind === 'team' ? '👕 ' : '⚽ ')}${esc(t.name_ar)}</strong><small>${t.active ? 'ظاهر للمستخدمين' : 'مخفي'}</small></div><span class="pill ${t.followers ? 'ok' : 'off'}">${t.followers} متابع</span></article>`).join('') : '<p class="note">لا يوجد.</p>';
     } catch (e) { if (!keep) say('push-msg', /الدالة|send-push|Failed|غير/.test(e.message) ? `الدالة send-push مش جاهزة: ${e.message}` : e.message); }
-    const { data } = await client.from('news').select('id,title,excerpt,body').eq('is_published', true).order('created_at', { ascending: false }).limit(25);
+    const { data } = await client.from('news').select('id,title,excerpt,body,image_url').eq('is_published', true).order('created_at', { ascending: false }).limit(25);
     pushNews = data || [];
     $('push-news').innerHTML = '<option value="">— اختر خبر لتعبئة الحقول —</option>' + pushNews.map((n) => `<option value="${esc(n.id)}">${esc(n.title)}</option>`).join('');
   }
   $('push-news').addEventListener('change', () => {
     const n = pushNews.find((x) => String(x.id) === $('push-news').value); if (!n) return;
-    $('push-title').value = n.title.slice(0, 80); $('push-body').value = String(n.excerpt || n.body || '').replace(/[#>*\[\]()!-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 180); $('push-url').value = `article.html?id=${n.id}`;
+    $('push-title').value = n.title.slice(0, 80); $('push-body').value = String(n.excerpt || n.body || '').replace(/[#>*\[\]()!-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 180); $('push-url').value = `article.html?id=${n.id}`; $('push-image').value = /^https:\/\//i.test(n.image_url || '') ? n.image_url : '';
   });
   const pushRun = async (action) => {
     const title = $('push-title').value.trim(); if (!title) { say('push-msg', 'اكتب عنوان الإشعار.'); return; }
@@ -1515,7 +1515,7 @@
     if (action === 'send' && !window.confirm(`إرسال الإشعار إلى: ${label}؟\n\n«${title}»`)) return;
     const btns = [$('push-send'), $('push-test')]; btns.forEach((b) => { b.disabled = true; }); say('push-msg', 'جارٍ الإرسال…');
     try {
-      const r = await callFn('send-push', { action, title, body: $('push-body').value.trim(), url: $('push-url').value.trim() || 'news.html', audience: aud === 'all' ? 'all' : 'target', target_id: aud === 'all' ? undefined : aud, kind: $('push-kind').value || undefined });
+      const r = await callFn('send-push', { action, title, body: $('push-body').value.trim(), url: $('push-url').value.trim() || 'news.html', image: $('push-image').value.trim() || undefined, audience: aud === 'all' ? 'all' : 'target', target_id: aud === 'all' ? undefined : aud, kind: $('push-kind').value || undefined });
       say('push-msg', r.note || `تم ✓ — اتبعت لـ ${r.sent} جهاز${r.skipped ? ` · تخطّينا ${r.skipped} قفلوا النوع ده` : ''}${r.failed ? ` · فشل ${r.failed}` : ''}${r.removed ? ` · اتشال ${r.removed} اشتراك منتهي` : ''}${action === 'test' && !r.total ? ' — مفيش اشتراك على حسابك. فعّل الإشعارات من «حسابي» الأول.' : ''}`);
       if (action === 'send') loadPush(true);
     } catch (e) { say('push-msg', e.message); } finally { btns.forEach((b) => { b.disabled = false; }); }
