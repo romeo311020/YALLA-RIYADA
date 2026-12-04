@@ -11,7 +11,8 @@
     ['europe', 'أوروبا', [[39, 'الدوري الإنجليزي الممتاز', 'إنجلترا'], [140, 'الدوري الإسباني', 'إسبانيا'], [135, 'الدوري الإيطالي', 'إيطاليا'], [78, 'الدوري الألماني', 'ألمانيا'], [61, 'الدوري الفرنسي', 'فرنسا'], [2, 'دوري أبطال أوروبا', 'أوروبا'], [3, 'الدوري الأوروبي', 'أوروبا'], [848, 'دوري المؤتمر الأوروبي', 'أوروبا']]],
     ['arab', 'العالم العربي وأفريقيا', [[233, 'الدوري المصري الممتاز', 'مصر'], [307, 'دوري روشن السعودي', 'السعودية'], [305, 'دوري نجوم قطر', 'قطر'], [301, 'دوري المحترفين الإماراتي', 'الإمارات'], [200, 'الدوري المغربي', 'المغرب'], [202, 'الدوري التونسي', 'تونس'], [186, 'الدوري الجزائري', 'الجزائر'], [12, 'دوري أبطال أفريقيا', 'أفريقيا']]],
   ];
-  const OK = new Set([39, 140, 135, 78, 61, 2, 1, 4]); // المدعومة بالموسم الحالي (football-data.org)
+  const OK = new Set([39, 140, 135, 78, 61, 2, 1, 4, 233]); // المدعومة بالموسم الحالي (football-data.org) + الدوري المصري (مزوّد منفصل: دالة egypt-standings)
+  const EGY = 233; // ترتيب الدوري المصري من TheStatsAPI عبر دالة منفصلة
   for (const g of L) g[2] = g[2].filter((x) => OK.has(x[0]));
   for (let i = L.length - 1; i >= 0; i--) if (!L[i][2].length) L.splice(i, 1);
   const ALL = new Map(L.flatMap(([, , a]) => a).map(([id, n, c]) => [id, { id, n, c }]));
@@ -21,12 +22,13 @@
   const get = async (body, ttlMin) => {
     const key = 'yr-lg:' + JSON.stringify(body);
     try { const c = JSON.parse(localStorage.getItem(key) || 'null'); if (c && Date.now() - c.t < ttlMin * 60000) return c.v; } catch { /* اختياري */ }
-    const { data, error } = await db.functions.invoke('football-matches', { body });
+    const { data, error } = await db.functions.invoke(body.leagueId === EGY && body.action === 'standings' ? 'egypt-standings' : 'football-matches', { body });
     if (error || data?.error || !(data?.groups || data?.players)) {
       try { const c = JSON.parse(localStorage.getItem(key) || 'null'); if (c) return c.v; } catch { /* اختياري */ }
       let msg = data?.error || '';
       if (!msg && error?.context?.json) { try { msg = (await error.context.json())?.error || ''; } catch { /* اختياري */ } }
       if (!msg && !error && data) msg = 'الدالة لسه على نسخة قديمة — لازم تنشر football-matches الجديدة.';
+      if (!msg && error && body.leagueId === EGY) msg = 'دالة egypt-standings مش منشورة لسه في Supabase.';
       throw new Error(msg || 'الخدمة غير متاحة حاليًا. حاول بعد قليل.');
     }
     try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), v: data })); } catch { /* اختياري */ }
@@ -45,6 +47,7 @@
   const meta = ALL.get(id); const head = document.getElementById('lg-head'); const body = document.getElementById('lg-body');
   if (!meta) { head.innerHTML = ''; body.setAttribute('aria-busy', 'false'); body.innerHTML = window.yrEmpty ? window.yrEmpty('search', 'البطولة دي مش موجودة', '', '<a class="btn outline" href="leagues.html">كل الدوريات</a>') : '<p class="note">البطولة دي مش موجودة. <a href="leagues.html">كل الدوريات</a></p>'; return; }
   document.title = `${meta.n} | يلا رياضة`;
+  if (id === EGY) { const sc = document.querySelector('.lg-tabs [data-t="scorers"]'); if (sc) sc.hidden = true; } // الهدافون مش متاحين من المزوّد الجديد
   let cur = null;
   const ZMAP = { ucl: 'champ', uclq: 'champ', uel: 'uel', uecl: 'uecl', rel: 'rel' };
   head.innerHTML = `<span class="lg-logo big"><img src="${logo(id)}" alt="" referrerpolicy="no-referrer"></span><div><h1>${esc(meta.n)}</h1><p class="sub" id="lg-season">${esc(meta.c)}</p></div><button type="button" class="mh-share inline" id="lg-share">${ico('share')} شارك</button><button type="button" class="lu-glass" id="lg-img" aria-label="شارك كصورة" title="شارك كصورة">${ico('share')}</button>`;
