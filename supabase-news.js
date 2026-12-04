@@ -34,7 +34,7 @@
   const manualCard = (n) => `<a class="news-card" id="n-${escapeHtml(n.id)}" href="${artUrl(n.id)}">
         ${n.safeImage ? `<div class="news-card-image"><img src="${escapeHtml(n.safeImage)}" alt="" loading="lazy"></div>` : ''}
         <div class="news-card-content">
-          <div class="news-meta"><span class="tag excl">★ حصري</span><time>${escapeHtml(formatDate(n.created_at))}</time></div>
+          <div class="news-meta"><span class="tag excl">${n.is_pinned ? '📌 مثبّت' : '★ حصري'}</span><time>${escapeHtml(formatDate(n.created_at))}</time></div>
           <h2>${escapeHtml(n.title)}</h2>
           <p>${escapeHtml(snippet(n))}${snippet(n).length >= 130 ? '…' : ''}</p>
           <span class="news-read-more">اقرأ الخبر ←</span><span role="button" tabindex="0" class="news-share chip-share" data-share-title="${escapeHtml(n.title)}" data-share-img="${escapeHtml(n.safeImage || '')}" data-share-url="${escapeHtml(siteNews(n.id))}" aria-label="مشاركة">${window.yrIco ? window.yrIco('share') : ''} مشاركة</span>
@@ -43,7 +43,7 @@
   const featureCard = (n) => `<a class="news-feature" href="${artUrl(n.id)}">
         ${n.safeImage ? `<div class="news-card-image"><img src="${escapeHtml(n.safeImage)}" alt=""></div>` : ''}
         <div class="news-card-content">
-          <div class="news-meta"><span class="tag excl">★ حصري على يلا رياضة</span>${n.category ? `<span class="tag">${escapeHtml(n.category)}</span>` : ''}</div>
+          <div class="news-meta"><span class="tag excl">${n.is_pinned ? '📌 مثبّت' : '★ حصري على يلا رياضة'}</span>${n.category ? `<span class="tag">${escapeHtml(n.category)}</span>` : ''}</div>
           <h2>${escapeHtml(n.title)}</h2>
           <p>${escapeHtml(snippet(n))}${snippet(n).length >= 130 ? '…' : ''}</p>
           <div class="news-meta"><time>${escapeHtml(formatDate(n.created_at))}</time><span class="news-read-more">اقرأ الخبر ←</span><span role="button" tabindex="0" class="news-share chip-share" data-share-title="${escapeHtml(n.title)}" data-share-img="${escapeHtml(n.safeImage || '')}" data-share-url="${escapeHtml(siteNews(n.id))}" aria-label="مشاركة">${window.yrIco ? window.yrIco('share') : ''} مشاركة</span></div>
@@ -64,7 +64,10 @@
     const list = cat === 'all' ? manual : manual.filter((n) => n.category === cat);
     const cats = [...new Set(manual.map((n) => n.category).filter(Boolean))];
     const chips = cats.length > 1 ? `<div class="news-cats">${['all', ...cats].map((c) => `<button type="button" class="chip${cat === c ? ' active' : ''}" data-cat="${escapeHtml(c)}">${c === 'all' ? 'كل الأخبار' : escapeHtml(c)}</button>`).join('')}</div>` : '';
-    const [first, ...rest] = list;
+    // الخبر المميز (⭐) الأحدث يتصدّر؛ لو مفيش، المثبّت؛ لو مفيش، الأحدث. وبعده المثبّتات ثم باقي الأخبار.
+    const first = list.find((n) => n.is_featured) || list.find((n) => n.is_pinned) || list[0];
+    const others = list.filter((n) => n !== first);
+    const rest = [...others.filter((n) => n.is_pinned), ...others.filter((n) => !n.is_pinned)];
     host.className = '';
     host.innerHTML = chips + (first ? featureCard(first) : '') + (rest.length ? `<div class="news-grid">${rest.map(manualCard).join('')}</div>` : '')
       + (!first && !apiHtml ? (window.yrEmpty ? window.yrEmpty('matches', 'لا توجد أخبار حاليًا', 'ارجع بعد شوية، بنحدّث الأخبار باستمرار.') : '<p class="note">لا توجد أخبار حاليًا.</p>') : '') + apiHtml;
@@ -74,9 +77,10 @@
     host.setAttribute('aria-busy', 'true');
     host.innerHTML = '<div class="skeleton-list" aria-hidden="true"><div></div><div></div><div></div></div>';
     // أخبار الموقع الحصرية تظهر فورًا، وأخبار الصحافة تتحمّل بعدها (فشلها أو بطؤها لا يعطّل الصفحة)
-    let r = await db.from('news').select('id,title,body,image_url,source_url,created_at,category,excerpt').eq('is_published', true).order('created_at', { ascending: false }).limit(30);
+    let r = await db.from('news').select('id,title,body,image_url,source_url,created_at,category,excerpt,is_pinned,is_featured,publish_at').eq('is_published', true).order('created_at', { ascending: false }).limit(30);
+    if (r.error) r = await db.from('news').select('id,title,body,image_url,source_url,created_at,category,excerpt').eq('is_published', true).order('created_at', { ascending: false }).limit(30);
     if (r.error) r = await db.from('news').select('id,title,body,image_url,source_url,created_at').eq('is_published', true).order('created_at', { ascending: false }).limit(30);
-    manual = r.error ? [] : (r.data || []).map((n) => ({ ...n, safeImage: safeHttpsUrl(n.image_url) }));
+    manual = r.error ? [] : (r.data || []).filter((n) => !n.publish_at || new Date(n.publish_at).getTime() <= Date.now()).map((n) => ({ ...n, safeImage: safeHttpsUrl(n.image_url) }));
     host.removeAttribute('aria-busy');
     paint();
     const want = new URLSearchParams(location.search).get('n');

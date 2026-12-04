@@ -1330,13 +1330,23 @@
     if ((image && !httpsOk(image)) || (source && !httpsOk(source))) { say('news-message', 'الروابط لازم تبدأ بـ https://'); return; }
     say('news-message', 'جارٍ الحفظ...');
     const row = { title: $('news-title').value.trim(), body: $('news-body').value.trim(), image_url: image, source_url: source, is_published: $('news-published').checked, category: $('news-category').value, excerpt: $('news-excerpt').value.trim() };
+    const paRaw = $('news-publish-at').value; const paDate = paRaw ? new Date(paRaw) : null;
+    if (paRaw && (!paDate || Number.isNaN(paDate.getTime()))) { say('news-message', 'ميعاد النشر غير صالح.'); return; }
+    const extra = { is_pinned: $('news-pinned').checked, is_featured: $('news-featured').checked, publish_at: paDate ? paDate.toISOString() : null };
+    const scheduled = !!(paDate && paDate.getTime() > Date.now());
     const id = $('news-edit-id').value;
+    const save = (r) => (id ? client.from('news').update(r).eq('id', id) : client.from('news').insert(r).select('id').single());
+    let { data: ins, error } = await save({ ...row, ...extra });
+    if (error && /is_pinned|is_featured|publish_at/.test(error.message || '')) {
+      // أعمدة التحكم لسه مش متضافة: لو المستخدم ما استخدمهاش نحفظ عادي، غير كده نقوله يشغّل الملف
+      if (extra.is_pinned || extra.is_featured || extra.publish_at) { say('news-message', 'التثبيت والخبر المميز والجدولة محتاجين تشغّل ملف supabase-news-control.sql في Supabase مرة واحدة. الخبر ما اتحفظش.'); return; }
+      ({ data: ins, error } = await save(row));
+    }
     let newId = null;
-    const { data: ins, error } = id ? await client.from('news').update(row).eq('id', id) : await client.from('news').insert(row).select('id').single();
     if (!id && ins) newId = ins.id;
     if (error) { say('news-message', `تعذّر الحفظ: ${error.message}. شغّل ملف supabase-news-upgrade.sql في Supabase لو لسه ما شغلتوش.`); return; }
-    const wantPush = !id && newId && row.is_published && $('news-autopush')?.checked;
-    resetNewsForm(); say('news-message', id ? 'تم تحديث الخبر.' : 'تم نشر الخبر.'); await loadNews();
+    const wantPush = !id && newId && row.is_published && !scheduled && $('news-autopush')?.checked;
+    resetNewsForm(); say('news-message', id ? 'تم تحديث الخبر.' : (scheduled ? `تم حفظ الخبر ومجدول للنشر ${fmt(extra.publish_at)}.` : 'تم نشر الخبر.')); await loadNews();
     if (wantPush) {
       const plain = String(row.excerpt || row.body || '').replace(/[#>*\[\]()!-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140);
       try {
@@ -1349,10 +1359,11 @@
   $('news-cancel-edit').addEventListener('click', resetNewsForm);
   async function loadNews() {
     const host = $('admin-news');
-    let { data, error } = await client.from('news').select('id,title,body,image_url,source_url,is_published,created_at,category,excerpt,views').order('created_at', { ascending: false }).limit(100);
+    let { data, error } = await client.from('news').select('id,title,body,image_url,source_url,is_published,created_at,category,excerpt,views,is_pinned,is_featured,publish_at').order('created_at', { ascending: false }).limit(100);
+    if (error) ({ data, error } = await client.from('news').select('id,title,body,image_url,source_url,is_published,created_at,category,excerpt,views').order('created_at', { ascending: false }).limit(100));
     if (error) ({ data, error } = await client.from('news').select('id,title,body,image_url,source_url,is_published,created_at').order('created_at', { ascending: false }).limit(100));
     if (error) { host.textContent = `تعذّر تحميل الأخبار: ${error.message}`; return; }
-    host.innerHTML = (data || []).map((n) => `<article class="admin-list-item"><div><strong>${esc(n.title)}</strong><small>${esc(fmt(n.created_at))} · <span class="pill ${n.is_published ? 'ok' : 'off'}">${n.is_published ? 'منشور' : 'مخفي'}</span>${n.views != null ? ` · ${n.views} مشاهدة` : ''}</small></div>
+    host.innerHTML = (data || []).map((n) => `<article class="admin-list-item"><div><strong>${esc(n.title)}</strong><small>${esc(fmt(n.created_at))} · <span class="pill ${n.is_published ? 'ok' : 'off'}">${n.is_published ? 'منشور' : 'مخفي'}</span>${n.is_pinned ? ' · 📌 مثبّت' : ''}${n.is_featured ? ' · ⭐ مميز' : ''}${n.publish_at && new Date(n.publish_at).getTime() > Date.now() ? ` · ⏰ مجدول ${esc(fmt(n.publish_at))}` : ''}${n.views != null ? ` · ${n.views} مشاهدة` : ''}</small></div>
       <div class="row"><button type="button" class="btn outline" data-toggle-news="${esc(n.id)}">${n.is_published ? 'إخفاء' : 'نشر'}</button><button type="button" class="btn outline" data-push-news="${esc(n.id)}">🔔 إشعار</button><button type="button" class="btn outline" data-edit-news="${esc(n.id)}">تعديل</button><button type="button" class="btn outline" data-delete-news="${esc(n.id)}">حذف</button></div></article>`).join('') || '<p class="note">لا توجد أخبار.</p>';
     host.querySelectorAll('[data-push-news]').forEach((b) => b.addEventListener('click', async () => { openTab('push'); await loadPush(); $('push-news').value = b.dataset.pushNews; $('push-news').dispatchEvent(new Event('change')); }));
     host.querySelectorAll('[data-toggle-news]').forEach((b) => b.addEventListener('click', async () => {
@@ -1362,7 +1373,7 @@
     }));
     host.querySelectorAll('[data-edit-news]').forEach((b) => b.addEventListener('click', () => {
       const n = data.find((x) => x.id === b.dataset.editNews); if (!n) return;
-      $('news-edit-id').value = n.id; $('news-title').value = n.title; $('news-body').value = n.body || ''; $('news-image').value = n.image_url || ''; $('news-source').value = n.source_url || ''; $('news-category').value = n.category || 'أخبار'; $('news-excerpt').value = n.excerpt || ''; $('news-published').checked = n.is_published;
+      $('news-edit-id').value = n.id; $('news-title').value = n.title; $('news-body').value = n.body || ''; $('news-image').value = n.image_url || ''; $('news-source').value = n.source_url || ''; $('news-category').value = n.category || 'أخبار'; $('news-excerpt').value = n.excerpt || ''; $('news-published').checked = n.is_published; $('news-pinned').checked = !!n.is_pinned; $('news-featured').checked = !!n.is_featured; $('news-publish-at').value = n.publish_at ? (() => { const d = new Date(n.publish_at); const p = (x) => String(x).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; })() : '';
       $('news-save').textContent = 'حفظ التعديلات'; if ($('news-autopush')) $('news-autopush').checked = false; $('news-cancel-edit').hidden = false; $('news-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }));
     host.querySelectorAll('[data-delete-news]').forEach((b) => b.addEventListener('click', async () => {
