@@ -1887,3 +1887,15 @@ footer.footer{background:color-mix(in srgb,var(--bg2) 60%,transparent)}
 /* v152 خط الموقع: Abd Elrady Pro + أرقام إنجليزي */
 body,button,input,select,textarea{font-variant-numeric:lining-nums;font-feature-settings:'lnum' 1}
 button,input,select,textarea{font-family:inherit}
+
+/* v153 تلميع صفحات: أحجام أصغر على الموبايل */
+@media(max-width:620px){
+  .ac-pitch h1{font-size:clamp(30px,9vw,40px)!important;line-height:1.15!important}
+  .ac-me-id h2{font-size:26px!important}
+  .ac-stat b{font-size:26px!important}
+  .yrnp-bar.yrnp-bar .tx{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;font-size:12px}
+  .yrnp-bar.yrnp-bar{padding:6px 8px;margin-top:6px}
+  .gs-bar{height:40px}
+  .eyebrow,.kicker{font-size:10.5px;letter-spacing:.14em}
+  .page>h1,.page-head h1{font-size:24px}
+}
