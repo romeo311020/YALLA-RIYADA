@@ -66,6 +66,16 @@
     }
   });
   const ZONE = (note) => { const t = String(note || '').toLowerCase(); if (!t) return ['', '']; if (/relegat/.test(t)) return ['rel', 'هبوط']; if (/conference/.test(t)) return ['uecl', 'دوري المؤتمر']; if (/europa/.test(t)) return ['uel', 'الدوري الأوروبي']; if (/champions/.test(t) && /qualif/.test(t)) return ['uclq', 'تصفيات دوري الأبطال']; if (/champions|promotion/.test(t)) return ['ucl', 'دوري الأبطال / صعود']; if (/round of|next round|knockout|final|play/.test(t)) return ['ucl', 'التأهل']; return ['', '']; };
+  // أسماء مراحل الدوري بالعربي (مرحلة تحديد البطل / الهبوط / الموسم العادي ...) — اللي مش معروف يفضل زي ما هو
+  const grpAr = (t) => {
+    const x = String(t || ''); const l = x.toLowerCase();
+    if (/championship round|championship group/.test(l)) return 'مرحلة تحديد البطل';
+    if (/relegation round|relegation group/.test(l)) return 'مرحلة الهبوط';
+    if (/regular season/.test(l)) return 'الموسم العادي';
+    if (/play-?offs?/.test(l)) return 'الأدوار الفاصلة';
+    const g = x.match(/group\s+([a-z0-9])\b/i); if (g) return 'المجموعة ' + g[1].toUpperCase();
+    return x;
+  };
   const formDots = (f) => String(f || '').slice(-5).split('').map((c) => `<i class="fd ${c}" title="${c}"></i>`).join('');
   const row = (t) => { const [z] = ZONE(t.note); const tg = t.team.id ? `a href="team.html?id=${t.team.id}"` : 'div'; return `<${tg} class="lg-r ${z}"><b class="rk">${nAr(t.rank)}</b><span class="tm">${https(t.team.logo) ? `<img src="${esc(https(t.team.logo))}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<span>${esc(tn(t.team.name))}</span></span><span>${nAr(t.played)}</span><span class="h">${nAr(t.win)}</span><span class="h">${nAr(t.draw)}</span><span class="h">${nAr(t.lose)}</span><span class="h gd">${nAr(t.gd)}</span><b class="pt">${nAr(t.points)}</b><span class="fm">${formDots(t.form)}</span></${tg.split(' ')[0]}>`; };
   const table = (rows, title) => `${title ? `<h3 class="lg-grp">${esc(title)}</h3>` : ''}<div class="lg-t"><div class="lg-r lg-th"><b class="rk">#</b><span class="tm">الفريق</span><span>لعب</span><span class="h">ف</span><span class="h">ت</span><span class="h">خ</span><span class="h gd">+/-</span><b class="pt">نقاط</b><span class="fm">آخر 5</span></div>${rows.map(row).join('')}</div>`;
@@ -77,7 +87,7 @@
       cur = { type: 'standings', d };
       const groups = d.groups || []; const seen = new Set();
       const legend = [...new Set(groups.flat().map((t) => ZONE(t.note).join('|')).filter((x) => x !== '|'))].map((x) => { const [c, l] = x.split('|'); seen.add(c); return `<span class="lg-lg"><i class="z ${c}"></i>${l}</span>`; }).join('');
-      body.innerHTML = groups.map((g) => table(g, groups.length > 1 ? (g[0] && g[0].group) || '' : '')).join('') + (legend ? `<div class="lg-legend">${legend}</div>` : '') + '<p class="note">البيانات بتتحدّث تلقائيًا كل بضع ساعات.</p>';
+      body.innerHTML = groups.map((g) => table(g, groups.length > 1 ? grpAr((g[0] && g[0].group) || '') : '')).join('') + (legend ? `<div class="lg-legend">${legend}</div>` : '') + '<p class="note">البيانات بتتحدّث تلقائيًا كل بضع ساعات.</p>';
     } catch (e) { body.innerHTML = window.yrEmpty ? window.yrEmpty(navigator.onLine === false ? 'offline' : 'error', navigator.onLine === false ? 'مفيش اتصال بالإنترنت' : 'تعذّر تحميل البيانات', esc(e.message)) : `<p class="note">${esc(e.message)}</p>`; }
     body.setAttribute('aria-busy', 'false');
   }
