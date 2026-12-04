@@ -1,7 +1,7 @@
 // يلا رياضة — Service Worker: يجعل الموقع قابلًا للتثبيت كتطبيق، ويعرض آخر نسخة محفوظة لو انقطع الإنترنت.
 // الاستراتيجية: الشبكة أولًا (تحديثاتك تظهر فورًا)، والنسخة المحفوظة احتياطية فقط. لا نحفظ طلبات Supabase أو المباريات.
-const CACHE = 'yalla-riyada-v92';
-const SHELL = ['./', 'Abd_Elrady_Pro_Regular.otf', 'Abd_Elrady_Pro_Bold.otf', 'ux.css', 'ux.js', 'matches.html', 'news.html', 'transfers.html', 'leagues.html', 'predictions.html', 'league.html', 'player.html', 'article.html', 'match.html', 'movie.html', 'movie.css', 'movie.js', 'store.html', 'about.html', 'styles.css', 'tp.css', 'app.js', 'icon-192.png', 'favicon.svg'];
+const CACHE = 'yalla-riyada-v76';
+const SHELL = ['./', 'ux.css', 'ux.js', 'matches.html', 'news.html', 'transfers.html', 'leagues.html', 'predictions.html', 'league.html', 'player.html', 'article.html', 'player.html', 'store.html', 'about.html', 'styles.css', 'tp.css', 'app.js', 'icon-192.png', 'favicon.svg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => Promise.allSettled(SHELL.map((u) => c.add(u)))).then(() => self.skipWaiting()));
@@ -35,17 +35,12 @@ self.addEventListener('push', (event) => {
   let d = {};
   try { d = event.data ? event.data.json() : {}; } catch (e) { d = { title: 'يلا رياضة', body: event.data ? event.data.text() : '' }; }
   const title = String(d.title || 'يلا رياضة').slice(0, 80);
-  const img = /^https:\/\//i.test(String(d.image || '')) ? String(d.image) : '';
-  const opts = {
+  event.waitUntil(self.registration.showNotification(title, {
     body: String(d.body || '').slice(0, 200),
-    icon: /^https:\/\//i.test(String(d.icon || '')) ? String(d.icon) : 'icon-192.png', badge: 'icon-192.png', lang: 'ar', dir: 'rtl',
-    tag: d.tag || 'yr-news', renotify: true, silent: false, timestamp: Date.now(),
-    vibrate: [180, 90, 180], requireInteraction: !!d.sticky,
-    actions: [{ action: 'open', title: 'افتح' }],
+    icon: 'icon-192.png', badge: 'icon-192.png', lang: 'ar', dir: 'rtl',
+    tag: d.tag || 'yr-news', renotify: true,
     data: { url: String(d.url || 'news.html') },
-  };
-  if (img) opts.image = img; // صورة كبيرة (أندرويد وكروم الكمبيوتر؛ آيفون بيتجاهلها)
-  event.waitUntil(self.registration.showNotification(title, opts));
+  }));
 });
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
