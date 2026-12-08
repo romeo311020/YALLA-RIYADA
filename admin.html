@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="admin.css">
   <link rel="stylesheet" href="admin-movies.css">
   <link rel="stylesheet" href="admin-ticker.css">
+  <link rel="stylesheet" href="admin-keys.css">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="يلا رياضة"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="robots" content="noindex,nofollow"></head>
 <body class="adm">
   <div id="shared-header"></div>
@@ -62,6 +63,7 @@
         <button type="button" class="atab" role="tab" data-atab="orders" aria-selected="false"><i class="ti" aria-hidden="true">📦</i>الطلبات <b id="orders-badge" class="badge" hidden></b></button>
         <span class="nav-label">النظام</span>
         <button type="button" class="atab" role="tab" data-atab="users" aria-selected="false"><i class="ti" aria-hidden="true">👥</i>المستخدمون</button>
+        <button type="button" class="atab" role="tab" data-atab="keys" aria-selected="false"><i class="ti" aria-hidden="true">🔑</i>مفاتيح API</button>
         <button type="button" class="atab" role="tab" data-atab="audit" aria-selected="false"><i class="ti" aria-hidden="true">🧾</i>السجل</button>
       </div>
         <div class="adm-side-foot">
@@ -644,6 +646,15 @@
           <div id="ad-list"></div>
         </div>
       </section>
+      <section class="admin-pane" id="pane-keys" role="tabpanel" hidden>
+        <div class="panel ak-admin">
+          <h2>مفاتيح الـ API</h2>
+          <p class="note">المفاتيح بتتخزّن في جدول مقفول على السيرفر، ومش بترجع للمتصفح أبدًا (بتشوف آخر 4 حروف بس). لو مفتاح API-Football الأساسي وقف (خلصت الحصة أو اتوقف)، الموقع بيحوّل للاحتياطي لوحده. الصق المفتاح واضغط حفظ.</p>
+          <p class="note" id="ak-sql" hidden>⚠️ لازم تشغّل ملف <b>sql/supabase-api-keys.sql</b> في Supabase الأول.</p>
+          <div id="ak-list" class="ak-list"><p class="note">جارٍ التحميل…</p></div>
+          <p class="note" id="ak-msg" role="status"></p>
+        </div>
+      </section>
       <section class="admin-pane" id="pane-ticker" role="tabpanel" hidden>
         <div class="panel tk-admin">
           <h2>الشريط العاجل</h2>
@@ -818,5 +829,6 @@
   <script src="supabase-admin.js"></script>
   <script src="admin-movies.js"></script>
   <script src="admin-ticker.js"></script>
+  <script src="admin-keys.js"></script>
 <script src="install.js" defer></script></body>
 </html>
