@@ -343,3 +343,18 @@ body.adm .admin-checkbox{display:flex;align-items:center;gap:10px}
 .wa-btns{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:8px}
 .wa-btns .btn{min-height:36px;padding:0 12px;font-size:13px}
 @media(min-width:900px){.wa-item{grid-template-columns:1fr auto auto}.wa-btns{grid-column:auto}.wa-item .sv-st{grid-column:auto;grid-row:auto}}
+
+/* v162 — إدارة سيرفرات البث: ترقيم وترتيب وتسمية */
+.ws-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
+.ws-num{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);font-weight:800;font-size:14px}
+.ws-main{display:grid;gap:5px;min-width:0}
+.ws-main small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+.ws-rename{padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;min-width:0;width:100%}
+.ws-acts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.ws-acts .btn{min-height:32px;padding:4px 10px;font-size:12.5px}
+.ws-acts .btn[disabled]{opacity:.35;cursor:default}
+.ws-tools{display:grid;gap:10px;margin:12px 0}
+.ws-bulk{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--panel2)}
+.ws-bulk summary{cursor:pointer;font-weight:800}
+.ws-bulk textarea,.ws-bulk input{width:100%;margin:8px 0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit;box-sizing:border-box}
+@media(max-width:720px){.ws-row{grid-template-columns:auto minmax(0,1fr)}.ws-acts{grid-column:1/-1;justify-content:flex-start}}

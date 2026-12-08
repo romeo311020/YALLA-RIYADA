@@ -1098,7 +1098,7 @@
     $('wa-count').textContent = `${list.length} من ${waRows.length}`;
     host.innerHTML = list.length ? list.map((s) => { const n = waNames.get(Number(s.fixture_id)) || {};
       const host2 = (() => { try { return new URL(s.url).hostname.replace(/^www\./, ''); } catch { return s.url; } })();
-      return `<article class="sv-item wa-item"><div class="sv-main"><strong>${esc(n.t || `مباراة رقم ${s.fixture_id}`)}</strong><small>${s.kind === 'live' ? '🔴 بث مباشر' : '🎬 ملخص'} · ${esc(wsType[s.src_type] || s.src_type)}${s.channel ? ' · ' + esc(s.channel) : ''}${s.is_default ? ' · افتراضي' : ''} · <span dir="ltr">${esc(host2)}</span>${n.k ? ' · ' + esc(new Date(n.k).toLocaleString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) : ''}</small></div><span class="sv-st ${s.active ? 'sv-finished' : 'sv-postponed'}">${s.active ? 'مفعّل' : 'معطّل'}</span><div class="wa-btns"><button type="button" class="btn outline" data-wa-play="${esc(s.id)}">▶ تجربة</button><button type="button" class="btn outline" data-wa-edit="${esc(s.id)}">✏️ تعديل</button><button type="button" class="btn outline" data-wa-toggle="${esc(s.id)}">${s.active ? 'تعطيل' : 'تفعيل'}</button><button type="button" class="btn danger" data-wa-del="${esc(s.id)}">حذف</button></div></article>`; }).join('') : '<p class="note">مفيش بث مضاف بالشكل ده.</p>';
+      return `<article class="sv-item wa-item"><div class="sv-main"><strong>${esc(n.t || `مباراة رقم ${s.fixture_id}`)}</strong><small>#${esc(s.fixture_id)} · ${s.kind === 'live' ? '🔴 بث مباشر' : '🎬 ملخص'} · ${esc(wsType[s.src_type] || s.src_type)}${s.channel ? ' · ' + esc(s.channel) : ''}${s.is_default ? ' · افتراضي' : ''} · <span dir="ltr">${esc(host2)}</span>${n.k ? ' · ' + esc(new Date(n.k).toLocaleString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) : ''}</small></div><span class="sv-st ${s.active ? 'sv-finished' : 'sv-postponed'}">${s.active ? 'مفعّل' : 'معطّل'}</span><div class="wa-btns"><button type="button" class="btn outline" data-wa-play="${esc(s.id)}">▶ تجربة</button><button type="button" class="btn outline" data-wa-edit="${esc(s.id)}">✏️ تعديل</button><button type="button" class="btn outline" data-wa-toggle="${esc(s.id)}">${s.active ? 'تعطيل' : 'تفعيل'}</button><button type="button" class="btn danger" data-wa-del="${esc(s.id)}">حذف</button></div></article>`; }).join('') : '<p class="note">مفيش بث مضاف بالشكل ده.</p>';
   }
   $('wa-q').addEventListener('input', waRender); $('wa-f').addEventListener('change', waRender);
   $('wa-list').addEventListener('click', async (e) => {
@@ -1117,8 +1117,26 @@
     const { data, error } = await client.from('match_sources').select('*').eq('fixture_id', wsFid).order('kind').order('sort_order').order('created_at');
     if (error) { host.textContent = `تعذّر التحميل: ${error.message}. شغّل ملف supabase-watch.sql أولًا.`; return; }
     wsRows = data || []; loadAllWs();
-    host.innerHTML = wsRows.map((s) => `<article class="admin-list-item"><div><strong>${esc(wsKind[s.kind])} · ${esc(wsType[s.src_type])}${s.is_default ? ' · افتراضي' : ''}${s.active ? '' : ' · معطّل'}</strong><small>${esc(s.channel || 'بدون اسم قناة')} — ${esc(s.url.length > 70 ? s.url.slice(0, 70) + '…' : s.url)}</small></div>
-      <div class="row"><button type="button" class="btn outline" data-ws-toggle="${esc(s.id)}">${s.active ? 'تعطيل' : 'تفعيل'}</button><button type="button" class="btn outline" data-ws-edit="${esc(s.id)}">تعديل</button><button type="button" class="btn outline" data-ws-del="${esc(s.id)}">حذف</button></div></article>`).join('') || '<p class="note">لا توجد مصادر لهذه المباراة — مفيش زر مشاهدة هيظهر.</p>';
+    $('ws-idnote').textContent = `رقم المباراة: ${wsFid}${wsFid >= 3e9 ? ' — ده رقم SportSRC (كبير). لو صفحة المباراة في الموقع برقم تاني، استخدم «نقل كل سيرفرات هذه المباراة».' : ''}`;
+    host.innerHTML = wsRows.map((s, i) => `<article class="admin-list-item ws-row"><span class="ws-num" title="رقم السيرفر في الترتيب">${i + 1}</span><div class="ws-main"><strong>${esc(wsKind[s.kind])} · ${esc(wsType[s.src_type])}${s.is_default ? ' · افتراضي' : ''}${s.active ? '' : ' · معطّل'}</strong>
+      <input class="ws-rename" data-ws-rename="${esc(s.id)}" value="${esc(s.channel)}" maxlength="80" placeholder="سيرفر ${i + 1}" aria-label="اسم السيرفر">
+      <small dir="ltr">${esc(s.url.length > 60 ? s.url.slice(0, 60) + '…' : s.url)}</small></div>
+      <div class="row ws-acts"><button type="button" class="btn outline" data-ws-up="${esc(s.id)}" aria-label="تحريك لأعلى" ${i === 0 || wsRows[i - 1].kind !== s.kind ? 'disabled' : ''}>⬆️</button><button type="button" class="btn outline" data-ws-down="${esc(s.id)}" aria-label="تحريك لأسفل" ${i === wsRows.length - 1 || wsRows[i + 1].kind !== s.kind ? 'disabled' : ''}>⬇️</button><button type="button" class="btn outline" data-ws-toggle="${esc(s.id)}">${s.active ? 'تعطيل' : 'تفعيل'}</button><button type="button" class="btn outline" data-ws-edit="${esc(s.id)}">تعديل</button><button type="button" class="btn outline" data-ws-del="${esc(s.id)}">حذف</button></div></article>`).join('') || '<p class="note">لا توجد مصادر لهذه المباراة — مفيش زر مشاهدة هيظهر.</p>';
+    host.querySelectorAll('[data-ws-rename]').forEach((inp) => inp.addEventListener('change', async () => {
+      const s = wsRows.find((x) => x.id === inp.dataset.wsRename); if (!s) return;
+      const r = await client.from('match_sources').update({ channel: inp.value.trim() }).eq('id', s.id);
+      say('ws-msg', r.error ? `تعذّر حفظ الاسم: ${r.error.message}` : 'تم حفظ الاسم.'); if (!r.error) s.channel = inp.value.trim();
+    }));
+    const moveRow = async (id, dir) => {
+      const s = wsRows.find((x) => x.id === id); if (!s) return;
+      const same = wsRows.filter((x) => x.kind === s.kind); const k = same.indexOf(s); const j = k + dir; if (j < 0 || j >= same.length) return;
+      [same[k], same[j]] = [same[j], same[k]];
+      const jobs = same.map((x, n) => (x.sort_order === n ? null : client.from('match_sources').update({ sort_order: n }).eq('id', x.id))).filter(Boolean);
+      const res = await Promise.all(jobs); const bad = res.find((x) => x.error);
+      say('ws-msg', bad ? `تعذّر الترتيب: ${bad.error.message}` : 'تم تغيير الترتيب.'); loadWs(wsFid);
+    };
+    host.querySelectorAll('[data-ws-up]').forEach((b) => b.addEventListener('click', () => moveRow(b.dataset.wsUp, -1)));
+    host.querySelectorAll('[data-ws-down]').forEach((b) => b.addEventListener('click', () => moveRow(b.dataset.wsDown, 1)));
     host.querySelectorAll('[data-ws-edit]').forEach((b) => b.addEventListener('click', () => {
       const s = wsRows.find((x) => x.id === b.dataset.wsEdit); if (!s) return;
       $('ws-edit-id').value = s.id; $('ws-kind').value = s.kind; $('ws-url').value = s.url; $('ws-type').value = s.src_type; $('ws-channel').value = s.channel; $('ws-preview').value = s.preview_url;
@@ -1135,6 +1153,47 @@
       say('ws-msg', r.error ? `تعذّر الحذف: ${r.error.message}` : 'تم حذف المصدر.'); loadWs(wsFid);
     }));
   }
+  /* ترقيم تلقائي + إضافة جماعية + نقل لمباراة تانية */
+  $('ws-autonum').addEventListener('click', async () => {
+    if (!wsFid || !wsRows.length) { say('ws-msg', 'مفيش سيرفرات لترقيمها.'); return; }
+    if (!window.confirm('هنسمّي كل السيرفرات «سيرفر 1، 2، 3…» بالترتيب الحالي (وده هيستبدل الأسماء الحالية). نكمّل؟')) return;
+    const counters = {}; const jobs = wsRows.map((s) => { counters[s.kind] = (counters[s.kind] || 0) + 1; return client.from('match_sources').update({ channel: `سيرفر ${counters[s.kind]}`, sort_order: counters[s.kind] - 1 }).eq('id', s.id); });
+    const res = await Promise.all(jobs); const bad = res.find((x) => x.error);
+    say('ws-msg', bad ? `تعذّر الترقيم: ${bad.error.message}` : 'تم ترقيم السيرفرات.'); loadWs(wsFid);
+  });
+  $('ws-bulk-add').addEventListener('click', async () => {
+    if (!currentUser || !wsFid) { say('ws-msg', 'اختر مباراة أولًا.'); return; }
+    const kind = $('ws-kind').value; const lines = $('ws-bulk').value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    if (!lines.length) { say('ws-msg', 'اكتب سيرفر واحد على الأقل (سطر لكل سيرفر).'); return; }
+    if (lines.length > 40) { say('ws-msg', 'الحد الأقصى 40 سيرفر في المرة.'); return; }
+    const have = wsRows.filter((x) => x.kind === kind).length; const rows = []; const bad = [];
+    lines.forEach((line, i) => {
+      const p = line.search(/https?:\/\//i);
+      if (p < 0) { bad.push(i + 1); return; }
+      const name = line.slice(0, p).replace(/[|\-–:،,\s]+$/u, '').trim().slice(0, 80);
+      const url = line.slice(p).trim().split(/\s+/)[0];
+      if (!httpsOk(url)) { bad.push(i + 1); return; }
+      const n = have + rows.length + 1;
+      rows.push({ fixture_id: wsFid, kind, url, src_type: guessType(url), channel: name || `سيرفر ${n}`, preview_url: '', active: true, is_default: false, sort_order: have + rows.length });
+    });
+    if (!rows.length) { say('ws-msg', `ماقدرتش أقرأ أي رابط (لازم يبدأ بـ https://). الأسطر: ${bad.join('، ')}`); return; }
+    say('ws-msg', 'جارٍ الإضافة…');
+    const r = await client.from('match_sources').insert(rows);
+    if (r.error) { say('ws-msg', `تعذّرت الإضافة: ${r.error.message}`); return; }
+    $('ws-bulk').value = ''; say('ws-msg', `تمت إضافة ${rows.length} سيرفر${bad.length ? ` — وتخطّيت الأسطر غير الصالحة: ${bad.join('، ')}` : ''}.`); loadWs(wsFid);
+  });
+  $('ws-move').addEventListener('click', async () => {
+    const to = Number($('ws-move-to').value);
+    if (!wsFid || !wsRows.length) { say('ws-msg', 'مفيش سيرفرات للنقل.'); return; }
+    if (!Number.isSafeInteger(to) || to <= 0 || to === wsFid) { say('ws-msg', 'اكتب رقم مباراة صحيح ومختلف عن الحالي.'); return; }
+    if (!window.confirm(`تنقل ${wsRows.length} سيرفر من المباراة ${wsFid} للمباراة ${to}؟`)) return;
+    const ex = await client.from('match_sources').select('id', { count: 'exact', head: true }).eq('fixture_id', to);
+    const base = ex.count || 0;
+    const res = await Promise.all(wsRows.map((s, i) => client.from('match_sources').update({ fixture_id: to, sort_order: base + i }).eq('id', s.id)));
+    const bad = res.find((x) => x.error);
+    if (bad) { say('ws-msg', `تعذّر النقل: ${bad.error.message}`); loadWs(wsFid); return; }
+    $('ws-move-to').value = ''; $('ws-fid').value = String(to); $('ws-fixture').value = ''; say('ws-msg', `تم نقل ${wsRows.length} سيرفر للمباراة ${to}.`); loadWs(to);
+  });
   $('ws-day').addEventListener('change', () => loadApiFixtures('ws'));
   $('ws-fixture').addEventListener('change', () => { $('ws-fid').value = ''; loadWs($('ws-fixture').value); });
   $('ws-fid').addEventListener('change', () => { const v = Number($('ws-fid').value); if (Number.isSafeInteger(v) && v > 0) { $('ws-fixture').value = ''; loadWs(v); } });
