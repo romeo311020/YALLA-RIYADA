@@ -358,3 +358,6 @@ body.adm .admin-checkbox{display:flex;align-items:center;gap:10px}
 .ws-bulk summary{cursor:pointer;font-weight:800}
 .ws-bulk textarea,.ws-bulk input{width:100%;margin:8px 0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit;box-sizing:border-box}
 @media(max-width:720px){.ws-row{grid-template-columns:auto minmax(0,1fr)}.ws-acts{grid-column:1/-1;justify-content:flex-start}}
+
+.ws-keep{display:grid;gap:6px;margin:10px 0;padding:12px;border:1px dashed var(--line);border-radius:14px;background:var(--panel2)}
+.ws-keep .btn{justify-self:start}

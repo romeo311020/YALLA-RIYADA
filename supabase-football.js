@@ -801,13 +801,20 @@
           if (m) { res = {}; degraded = true; }
         }
         if (!m) { mlEnd(); if (note) note.textContent = 'فيه عطل مؤقت في مصدر المباريات دلوقتي، ونعمل على إصلاحه. جرّب تاني بعد شوية.'; return; }
+        let savedDetail = false;
+        if (degraded && sport === 'football') { // الـ API واقف: لو الأدمن حفظ المباراة كاملة نعرض التشكيلة والأحداث والإحصائيات المحفوظة
+          try {
+            const q = await db.from('fixture_overrides').select('detail').eq('fixture_id', Number(fixtureId)).maybeSingle(); const d = q.data?.detail;
+            if (d && ((d.lineups || []).length || (d.events || []).length || Object.keys(d.stats || {}).length)) { res = { events: d.events || [], lineups: d.lineups || [], stats: d.stats || {}, info: d.info || {} }; savedDetail = true; }
+          } catch { /* نكمل بدون التفاصيل */ }
+        }
         if (sport === 'football') { const [mm] = await applyOverrides([m]); m = mm; }
         mlSet(40, 'بنجهّز التشكيلة والإحصائيات…');
         const H = tn(m.home_team); const A = tn(m.away_team);
         title.textContent = `${H} × ${A}`;
         document.title = `${H} × ${A} | يلا رياضة`;
         score.innerHTML = `${teamMarkup(m.home_team, m.home_logo, sport, m.home_id)}${centerMarkup(m)}${teamMarkup(m.away_team, m.away_logo, sport, m.away_id)}`;
-        if (note) note.textContent = formatDate(m.kickoff) + (degraded ? ' — تفاصيل الأحداث مؤقتًا غير متاحة' : '');
+        if (note) note.textContent = formatDate(m.kickoff) + (degraded ? (savedDetail ? ' — نسخة محفوظة من تفاصيل المباراة' : ' — تفاصيل الأحداث مؤقتًا غير متاحة') : '');
         { const hero0 = $('match-hero'); if (hero0 && !hero0.querySelector('.mh-when')) {
           const d = new Date(m.kickoff); const ok = !Number.isNaN(d.getTime());
           const iso = ok ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` : '';

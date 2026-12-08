@@ -1180,7 +1180,7 @@
     say('ws-msg', 'جارٍ الإضافة…');
     const r = await client.from('match_sources').insert(rows);
     if (r.error) { say('ws-msg', `تعذّرت الإضافة: ${r.error.message}`); return; }
-    $('ws-bulk').value = ''; say('ws-msg', `تمت إضافة ${rows.length} سيرفر${bad.length ? ` — وتخطّيت الأسطر غير الصالحة: ${bad.join('، ')}` : ''}.`); loadWs(wsFid);
+    $('ws-bulk').value = ''; say('ws-msg', `تمت إضافة ${rows.length} سيرفر${bad.length ? ` — وتخطّيت الأسطر غير الصالحة: ${bad.join('، ')}` : ''}.`); loadWs(wsFid); autoKeep();
   });
   $('ws-move').addEventListener('click', async () => {
     const to = Number($('ws-move-to').value);
@@ -1193,6 +1193,44 @@
     const bad = res.find((x) => x.error);
     if (bad) { say('ws-msg', `تعذّر النقل: ${bad.error.message}`); loadWs(wsFid); return; }
     $('ws-move-to').value = ''; $('ws-fid').value = String(to); $('ws-fixture').value = ''; say('ws-msg', `تم نقل ${wsRows.length} سيرفر للمباراة ${to}.`); loadWs(to);
+  });
+  /* حفظ المباراة كاملة: بيانات + تشكيلة + أحداث + إحصائيات (والسيرفرات محفوظة أصلًا في match_sources) — عشان الصفحة تفضل شغّالة لو الـ API وقف */
+  async function saveFullMatch(fid, silent) {
+    fid = Number(fid); if (!Number.isSafeInteger(fid) || fid <= 0) throw new Error('اختر مباراة أولًا.');
+    let ex = await client.from('fixture_overrides').select('fixture_id,featured,hide_important,snapshot,detail').eq('fixture_id', fid).maybeSingle();
+    if (ex.error) ex = await client.from('fixture_overrides').select('fixture_id,featured,snapshot').eq('fixture_id', fid).maybeSingle();
+    const old = ex.data || null;
+    if (silent && old?.snapshot) return null; // الحفظ التلقائي: لو المباراة محفوظة قبل كده منلمسهاش
+    let f = fixtureCache.get(String(fid)) || null; let det = null; let apiErr = '';
+    if (fid < 3e9) {
+      try {
+        const p = await pullSnapshot(fid);
+        if (p.fixture && (p.fixture.home_team || p.fixture.away_team)) f = p.fixture;
+        det = { events: p.snap.events || [], lineups: p.snap.lineups || [], stats: p.snap.stats || {}, info: p.snap.info || {} };
+      } catch (e) { apiErr = e.message; }
+    }
+    if (!f) throw new Error(apiErr || 'مش لاقي بيانات المباراة. اختارها من القايمة الأول، أو جرّب لما الـ API يشتغل.');
+    const now = new Date().toISOString();
+    const hasDet = det && (det.lineups.length || det.events.length || Object.keys(det.stats).length);
+    const snapshot = old?.snapshot?._edited ? old.snapshot : { ...(old?.snapshot || {}), ...f, fixture_id: fid };
+    const row = { fixture_id: fid, snapshot, title: `${ar(snapshot.home_team)} × ${ar(snapshot.away_team)}`, updated_at: now };
+    if (hasDet) row.detail = { ...det, saved_at: now };
+    if (!old) { row.featured = false; row.hide_important = true; } // محفوظة كنسخة احتياطية بس، مش في «المهمة»
+    let r = await client.from('fixture_overrides').upsert(row, { onConflict: 'fixture_id' });
+    if (r.error && /hide_important/.test(r.error.message)) { delete row.hide_important; r = await client.from('fixture_overrides').upsert(row, { onConflict: 'fixture_id' }); }
+    if (r.error) throw new Error(/detail/.test(r.error.message) ? 'شغّل ملف supabase-match-save.sql في Supabase الأول.' : /snapshot/.test(r.error.message) ? 'شغّل ملف supabase-snapshot.sql في Supabase الأول.' : r.error.message);
+    const cnt = await client.from('match_sources').select('id', { count: 'exact', head: true }).eq('fixture_id', fid);
+    const d2 = hasDet ? det : (old?.detail || null);
+    return { lineups: !!(d2?.lineups || []).length, events: (d2?.events || []).length, stats: !!Object.keys(d2?.stats || {}).length, sources: cnt.count || 0, keptOld: !hasDet && !!old?.detail, apiErr };
+  }
+  const autoKeep = () => { if (wsFid) saveFullMatch(wsFid, true).catch(() => {}); };
+  $('ws-savefull').addEventListener('click', async () => {
+    if (!wsFid) { say('ws-msg', 'اختر مباراة أولًا.'); return; }
+    const b = $('ws-savefull'); b.disabled = true; say('ws-msg', 'جارٍ حفظ المباراة…');
+    try {
+      const s = await saveFullMatch(wsFid, false);
+      say('ws-msg', `تم حفظ المباراة ✓ — بياناتها ✓ · تشكيلة ${s.lineups ? '✓' : '✗ (لسه ما نزلتش)'} · أحداث ${s.events || '✗'} · إحصائيات ${s.stats ? '✓' : '✗'} · سيرفرات ${s.sources}${s.keptOld ? ' (احتفظت بالتفاصيل المحفوظة قبل كده)' : ''}${s.apiErr ? ` — تحذير: الـ API ردّ بـ «${s.apiErr}» فاتحفظت بيانات المباراة الأساسية بس` : ''}`);
+    } catch (e) { say('ws-msg', e.message); } finally { b.disabled = false; }
   });
   $('ws-day').addEventListener('change', () => loadApiFixtures('ws'));
   $('ws-fixture').addEventListener('change', () => { $('ws-fid').value = ''; loadWs($('ws-fixture').value); });
@@ -1209,7 +1247,7 @@
     const id = $('ws-edit-id').value; say('ws-msg', 'جارٍ الحفظ…');
     const r = id ? await client.from('match_sources').update(row).eq('id', id) : await client.from('match_sources').insert({ ...row, sort_order: wsRows.length });
     if (r.error) { say('ws-msg', `تعذّر الحفظ: ${r.error.message}`); return; }
-    say('ws-msg', 'تم حفظ المصدر — صفحة المباراة اتحدّثت.'); loadWs(wsFid);
+    say('ws-msg', 'تم حفظ المصدر — صفحة المباراة اتحدّثت.'); loadWs(wsFid); autoKeep();
   });
 
   /* ======================== المتجر ======================== */
