@@ -361,3 +361,45 @@ body.adm .admin-checkbox{display:flex;align-items:center;gap:10px}
 
 .ws-keep{display:grid;gap:6px;margin:10px 0;padding:12px;border:1px dashed var(--line);border-radius:14px;background:var(--panel2)}
 .ws-keep .btn{justify-self:start}
+
+/* v163 — سيرفرات البث: تصميم جديد */
+.ws-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ws-pick label{display:grid;gap:6px;font-weight:700;font-size:13px}
+.ws-pick select,.ws-pick input{padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;min-width:0;width:100%;box-sizing:border-box}
+.ws-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:14px 0 6px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--panel2)}
+.ws-head h3{margin:0 0 2px;font-size:18px}
+.ws-top-acts{display:flex;flex-wrap:wrap;gap:8px}
+.ws-form{display:grid;gap:10px;margin:10px 0;padding:14px;border:1px solid color-mix(in srgb,var(--acc) 45%,var(--line));border-radius:16px;background:var(--panel2)}
+.ws-form[hidden]{display:none}
+.ws-form h4{margin:0;font-size:15px}
+.ws-form label{display:grid;gap:6px;font-weight:700;font-size:13px}
+.ws-form label.check{display:flex;align-items:center;gap:8px;font-weight:600}
+.ws-form input[type=url],.ws-form input:not([type]),.ws-form select{padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit;min-width:0;width:100%;box-sizing:border-box}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:var(--panel);border:1px solid var(--line);justify-self:start}
+.seg button{padding:8px 14px;border-radius:10px;border:0;background:transparent;color:inherit;font:inherit;font-weight:800;font-size:13px;cursor:pointer}
+.seg button.on{background:var(--acc);color:var(--on-acc,#fff)}
+.sv2-list{display:grid;gap:10px;margin:12px 0}
+.sv2{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--panel2)}
+.sv2.off{opacity:.6}
+.sv2-num{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--panel);border:1px solid var(--line);font-weight:800}
+.sv2-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.sv2-top b{font-size:15px;margin-inline-end:4px;overflow-wrap:anywhere}
+.sv2-body small{display:block;margin-top:4px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.sv2-acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.sv2-acts .btn{min-height:34px;padding:4px 12px;font-size:12.5px}
+.sv2-acts .ib{width:36px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer}
+.sv2-acts .ib[disabled]{opacity:.3;cursor:default}
+.sv2 .pv{grid-column:1/-1}
+.sv2-empty{padding:26px 14px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:16px;line-height:1.9}
+.pill.live{color:#ef4444;border-color:#ef444455}
+.pill.def{color:#16a34a;border-color:#16a34a55}
+.pill.offp{color:#d97706;border-color:#d9770655}
+.sv2 .pill,.wa-card .pill{padding:2px 10px;border-radius:999px;font-size:11.5px;font-weight:700;border:1px solid var(--line);background:var(--panel)}
+.wa-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.wa-card{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--panel2)}
+.wa-card.cur{border-color:var(--acc)}
+.wa-card b{display:block;font-size:14.5px;overflow-wrap:anywhere}
+.wa-card small{display:block;color:var(--muted);margin:2px 0 6px}
+.wa-pills{display:flex;flex-wrap:wrap;gap:5px}
+.ws-bulk .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(max-width:720px){.ws-pick{grid-template-columns:1fr}.ws-head{padding:12px}}

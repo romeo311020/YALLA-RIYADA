@@ -433,61 +433,65 @@
       <!-- المشغّلات -->
       <section class="admin-pane" id="pane-streams" role="tabpanel" hidden>
         <div class="pane-hint"><i aria-hidden="true">📺</i><p>فيه مصدرين للبث: <b>المصدر 1</b> روابطك إنت وليها الأولوية، و<b>المصدر 2</b> SportSRC بث تلقائي لو فعّلته. استخدم «جرّب الرابط» تتأكد إن الرابط شغّال قبل ما تحفظه.</p></div>
-        <div class="panel admin-section" id="ws-all-panel">
-          <div class="admin-section-heading"><div><h2>📋 كل البث الموجود</h2></div><p class="note">كل روابط البث والملخصات اللي أضفتها لكل المباريات في مكان واحد.</p></div>
-          <div class="sv-bar">
-            <input id="wa-q" type="search" placeholder="ابحث باسم مباراة أو قناة أو رابط…" autocomplete="off" aria-label="بحث في البث">
-            <select id="wa-f" aria-label="تصفية"><option value="all">الكل</option><option value="live">بث مباشر</option><option value="highlight">ملخصات</option><option value="active">المفعّل</option><option value="off">المعطّل</option></select>
-            <span id="wa-count" class="note"></span>
-          </div>
-          <div id="pv-all" class="pv" hidden></div>
-          <div id="wa-list" class="sv-list"><p class="note">جارٍ التحميل…</p></div>
-        </div>
         <div class="panel admin-section" id="ws-admin">
           <div class="admin-section-heading">
-            <div><span class="tag">المصدر 1</span><h2>روابطك أنت (الأولوية)</h2></div>
-            <p class="note">1) اختار المباراة 2) أضف رابط بث أو ملخص 3) جرّب الرابط في المشغّل الصغير. الزر بيتغير لوحده: «شاهد المباراة» لما تبدأ، و«شاهد ملخص المباراة» لما تخلص.</p>
+            <div><span class="tag">المصدر 1</span><h2>سيرفرات المباراة (روابطك أنت — ليها الأولوية)</h2></div>
+            <p class="note">اختار المباراة، وهتشوف كل سيرفراتها. تقدر تضيف وتعدّل وتحذف وترتّب وتسمّي زي ما تحب. زر «شاهد» بيظهر لوحده في المباراة أول ما يبقى فيها سيرفر مفعّل.</p>
           </div>
-          <div class="form-stack admin-form">
+          <div class="ws-pick">
             <label>اليوم<select id="ws-day"><option value="yesterday">أمس</option><option value="today" selected>اليوم</option><option value="tomorrow">غدًا</option></select></label>
             <label>المباراة<select id="ws-fixture"><option value="">جارٍ تحميل المباريات...</option></select></label>
-            <label>أو رقم المباراة يدويًا<input id="ws-fid" type="number" inputmode="numeric" min="1" placeholder="مثال: 1234567"></label>
-            <p id="ws-fixture-status" class="note" role="status" aria-live="polite"></p>
+            <label>أو رقم المباراة<input id="ws-fid" type="number" inputmode="numeric" min="1" placeholder="مثال: 1234567"></label>
           </div>
+          <p id="ws-fixture-status" class="note" role="status" aria-live="polite"></p>
           <div id="ws-box" hidden>
-            <h3 class="admin-list-title">مصادر المشاهدة لهذه المباراة</h3>
-            <p id="ws-idnote" class="note"></p>
-            <div class="ws-keep"><button type="button" class="btn primary" id="ws-savefull">💾 حفظ المباراة كاملة (بيانات + تشكيلة + أحداث + إحصائيات)</button><p class="note">بيحفظ نسخة من المباراة والتشكيلة والأحداث والإحصائيات في قاعدة بياناتك، فلو الـ API وقف تفضل صفحة المباراة وسيرفراتها شغّالة. السيرفرات محفوظة أصلًا. اضغطه بعد نزول التشكيلة، ولو المباراة خلصت اضغطه تاني عشان يتحفظ النتيجة والأحداث النهائية. وبيتحفظ تلقائي (البيانات الأساسية) أول ما تضيف سيرفر.</p></div>
-            <div id="ws-list"></div>
-            <div class="ws-tools">
-              <div class="row"><button type="button" class="btn outline" id="ws-autonum">🔢 ترقيم تلقائي (سيرفر 1، سيرفر 2، …)</button><span class="note">بيسمّي كل السيرفرات بالترتيب الحالي. تقدر تغيّر أي اسم بعدها بإيدك، وترتّبهم بالأسهم ⬆️⬇️.</span></div>
-              <details class="ws-bulk"><summary>➕ إضافة عدة سيرفرات دفعة واحدة</summary>
-                <p class="note">سطر لكل سيرفر. اكتب <b>الاسم | الرابط</b> أو الرابط لوحده (هيتسمّى «سيرفر 1، 2…» بالترتيب). النوع (بث/ملخص) من القايمة اللي تحت.</p>
-                <textarea id="ws-bulk" rows="7" dir="ltr" placeholder="سيرفر 1 | https://example.com/player/1&#10;سيرفر 2 | https://example.com/player/2&#10;https://example.com/player/3"></textarea>
-                <div class="row"><button type="button" class="btn primary" id="ws-bulk-add">إضافة الكل</button></div>
-              </details>
-              <details class="ws-bulk"><summary>↪️ نقل كل سيرفرات هذه المباراة لرقم مباراة تانية</summary>
-                <p class="note">استخدمه لو السيرفرات متسجّلة على رقم غير اللي صفحة المباراة في الموقع بتقرأ منه (مثلًا رقم SportSRC الكبير). رقم المباراة الصح تلاقيه في رابط صفحتها بعد <b>id=</b>.</p>
-                <div class="row"><input id="ws-move-to" type="number" inputmode="numeric" min="1" placeholder="رقم المباراة الجديد"><button type="button" class="btn outline" id="ws-move">نقل الكل</button></div>
-              </details>
+            <div class="ws-head">
+              <div><h3 id="ws-title">—</h3><p id="ws-meta" class="note"></p></div>
+              <div class="ws-top-acts">
+                <button type="button" class="btn primary" id="ws-add">➕ إضافة سيرفر</button>
+                <button type="button" class="btn outline" id="ws-savefull" title="يحفظ نسخة من المباراة والتشكيلة والأحداث والإحصائيات عندك، فتفضل شغّالة لو الـ API وقف">💾 حفظ المباراة كاملة</button>
+              </div>
             </div>
-            <form id="ws-form" class="form-stack admin-form">
-              <input id="ws-edit-id" type="hidden">
-              <label>النوع<select id="ws-kind"><option value="live">بث مباشر</option><option value="highlight">ملخص المباراة</option></select></label>
-              <label>رابط الفيديو (https)<input id="ws-url" type="url" inputmode="url" placeholder="https://..." required></label>
-              <label>اسم القناة / المصدر (اختياري)<input id="ws-channel" maxlength="80" placeholder="مثال: beIN Sports HD"></label>
-              <details class="adv"><summary>خيارات متقدمة</summary>
-              <label>نوع الرابط<select id="ws-type"><option value="auto">تلقائي (حسب الرابط)</option><option value="embed">Embed / يوتيوب</option><option value="mp4">MP4</option><option value="hls">HLS (m3u8)</option></select></label>
-              <label>صورة Preview للمشغّل (اختياري، https)<input id="ws-preview" type="url" inputmode="url" placeholder="https://..."></label>
-              <label class="check"><input id="ws-active" type="checkbox" checked> مفعّل</label>
-              <label class="check"><input id="ws-default" type="checkbox"> مصدر افتراضي لهذا النوع</label>
-              </details>
+            <p id="ws-idnote" class="note"></p>
+            <form id="ws-form" class="ws-form" hidden>
+              <input id="ws-edit-id" type="hidden"><input id="ws-kind" type="hidden" value="live">
+              <h4 id="ws-form-title">إضافة سيرفر</h4>
+              <div class="seg" id="ws-kind-seg" role="group" aria-label="نوع السيرفر"><button type="button" data-k="live" class="on">🔴 بث مباشر</button><button type="button" data-k="highlight">🎬 ملخص المباراة</button></div>
+              <label>اسم السيرفر (اختياري)<input id="ws-channel" maxlength="80" placeholder="مثال: سيرفر 1 أو beIN HD — لو سيبته فاضي يتسمّى «سيرفر N»"></label>
+              <label>رابط السيرفر (https)<input id="ws-url" type="url" inputmode="url" dir="ltr" placeholder="https://..." required></label>
               <div class="row"><button class="btn ghost" type="button" id="ws-try">▶ جرّب الرابط</button></div>
               <div class="pv" id="pv-ws" hidden></div>
-              <div class="row"><button class="btn primary" id="ws-save" type="submit">إضافة المصدر</button><button class="btn outline" id="ws-cancel" type="button" hidden>إلغاء التعديل</button></div>
+              <details class="adv"><summary>خيارات متقدمة</summary>
+                <label>نوع الرابط<select id="ws-type"><option value="auto">تلقائي (حسب الرابط)</option><option value="embed">Embed / يوتيوب</option><option value="mp4">MP4</option><option value="hls">HLS (m3u8)</option></select></label>
+                <label>صورة Preview للمشغّل (اختياري، https)<input id="ws-preview" type="url" inputmode="url" dir="ltr" placeholder="https://..."></label>
+                <label class="check"><input id="ws-active" type="checkbox" checked> مفعّل</label>
+                <label class="check"><input id="ws-default" type="checkbox"> السيرفر الافتراضي (بيتشغّل أول ما الزائر يفتح)</label>
+              </details>
+              <div class="row"><button class="btn primary" id="ws-save" type="submit">إضافة السيرفر</button><button class="btn outline" id="ws-cancel" type="button">إلغاء</button></div>
             </form>
+            <div id="ws-list" class="sv2-list"></div>
+            <details class="ws-bulk"><summary>📥 إضافة عدة سيرفرات دفعة واحدة</summary>
+              <p class="note">سطر لكل سيرفر. اكتب <b>الاسم | الرابط</b> أو الرابط لوحده (هيتسمّى «سيرفر N» بالترتيب).</p>
+              <label>النوع<select id="ws-bulk-kind"><option value="live">🔴 بث مباشر</option><option value="highlight">🎬 ملخص</option></select></label>
+              <textarea id="ws-bulk" rows="6" dir="ltr" placeholder="سيرفر 1 | https://example.com/player/1&#10;سيرفر 2 | https://example.com/player/2&#10;https://example.com/player/3"></textarea>
+              <div class="row"><button type="button" class="btn primary" id="ws-bulk-add">إضافة الكل</button></div>
+            </details>
+            <details class="ws-bulk"><summary>⚙️ أدوات إضافية</summary>
+              <div class="row"><button type="button" class="btn outline" id="ws-autonum">🔢 ترقيم تلقائي (سيرفر 1، 2، 3…)</button><button type="button" class="btn outline" id="ws-delall">🗑️ حذف كل سيرفرات المباراة</button></div>
+              <p class="note">الترقيم التلقائي بيسمّي كل السيرفرات بالترتيب الحالي (وبيستبدل الأسماء). بعدها تقدر تغيّر أي اسم من «تعديل».</p>
+              <p class="note"><b>نقل لرقم مباراة تانية:</b> استخدمه لو السيرفرات متسجّلة على رقم غير اللي صفحة المباراة في الموقع بتقرأ منه (مثلًا رقم SportSRC الكبير). الرقم الصح تلاقيه في رابط صفحة المباراة بعد <b>fixture=</b>.</p>
+              <div class="row"><input id="ws-move-to" type="number" inputmode="numeric" min="1" placeholder="رقم المباراة الجديد"><button type="button" class="btn outline" id="ws-move">نقل الكل</button></div>
+            </details>
           </div>
           <p id="ws-msg" class="note" role="status" aria-live="polite"></p>
+        </div>
+        <div class="panel admin-section" id="ws-all-panel">
+          <div class="admin-section-heading"><div><h2>📋 المباريات اللي فيها سيرفرات</h2></div><p class="note">كل مباراة ليها سيرفرات في كارت واحد. اضغط «فتح» عشان تعدّلها.</p></div>
+          <div class="sv-bar">
+            <input id="wa-q" type="search" placeholder="ابحث باسم مباراة أو رقمها…" autocomplete="off" aria-label="بحث">
+            <span id="wa-count" class="note"></span>
+          </div>
+          <div id="wa-list" class="wa-grid"><p class="note">جارٍ التحميل…</p></div>
         </div>
         <div class="panel admin-section" id="src-admin">
           <div class="admin-section-heading">
