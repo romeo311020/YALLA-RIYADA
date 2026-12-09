@@ -1085,7 +1085,7 @@
     $('ws-edit-id').value = s ? s.id : ''; $('ws-form').hidden = false;
     $('ws-form-title').textContent = s ? 'تعديل السيرفر' : 'إضافة سيرفر';
     wsSetKind(s ? s.kind : ($('ws-kind').value || 'live'));
-    $('ws-url').value = s ? s.url : ''; $('ws-channel').value = s ? s.channel : ''; $('ws-type').value = s ? s.src_type : 'auto'; $('ws-preview').value = s ? s.preview_url : '';
+    $('ws-url').value = s ? s.url : ''; $('ws-channel').value = s ? s.channel : ''; $('ws-type').value = s ? s.src_type : 'auto'; $('ws-mode').value = (s && s.embed_mode) || 'safe'; $('ws-preview').value = s ? s.preview_url : '';
     $('ws-active').checked = s ? s.active : true; $('ws-default').checked = s ? s.is_default : false;
     $('ws-save').textContent = s ? 'حفظ التعديلات' : 'إضافة السيرفر'; $('pv-ws').hidden = true;
     $('ws-form').scrollIntoView({ behavior: 'smooth', block: 'center' }); try { $('ws-url').focus({ preventScroll: true }); } catch { /* */ }
@@ -1098,7 +1098,7 @@
       cnt[s.kind] = (cnt[s.kind] || 0) + 1;
       const first = i === 0 || wsRows[i - 1].kind !== s.kind; const last = i === wsRows.length - 1 || wsRows[i + 1].kind !== s.kind;
       return `<article class="sv2${s.active ? '' : ' off'}" data-id="${esc(s.id)}"><span class="sv2-num">${cnt[s.kind]}</span>
-        <div class="sv2-body"><div class="sv2-top"><b>${esc(s.channel || `سيرفر ${cnt[s.kind]}`)}</b><span class="pill ${s.kind}">${s.kind === 'live' ? '🔴 بث' : '🎬 ملخص'}</span><span class="pill">${esc(wsType[s.src_type] || s.src_type)}</span>${s.is_default ? '<span class="pill def">★ افتراضي</span>' : ''}${s.active ? '' : '<span class="pill offp">معطّل</span>'}</div><small dir="ltr">${esc(hostOf(s.url))}</small></div>
+        <div class="sv2-body"><div class="sv2-top"><b>${esc(s.channel || `سيرفر ${cnt[s.kind]}`)}</b><span class="pill ${s.kind}">${s.kind === 'live' ? '🔴 بث' : '🎬 ملخص'}</span><span class="pill">${esc(wsType[s.src_type] || s.src_type)}</span>${s.embed_mode === 'compat' ? '<span class="pill">متوافق</span>' : s.embed_mode === 'noref' ? '<span class="pill">بدون Referrer</span>' : ''}${s.is_default ? '<span class="pill def">★ افتراضي</span>' : ''}${s.active ? '' : '<span class="pill offp">معطّل</span>'}</div><small dir="ltr">${esc(hostOf(s.url))}</small></div>
         <div class="sv2-acts"><button type="button" class="ib" data-a="up" title="لأعلى" ${first ? 'disabled' : ''}>⬆️</button><button type="button" class="ib" data-a="down" title="لأسفل" ${last ? 'disabled' : ''}>⬇️</button><button type="button" class="btn outline" data-a="try">▶ تجربة</button><button type="button" class="btn outline" data-a="edit">✏️ تعديل</button><button type="button" class="btn outline" data-a="toggle">${s.active ? 'تعطيل' : 'تفعيل'}</button><button type="button" class="btn danger" data-a="del">🗑️ حذف</button></div>
         <div class="pv" hidden></div></article>`;
     }).join('') : '<div class="sv2-empty">لسه مفيش سيرفرات للمباراة دي.<br>اضغط «➕ إضافة سيرفر» (أو «إضافة عدة سيرفرات» تحت) عشان تبدأ.</div>';
@@ -1154,7 +1154,7 @@
   /* ---------- قايمة سيرفرات المباراة: تجربة / تعديل / تعطيل / حذف / ترتيب ---------- */
   $('ws-list').addEventListener('click', async (e) => {
     const b = e.target.closest('[data-a]'); if (!b) return; const card = b.closest('.sv2'); const s = wsRows.find((x) => x.id === card.dataset.id); if (!s) return; const a = b.dataset.a;
-    if (a === 'try') { const pv = card.querySelector('.pv'); if (!pv.hidden && pv.childElementCount) { pv.hidden = true; pv.innerHTML = ''; return; } window.__pvShow && window.__pvShow(pv, s.url, s.src_type); return; }
+    if (a === 'try') { const pv = card.querySelector('.pv'); if (!pv.hidden && pv.childElementCount) { pv.hidden = true; pv.innerHTML = ''; return; } window.__pvShow && window.__pvShow(pv, s.url, s.src_type, s.embed_mode); return; }
     if (a === 'edit') { wsOpenEditor(s); return; }
     b.disabled = true;
     try {
@@ -1265,7 +1265,13 @@
     const row = { fixture_id: wsFid, kind, url, src_type: type, channel: $('ws-channel').value.trim(), preview_url: preview, active: $('ws-active').checked, is_default: $('ws-default').checked };
     const id = $('ws-edit-id').value; const btn = $('ws-save'); btn.disabled = true; say('ws-msg', 'جارٍ الحفظ…');
     try {
-      const r = id ? await client.from('match_sources').update(row).eq('id', id) : await client.from('match_sources').insert({ ...row, sort_order: wsRows.filter((x) => x.kind === kind).length });
+      const mode = $('ws-mode').value; const full = { ...row, embed_mode: mode };
+      const write = (x) => (id ? client.from('match_sources').update(x).eq('id', id) : client.from('match_sources').insert({ ...x, sort_order: wsRows.filter((y) => y.kind === kind).length }));
+      let r = await write(full);
+      if (r.error && /embed_mode/.test(r.error.message)) {
+        if (mode !== 'safe') { say('ws-msg', 'طريقة التشغيل «متوافق» محتاجة تشغّل ملف supabase-embed-mode.sql في Supabase مرة واحدة. السيرفر ما اتحفظش.'); return; }
+        r = await write(row);
+      }
       if (r.error) { say('ws-msg', `تعذّر الحفظ: ${r.error.message}`); return; }
       say('ws-msg', id ? 'تم حفظ التعديلات ✓' : 'تمت إضافة السيرفر ✓ — صفحة المباراة اتحدّثت.'); wsCloseEditor(); await wsReload(); if (!id) autoKeep();
     } finally { btn.disabled = false; }
@@ -1701,7 +1707,7 @@
     let hlsP = null;
     const loadHls = () => hlsP || (hlsP = new Promise((ok, no) => { if (window.Hls) return ok(window.Hls); const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js'; s.onload = () => ok(window.Hls); s.onerror = () => { hlsP = null; no(new Error('hls')); }; document.head.appendChild(s); }));
     // يعرض الرابط في مشغّل صغير (16:9) جوه الصندوق المحدد
-    const pvShow = async (box, url, type) => {
+    const pvShow = async (box, url, type, mode) => {
       box.hidden = false; box.innerHTML = '<div class="pv-top"><span>تجربة الرابط</span><button type="button" class="pv-x" aria-label="إغلاق">✕</button></div><div class="pv-st"></div><p class="pv-msg"></p>';
       const st = box.querySelector('.pv-st'); const msg = box.querySelector('.pv-msg');
       box.querySelector('.pv-x').addEventListener('click', () => { box.hidden = true; box.innerHTML = ''; });
@@ -1716,12 +1722,12 @@
         if (t === 'hls' && !v.canPlayType('application/vnd.apple.mpegurl')) { try { const H = await loadHls(); if (!H.isSupported()) throw 0; const h = new H(); h.on(H.Events.ERROR, (_e, d) => { if (d.fatal) msg.textContent = 'تعذّر تشغيل البث (HLS).'; }); h.loadSource(url); h.attachMedia(v); } catch { msg.textContent = 'المتصفح لا يدعم HLS.'; } } else v.src = url;
         return;
       }
-      st.innerHTML = `<iframe src="${esc2(url)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"></iframe>`;
+      st.innerHTML = `<iframe src="${esc2(url)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="${mode === 'noref' ? 'no-referrer' : 'strict-origin-when-cross-origin'}"${!mode || mode === 'safe' ? ' sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox allow-forms"' : ''}></iframe>`;
       msg.textContent = 'لو ظهرت صفحة فاضية، ممكن الموقع المصدر يمنع التضمين.';
     };
     window.__pvShow = pvShow;
     const tryBtn = $('ws-try');
-    if (tryBtn) tryBtn.addEventListener('click', () => pvShow($('pv-ws'), $('ws-url').value.trim(), $('ws-type').value));
+    if (tryBtn) tryBtn.addEventListener('click', () => pvShow($('pv-ws'), $('ws-url').value.trim(), $('ws-type').value, $('ws-mode').value));
     const on = $('src-on'); if (!on) return;
     const st = $('src-status'); const out = $('src-out'); const list = $('src-srcs');
     const call = (b) => callFn('sportsrc', b);

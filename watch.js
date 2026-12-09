@@ -131,7 +131,10 @@
     const mk = () => {
       wrap.querySelectorAll('iframe').forEach((x) => x.remove()); wrap.querySelector('.wp-load').hidden = false; wrap.querySelector('.wp-err').hidden = true;
       const f = document.createElement('iframe'); f.src = src.url; f.title = 'مشاهدة المباراة'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
-      f.referrerPolicy = 'strict-origin-when-cross-origin'; f.sandbox = 'allow-scripts allow-same-origin allow-presentation allow-popups';
+      // طريقة التشغيل (من لوحة التحكم): safe = إطار محمي (sandbox) | compat = بدون sandbox | noref = بدون sandbox وبدون Referrer — بعض مواقع البث بترفض الإطار المحمي
+      const mode = src.embed_mode || 'safe';
+      f.referrerPolicy = mode === 'noref' ? 'no-referrer' : 'strict-origin-when-cross-origin';
+      if (mode === 'safe') f.sandbox = 'allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox allow-forms';
       f.addEventListener('load', () => { wrap.querySelector('.wp-load').hidden = true; }); wrap.prepend(f);
       setTimeout(() => { wrap.querySelector('.wp-load').hidden = true; }, 15000);
     };

@@ -462,6 +462,8 @@
               <div class="row"><button class="btn ghost" type="button" id="ws-try">▶ جرّب الرابط</button></div>
               <div class="pv" id="pv-ws" hidden></div>
               <details class="adv"><summary>خيارات متقدمة</summary>
+                <label>طريقة التشغيل<select id="ws-mode"><option value="safe">آمن (إطار محمي — الافتراضي)</option><option value="compat">متوافق (من غير إطار محمي)</option><option value="noref">متوافق من غير Referrer</option></select></label>
+                <p class="note">لو السيرفر بيتحظر أو المشغّل مش بيظهر: جرّب «متوافق» ثم «متوافق من غير Referrer» مع زر ▶ جرّب الرابط، واستخدم اللي يشتغل. الأوضاع المتوافقة أقل حماية: الموقع المضمّن ممكن يفتح إعلانات منبثقة، فاستخدمها بس للمصادر اللي بتثق فيها.</p>
                 <label>نوع الرابط<select id="ws-type"><option value="auto">تلقائي (حسب الرابط)</option><option value="embed">Embed / يوتيوب</option><option value="mp4">MP4</option><option value="hls">HLS (m3u8)</option></select></label>
                 <label>صورة Preview للمشغّل (اختياري، https)<input id="ws-preview" type="url" inputmode="url" dir="ltr" placeholder="https://..."></label>
                 <label class="check"><input id="ws-active" type="checkbox" checked> مفعّل</label>
