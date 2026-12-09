@@ -29,6 +29,19 @@
    }
    const player=document.getElementById('match-player'), box=document.getElementById('match-player-frame');
    if(!player||!box)return;
+   // نفس مشغّل السيرفرات بتاع مباريات الـ API (match_sources). المفتاح: رقم مباراة الـ API لو مربوطة، وإلا الرقم الخاص بالمباراة اليدوية
+   const key=Number(m.fixture_id)||Number(d.stream_key)||0;
+   if(key){
+    for(let i=0;i<40&&!window.yrWatch;i++)await new Promise(r=>setTimeout(r,100));
+    if(window.yrWatch){
+     const {data:s0}=await db.auth.getSession(); const u0=s0?.session?.user||null;
+     player.classList.add('wc-host');
+     let ok=false;
+     try{ok=await window.yrWatch.mount({host:box,db,fixtureId:key,status:m.status,title:tn(m.home_team)+' ضد '+tn(m.away_team),league:m.league||'',signedIn:Boolean(u0),userId:u0?.id||null,shareUrl:location.href,autoOpen:false,kickoff:m.kickoff})}catch(e){console.error('manual watch:',e)}
+     if(ok){player.hidden=false;window.yrPlayerReady&&window.yrPlayerReady();window.yrSelectTab&&window.yrSelectTab('player');return}
+     player.classList.remove('wc-host');
+    }
+   }
    const {data:sess}=await db.auth.getSession();
    if(sess?.session?.user){
     const e=await db.from('matches').select('embed_url').eq('id',id).maybeSingle();

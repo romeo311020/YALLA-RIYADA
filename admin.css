@@ -403,3 +403,9 @@ body.adm .admin-checkbox{display:flex;align-items:center;gap:10px}
 .wa-pills{display:flex;flex-wrap:wrap;gap:5px}
 .ws-bulk .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 @media(max-width:720px){.ws-pick{grid-template-columns:1fr}.ws-head{padding:12px}}
+/* v164 — ربط الأقسام وأزرار الحذف الكلي */
+.ws-pick{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.list-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:14px 0 6px}
+.list-head .admin-list-title{margin:0}
+body.adm .btn.sm{padding:7px 12px;font-size:12.5px;min-height:0}
+.sv-bar .btn.danger.sm{margin-inline-start:auto}

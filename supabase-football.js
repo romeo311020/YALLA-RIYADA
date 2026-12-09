@@ -129,7 +129,7 @@
       <div class="mx-foot"><span class="mx-more">التفاصيل <i aria-hidden="true"></i></span>${watch ? `<b class="mx-watch"><i class="mx-pl" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6.5v11l9-5.5z"/></svg></i>${m.status === 'live' ? 'شاهد البث' : m.status === 'finished' ? 'شاهد الملخص' : 'شاهد'}</b>` : ''}</div></a>
     </article>`; };
   const fixtureCard = (m, ctx) => mxCard(m, `match.html?fixture=${encodeURIComponent(m.fixture_id)}&sport=${encodeURIComponent(m.sport || 'football')}&day=${encodeURIComponent(ctx.day)}`, m.has_stream);
-  const manualCard = (m) => mxCard(m, `match.html?id=${encodeURIComponent(m.id)}`, m.has_embed);
+  const manualCard = (m) => mxCard(m, `match.html?id=${encodeURIComponent(m.id)}`, m.has_stream);
 
 
   // أي مباراة لها رابط مشغّل رسمي في fixture_streams تُعلَّم لتظهر عليها علامة «شاهد»
@@ -244,8 +244,11 @@
   };
   const loadManualMatches = async (day) => {
     let { data, error } = await db.from('matches')
-      .select('id,home_team,away_team,league,kickoff,status,home_score,away_score,home_logo,away_logo,featured')
+      .select('id,home_team,away_team,league,kickoff,status,home_score,away_score,home_logo,away_logo,featured,fixture_id,stream_key:details->>stream_key')
       .eq('is_published', true).order('kickoff', { ascending: true }).limit(100);
+    if (error) ({ data, error } = await db.from('matches')
+      .select('id,home_team,away_team,league,kickoff,status,home_score,away_score,home_logo,away_logo,featured')
+      .eq('is_published', true).order('kickoff', { ascending: true }).limit(100));
     if (error) ({ data, error } = await db.from('matches')
       .select('id,home_team,away_team,league,kickoff,status,home_score,away_score,home_logo,away_logo')
       .eq('is_published', true).order('kickoff', { ascending: true }).limit(100));
@@ -258,7 +261,18 @@
       if (!m.kickoff) return dayOff(day) === 0;
       const t = new Date(m.kickoff).getTime();
       return Number.isFinite(t) && cairoDay(t) === target;
-    }).map((m) => ({ ...m, manual: true, league_key: 'manual', league_label: m.league || 'مباريات منشورة' }));
+    }).map((m) => ({ ...m, manual: true, league_key: 'manual', league_label: m.league || 'مباريات منشورة', sk: Number(m.fixture_id) || Number(m.stream_key) || 0 }));
+  };
+  // علامة «شاهد» على المباريات اليدوية: لو ليها سيرفر مفعّل (نفس منطق مباريات الـ API)
+  const markManualStreams = async (list) => {
+    const keys = [...new Set(list.map((m) => m.sk).filter((k) => Number.isSafeInteger(k) && k > 0))];
+    if (!db || !keys.length) return;
+    try {
+      const r = await db.rpc('stream_keys', { p_ids: keys });
+      if (r.error || !Array.isArray(r.data)) return; // الدالة غير منشورة بعد: بدون علامة
+      const have = new Set(r.data.map(Number));
+      list.forEach((m) => { if (have.has(m.sk)) m.has_stream = true; });
+    } catch { /* اختياري */ }
   };
 
   /* ---------- بحث: توحيد الحروف العربية + أسماء عربية شائعة للفرق ---------- */
@@ -676,6 +690,7 @@
       if (state.league !== 'all' && !data.leagues.some((l) => l.key === state.league) && state.league !== 'manual') state.league = 'all';
       render();
       loadFollows().then(() => render());
+      if (data.manual?.length) markManualStreams(data.manual).then(() => { if (my === token && data.manual.some((m) => m.has_stream)) render(); });
       if (late && data.fixtures.length) {
         const ov = await applyOverrides(data.fixtures); if (my !== token) return;
         data.fixtures = ov; await markStreams(data.fixtures); if (my !== token) return;

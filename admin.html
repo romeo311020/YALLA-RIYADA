@@ -188,7 +188,7 @@
           </details>
           <p id="match-message" class="note" role="status" aria-live="polite"></p>
           
-          <h3 class="admin-list-title">المباريات اليدوية</h3>
+          <div class="list-head"><h3 class="admin-list-title">المباريات اليدوية</h3><button type="button" class="btn danger sm" id="match-delall" hidden>🗑️ حذف كل المباريات اليدوية</button></div>
           <div id="admin-matches"></div>
         </div>
       </section>
@@ -259,6 +259,7 @@
             <input id="sv-q" type="search" placeholder="ابحث باسم فريق أو بطولة…" autocomplete="off" aria-label="بحث في المحفوظة">
             <select id="sv-f" aria-label="تصفية"><option value="all">كل المحفوظة</option><option value="upcoming">القادمة</option><option value="today">النهارده</option><option value="finished">المنتهية</option></select>
             <span id="sv-count" class="note"></span>
+            <button type="button" class="btn danger sm" id="sv-delall" hidden>🗑️ إزالة كل المحفوظة</button>
           </div>
           <div id="sv-list" class="sv-list"></div>
         </div>
@@ -441,6 +442,7 @@
           <div class="ws-pick">
             <label>اليوم<select id="ws-day"><option value="yesterday">أمس</option><option value="today" selected>اليوم</option><option value="tomorrow">غدًا</option></select></label>
             <label>المباراة<select id="ws-fixture"><option value="">جارٍ تحميل المباريات...</option></select></label>
+            <label>أو مباراة يدوية<select id="ws-manual"><option value="">— اختر مباراة يدوية —</option></select></label>
             <label>أو رقم المباراة<input id="ws-fid" type="number" inputmode="numeric" min="1" placeholder="مثال: 1234567"></label>
           </div>
           <p id="ws-fixture-status" class="note" role="status" aria-live="polite"></p>
@@ -492,6 +494,7 @@
           <div class="sv-bar">
             <input id="wa-q" type="search" placeholder="ابحث باسم مباراة أو رقمها…" autocomplete="off" aria-label="بحث">
             <span id="wa-count" class="note"></span>
+            <button type="button" class="btn danger sm" id="wa-delall">🗑️ حذف كل السيرفرات</button>
           </div>
           <div id="wa-list" class="wa-grid"><p class="note">جارٍ التحميل…</p></div>
         </div>

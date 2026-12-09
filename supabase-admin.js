@@ -103,7 +103,7 @@
     saved: () => loadSaved(),
     lineups: () => luSrcChange(),
     names: () => { loadUnknownNames(); return loadSavedNames(); },
-    streams: () => Promise.all([loadAllWs(), loadStreams(), loadApiFixtures('stream'), loadApiFixtures('ws'), window.__srcLoad ? window.__srcLoad() : null]),
+    streams: () => Promise.all([loadWsManual(), loadAllWs(), loadStreams(), loadApiFixtures('stream'), loadApiFixtures('ws'), window.__srcLoad ? window.__srcLoad() : null]),
     store: () => Promise.all([loadStoreSetting(), loadProducts(), loadCategories()]),
     orders: () => loadOrders(),
     news: () => loadNews(),
@@ -226,12 +226,14 @@
     return new Date(t).toISOString();
   };
   const SV_ST = { scheduled: 'لم تبدأ', live: 'مباشرة', finished: 'انتهت', postponed: 'مؤجلة', cancelled: 'ملغاة' };
+  let svCnt = new Map();
   async function loadSaved() {
     let { data, error } = await client.from('fixture_overrides').select('*').not('snapshot', 'is', null).limit(500);
     if (error) { $('sv-list').innerHTML = `<p class="note">${esc(/snapshot/.test(error.message) ? 'شغّل ملف supabase-snapshot.sql في Supabase الأول.' : error.message)}</p>`; return; }
     svRows = (data || []).map((o) => ({ ...o, s: { ...(o.snapshot || {}), status: o.status || o.snapshot?.status, kickoff: o.kickoff || o.snapshot?.kickoff, home_score: o.home_score ?? o.snapshot?.home_score, away_score: o.away_score ?? o.snapshot?.away_score } }))
       .sort((a, b) => String(b.s.kickoff || '').localeCompare(String(a.s.kickoff || '')));
-    svRender();
+    svCnt = await srcCounts(svRows.map((o) => Number(o.fixture_id)));
+    $('sv-delall').hidden = !svRows.length; svRender();
   }
   function svRender() {
     const q = ($('sv-q').value || '').trim().toLowerCase(); const f = $('sv-f').value; const today = cairoDate(0); const now = Date.now();
@@ -245,7 +247,7 @@
     });
     $('sv-count').textContent = `${list.length} من ${svRows.length}`;
     $('sv-list').innerHTML = list.length ? list.map((o) => { const s = o.s; const sc = s.home_score != null && s.away_score != null ? `${s.home_score} - ${s.away_score}` : '—';
-      return `<article class="sv-item"><div class="sv-main"><strong>${esc(ar(s.home_team))} × ${esc(ar(s.away_team))}</strong><small>${esc(s.league_label || s.league || '')} · ${s.kickoff ? esc(new Date(s.kickoff).toLocaleString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) : 'بدون موعد'}</small></div><span class="sv-st sv-${esc(s.status || 'scheduled')}">${esc(SV_ST[s.status] || 'لم تبدأ')}</span><b class="sv-sc">${esc(sc)}</b><button type="button" class="btn outline" data-sv-edit="${esc(o.fixture_id)}">✏️ تعديل</button></article>`; }).join('') : '<p class="note">مفيش مباريات محفوظة بالشكل ده. احفظ مباريات من تاب «المباريات المهمة».</p>';
+      return `<article class="sv-item"><div class="sv-main"><strong>${esc(ar(s.home_team))} × ${esc(ar(s.away_team))}</strong><small>${esc(s.league_label || s.league || '')} · ${s.kickoff ? esc(new Date(s.kickoff).toLocaleString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) : 'بدون موعد'}</small></div>${(() => { const c = svCnt.get(Number(o.fixture_id)); return c ? `<span class="pill ${c.on ? 'ok' : 'off'}">📺 ${c.on}/${c.all}</span>` : ''; })()}<span class="sv-st sv-${esc(s.status || 'scheduled')}">${esc(SV_ST[s.status] || 'لم تبدأ')}</span><b class="sv-sc">${esc(sc)}</b><button type="button" class="btn outline" data-sv-edit="${esc(o.fixture_id)}">✏️ تعديل</button></article>`; }).join('') : '<p class="note">مفيش مباريات محفوظة بالشكل ده. احفظ مباريات من تاب «المباريات المهمة».</p>';
   }
   $('sv-q').addEventListener('input', svRender); $('sv-f').addEventListener('change', svRender);
   $('sv-list').addEventListener('click', (e) => {
@@ -279,7 +281,17 @@
   });
   $('sv-cancel').addEventListener('click', () => { $('sv-edit').hidden = true; svCur = null; });
   $('sv-lu').addEventListener('click', () => { if (svCur) { openTab('important'); setTimeout(() => document.querySelector(`[data-imp-lu="${svCur.fixture_id}"]`)?.click(), 400); } });
-  $('sv-str').addEventListener('click', () => { if (svCur) { openTab('streams'); } });
+  $('sv-str').addEventListener('click', () => { if (svCur) openStreamsFor(Number(svCur.fixture_id)); });
+  $('sv-delall').addEventListener('click', async () => {
+    const ids = svRows.map((o) => Number(o.fixture_id)); if (!ids.length) return;
+    if (!confirm(`إزالة كل المباريات المحفوظة (${ids.length}) من المحفوظة؟\n\nهتتشال النسخة الاحتياطية وعلامة ⭐ منها. السيرفرات واليدوي مش هيتأثروا.`)) return;
+    if (!confirm('تأكيد أخير: إزالة الكل؟')) return;
+    $('sv-delall').disabled = true;
+    const { error } = await client.from('fixture_overrides').update({ snapshot: null, featured: false, hide_important: true }).in('fixture_id', ids);
+    $('sv-delall').disabled = false;
+    if (error) { say('sv-msg', error.message); return; }
+    $('sv-edit').hidden = true; svCur = null; await loadSaved(); toast(`تمت إزالة ${ids.length} مباراة من المحفوظة`);
+  });
 
   /* ======================== نظرة عامة ======================== */
   async function count(table) {
@@ -434,6 +446,32 @@
   $('st-refresh')?.addEventListener('click', loadStats);
 
   /* ======================== مباريات يدوية ======================== */
+  // مفتاح السيرفرات للمباراة اليدوية: رقم مباراة الـ API لو مربوطة بيها، وإلا رقم كبير خاص بيها محفوظ في details.stream_key
+  let matchEditKey = null;
+  const newStreamKey = () => 8e12 + Math.floor(Math.random() * 4294967296);
+  const mKey = (m) => Number(m.fixture_id) || Number(m.details && m.details.stream_key) || 0;
+  async function ensureKey(m) {
+    const k = mKey(m); if (k) return k;
+    const key = newStreamKey(); const details = { ...(m.details || {}), stream_key: key };
+    const { error } = await client.from('matches').update({ details }).eq('id', m.id);
+    if (error) throw new Error(/details/.test(error.message || '') ? 'شغّل ملف supabase-match-full.sql الأول' : error.message);
+    m.details = details; return key;
+  }
+  async function srcCounts(keys) {
+    const out = new Map(); keys = [...new Set(keys.filter(Boolean))]; if (!keys.length) return out;
+    try { const r = await client.from('match_sources').select('fixture_id,kind,active').in('fixture_id', keys).limit(2000); (r.data || []).forEach((x) => { const k = Number(x.fixture_id); const c = out.get(k) || { all: 0, on: 0 }; c.all++; if (x.active) c.on++; out.set(k, c); }); } catch { /* اختياري */ }
+    return out;
+  }
+  async function openStreamsFor(fid) { openTab('streams'); $('ws-fid').value = String(fid); $('ws-fixture').value = ''; if ($('ws-manual')) $('ws-manual').value = ''; await loadWs(fid); $('ws-admin').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  async function deleteManualFull(m) {
+    const own = Number(m.details && m.details.stream_key) || 0;
+    if (own) await client.from('match_sources').delete().eq('fixture_id', own);
+    const r = await client.rpc('delete_match_full', { p_id: m.id });
+    if (!r.error) return null;
+    if (m.fixture_id) { await client.from('fixture_streams').delete().eq('fixture_id', m.fixture_id); await client.from('fixture_manual').delete().eq('fixture_id', m.fixture_id); }
+    const { error: e } = await client.from('matches').delete().eq('id', m.id);
+    return e ? e.message : null;
+  }
   $('match-form').addEventListener('submit', async (event) => {
     event.preventDefault();
     if (!currentUser) return;
@@ -451,6 +489,7 @@
       fixture_id: snap?.fixture_id ?? null, featured: $('match-featured').checked,
       details: {
         ...(snap || {}),
+        ...(matchEditKey ? { stream_key: matchEditKey } : {}),
         info_manual: { channel: $('match-info-channel').value.trim(), commentator: $('match-info-commentator').value.trim(), notes: $('match-info-notes').value.trim() },
       },
     };
@@ -466,22 +505,38 @@
     const savedMsg = $('match-message').textContent; resetMatchForm(); say('match-message', /لم تُحفظ|بدون/.test(savedMsg) ? savedMsg : editId ? 'تم تحديث المباراة (مع التشكيلة والإحصائيات والتفاصيل).' : 'تمت إضافة المباراة (مع التشكيلة والإحصائيات والتفاصيل).'); await loadMatches();
   });
   function resetMatchForm() {
-    $('match-form').reset(); $('match-edit-id').value = ''; $('match-published').checked = true; $('match-featured').checked = false; snap = null; paintSnap();
+    matchEditKey = null; $('match-form').reset(); $('match-edit-id').value = ''; $('match-published').checked = true; $('match-featured').checked = false; snap = null; paintSnap();
     $('match-save').textContent = 'حفظ المباراة'; $('match-cancel-edit').hidden = true;
   }
   $('match-cancel-edit').addEventListener('click', resetMatchForm);
+  $('match-delall').addEventListener('click', async () => {
+    const { data, error } = await client.from('matches').select('id,fixture_id,details,home_team,away_team').limit(1000);
+    if (error) { say('match-message', error.message); return; }
+    if (!(data || []).length) { say('match-message', 'مفيش مباريات يدوية.'); return; }
+    if (!window.confirm(`حذف كل المباريات اليدوية (${data.length}) نهائيًا؟\n\nهيتمسح معاها تشكيلتها وتفاصيلها وسيرفراتها. مفيش رجوع.`)) return;
+    if (!window.confirm(`تأكيد أخير: مسح ${data.length} مباراة يدوية؟`)) return;
+    say('match-message', 'جارٍ الحذف…'); let ok = 0; let bad = 0; let last = '';
+    for (const m of data) { const e = await deleteManualFull(m); if (e) { bad++; last = e; } else ok++; }
+    resetMatchForm(); say('match-message', bad ? `اتحذف ${ok} وفشل ${bad}: ${last}` : `تم حذف ${ok} مباراة يدوية مع سيرفراتها.`); await loadMatches();
+  });
   async function loadMatches() {
     const host = $('admin-matches');
     const { data, error } = await client.from('matches').select('*').order('created_at', { ascending: false }).limit(50);
     if (error) { host.textContent = `تعذّر تحميل المباريات: ${error.message}`; return; }
+    const cnt = await srcCounts((data || []).map(mKey));
+    $('match-delall').hidden = !(data || []).length;
     host.innerHTML = (data || []).map((m) => `<article class="admin-list-item">
-      <div><strong>${esc(ar(m.home_team))} × ${esc(ar(m.away_team))}</strong><small>${esc(m.league || 'كرة القدم')} · ${m.featured ? '<span class="pill star">⭐ مهمة</span>' : ''}<span class="pill ${m.is_published ? 'ok' : 'off'}">${m.is_published ? 'منشورة' : 'مخفية'}</span>${m.details && (m.details.lineups || []).length ? ' · 📋 بيانات كاملة' : ''}</small></div>
-      <div class="row"><button type="button" class="btn outline" data-edit-match="${esc(m.id)}">تعديل</button><button type="button" class="btn outline" data-lu-match="${esc(m.id)}">📋 تشكيلة وأحداث</button><button type="button" class="btn outline" data-delete-match="${esc(m.id)}">حذف</button></div>
+      <div><strong>${esc(ar(m.home_team))} × ${esc(ar(m.away_team))}</strong><small>${esc(m.league || 'كرة القدم')} · ${m.featured ? '<span class="pill star">⭐ مهمة</span>' : ''}<span class="pill ${m.is_published ? 'ok' : 'off'}">${m.is_published ? 'منشورة' : 'مخفية'}</span>${m.details && (m.details.lineups || []).length ? ' · 📋 بيانات كاملة' : ''}${(() => { const c = cnt.get(mKey(m)); return c ? ` · <span class="pill ${c.on ? 'ok' : 'off'}">📺 ${c.on}/${c.all} سيرفر</span>` : ''; })()}</small></div>
+      <div class="row"><button type="button" class="btn outline" data-edit-match="${esc(m.id)}">تعديل</button><button type="button" class="btn outline" data-lu-match="${esc(m.id)}">📋 تشكيلة وأحداث</button><button type="button" class="btn outline" data-str-match="${esc(m.id)}">📺 سيرفرات</button><button type="button" class="btn outline" data-delete-match="${esc(m.id)}">حذف</button></div>
     </article>`).join('') || '<p class="note">لا توجد مباريات يدوية بعد.</p>';
     host.querySelectorAll('[data-lu-match]').forEach((b) => b.addEventListener('click', () => { openTab('lineups'); $('lu-src').value = 'manual'; luSrcChange().then(() => { $('lu-match').value = b.dataset.luMatch; luPick(); }); }));
+    host.querySelectorAll('[data-str-match]').forEach((b) => b.addEventListener('click', async () => {
+      const m = data.find((x) => x.id === b.dataset.strMatch); if (!m) return; b.disabled = true;
+      try { await openStreamsFor(await ensureKey(m)); } catch (e) { say('match-message', `تعذّر فتح السيرفرات: ${e.message}`); } b.disabled = false;
+    }));
     host.querySelectorAll('[data-edit-match]').forEach((b) => b.addEventListener('click', () => {
       const m = data.find((x) => x.id === b.dataset.editMatch); if (!m) return;
-      $('match-edit-id').value = m.id; $('match-home').value = m.home_team; $('match-away').value = m.away_team; $('match-league').value = m.league || '';
+      matchEditKey = (m.details && m.details.stream_key) || null; $('match-edit-id').value = m.id; $('match-home').value = m.home_team; $('match-away').value = m.away_team; $('match-league').value = m.league || '';
       $('match-kickoff').value = localDT(m.kickoff); $('match-status').value = m.status; $('match-home-score').value = m.home_score ?? ''; $('match-away-score').value = m.away_score ?? '';
       $('match-home-logo').value = m.home_logo || ''; $('match-away-logo').value = m.away_logo || '';
       const d = m.details || {}; snap = d.fixture_id || m.fixture_id ? { ...d, fixture_id: m.fixture_id ?? d.fixture_id } : null; paintSnap();
@@ -492,15 +547,8 @@
     host.querySelectorAll('[data-delete-match]').forEach((b) => b.addEventListener('click', async () => {
       const m = data.find((x) => x.id === b.dataset.deleteMatch); if (!m) return;
       if (!window.confirm(`حذف المباراة «${ar(m.home_team)} × ${ar(m.away_team)}» نهائيًا؟\n\nهيتمسح معاها من قاعدة البيانات: التشكيلة والإحصائيات والتفاصيل والمشغّل، ومش هترجع.`)) return;
-      let msg = '';
-      const r = await client.rpc('delete_match_full', { p_id: m.id });
-      if (!r.error) { const c = r.data || {}; msg = `تم حذف المباراة نهائيًا مع كل بياناتها${c.stream || c.manual ? ` (مشغّل ${c.stream || 0}، تشكيلة/تفاصيل ${c.manual || 0})` : ''}.`; }
-      else {
-        // الدالة غير مثبّتة بعد: نحذف يدويًا نفس الأشياء
-        if (m.fixture_id) { await client.from('fixture_streams').delete().eq('fixture_id', m.fixture_id); await client.from('fixture_manual').delete().eq('fixture_id', m.fixture_id); }
-        const { error: e } = await client.from('matches').delete().eq('id', m.id);
-        msg = e ? `تعذّر حذف المباراة: ${e.message}` : 'تم حذف المباراة وبياناتها.';
-      }
+      const err = await deleteManualFull(m);
+      const msg = err ? `تعذّر حذف المباراة: ${err}` : 'تم حذف المباراة نهائيًا مع كل بياناتها وسيرفراتها.';
       say('match-message', msg); await loadMatches();
     }));
   }
@@ -1074,10 +1122,14 @@
   const guessType = (u) => { const p = (() => { try { return new URL(u).pathname.toLowerCase(); } catch { return ''; } })(); return /\.m3u8$/.test(p) ? 'hls' : /\.(mp4|webm|mov)$/.test(p) ? 'mp4' : 'embed'; };
   const hostOf = (u) => { try { const x = new URL(u); return x.hostname.replace(/^www\./, '') + (x.pathname.length > 1 ? x.pathname : ''); } catch { return String(u || ''); } };
   const fxTitle = (f) => (f ? `${ar(f.home_team)} × ${ar(f.away_team)}` : '');
+  async function findManualByKey(fid) {
+    try { const r = await client.from('matches').select('id,home_team,away_team,kickoff,details').eq('details->>stream_key', String(fid)).maybeSingle(); return r.data || null; } catch { return null; }
+  }
   async function wsMatchName(fid) {
     const c = fixtureCache.get(String(fid)); if (c) return fxTitle(c);
     try { const r = await client.from('fixture_overrides').select('title,snapshot').eq('fixture_id', Number(fid)).maybeSingle(); const o = r.data; if (o?.snapshot?.home_team) return fxTitle(o.snapshot); if (o?.title) return o.title; } catch { /* اختياري */ }
     try { const r = await client.from('matches').select('home_team,away_team').eq('fixture_id', Number(fid)).maybeSingle(); if (r.data) return fxTitle(r.data); } catch { /* اختياري */ }
+    const mm = await findManualByKey(fid); if (mm) return fxTitle(mm);
     return `مباراة رقم ${fid}`;
   }
   function wsSetKind(k) { $('ws-kind').value = k; document.querySelectorAll('#ws-kind-seg [data-k]').forEach((b) => b.classList.toggle('on', b.dataset.k === k)); }
@@ -1130,6 +1182,7 @@
     ids.forEach((id) => { const c = fixtureCache.get(String(id)); if (c) waNames.set(id, { t: fxTitle(c), k: c.kickoff }); });
     if (ids.length) {
       try { const r = await client.from('fixture_overrides').select('fixture_id,title,snapshot').in('fixture_id', ids); (r.data || []).forEach((o) => { if (waNames.get(Number(o.fixture_id))) return; const s = o.snapshot; if (s?.home_team) waNames.set(Number(o.fixture_id), { t: fxTitle(s), k: s.kickoff }); else if (o.title) waNames.set(Number(o.fixture_id), { t: o.title }); }); } catch { /* اختياري */ }
+      try { const r = await client.from('matches').select('home_team,away_team,kickoff,details').not('details->>stream_key', 'is', null).limit(1000); (r.data || []).forEach((m) => { const k = Number(m.details && m.details.stream_key); if (k && ids.includes(k) && !waNames.get(k)) waNames.set(k, { t: fxTitle(m), k: m.kickoff, manual: true }); }); } catch { /* اختياري */ }
       try { const r = await client.from('matches').select('fixture_id,home_team,away_team,kickoff').in('fixture_id', ids); (r.data || []).forEach((m) => { if (!waNames.get(Number(m.fixture_id))) waNames.set(Number(m.fixture_id), { t: fxTitle(m), k: m.kickoff }); }); } catch { /* اختياري */ }
     }
     waRender();
@@ -1142,7 +1195,7 @@
     $('wa-count').textContent = `${list.length} مباراة`;
     host.innerHTML = list.length ? list.map((g) => { const n = waNames.get(g.id) || {};
       const when = n.k ? new Date(n.k).toLocaleString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
-      return `<article class="wa-card${g.id === wsFid ? ' cur' : ''}"><div><b>${esc(n.t || `مباراة رقم ${g.id}`)}</b><small>#${g.id}${when ? ' · ' + esc(when) : ''}</small>
+      return `<article class="wa-card${g.id === wsFid ? ' cur' : ''}"><div><b>${esc(n.t || `مباراة رقم ${g.id}`)}</b><small>${n.manual ? '✍️ يدوية' : '#' + g.id}${when ? ' · ' + esc(when) : ''}</small>
         <div class="wa-pills"><span class="pill live">🔴 ${g.live}</span><span class="pill">🎬 ${g.hl}</span><span class="pill ${g.on ? 'def' : 'offp'}">${g.on} مفعّل</span></div></div>
         <button type="button" class="btn outline" data-wa-open="${g.id}">فتح</button></article>`; }).join('') : '<p class="note">لسه ما أضفتش سيرفرات لأي مباراة.</p>';
   }
@@ -1246,6 +1299,7 @@
   const autoKeep = () => { if (wsFid) saveFullMatch(wsFid, true).catch(() => {}); };
   $('ws-savefull').addEventListener('click', async () => {
     if (!wsFid) { say('ws-msg', 'اختر مباراة أولًا.'); return; }
+    if (wsFid >= 8e12) { say('ws-msg', 'دي مباراة يدوية — بياناتها محفوظة أصلًا في «المباريات اليدوية».'); return; }
     const b = $('ws-savefull'); b.disabled = true; say('ws-msg', 'جارٍ حفظ المباراة…');
     try {
       const s = await saveFullMatch(wsFid, false);
@@ -1253,6 +1307,28 @@
     } catch (e) { say('ws-msg', e.message); } finally { b.disabled = false; }
   });
   $('ws-day').addEventListener('change', () => loadApiFixtures('ws'));
+  async function loadWsManual() {
+    const sel = $('ws-manual'); if (!sel) return;
+    const { data } = await client.from('matches').select('id,home_team,away_team,kickoff,fixture_id,details').order('created_at', { ascending: false }).limit(200);
+    wsManualRows = data || [];
+    sel.innerHTML = '<option value="">— اختر مباراة يدوية —</option>' + wsManualRows.map((m) => `<option value="${esc(m.id)}">${esc(fxTitle(m))}</option>`).join('');
+  }
+  let wsManualRows = [];
+  $('ws-manual').addEventListener('change', async () => {
+    const m = wsManualRows.find((x) => x.id === $('ws-manual').value); if (!m) return;
+    try { const k = await ensureKey(m); $('ws-fixture').value = ''; $('ws-fid').value = ''; await loadWs(k); } catch (e) { say('ws-fixture-status', e.message); }
+  });
+  $('wa-delall').addEventListener('click', async () => {
+    const n = waRows.length; if (!n) { say('ws-msg', 'مفيش سيرفرات.'); return; }
+    const games = new Set(waRows.map((x) => x.fixture_id)).size;
+    if (!confirm(`حذف كل السيرفرات (${n} سيرفر في ${games} مباراة) نهائيًا؟\n\nالمباريات نفسها مش هتتمسح. مفيش رجوع.`)) return;
+    if (!confirm('تأكيد أخير: مسح كل السيرفرات؟')) return;
+    $('wa-delall').disabled = true;
+    const { error } = await client.from('match_sources').delete().gte('created_at', '1970-01-01');
+    $('wa-delall').disabled = false;
+    if (error) { say('ws-msg', error.message); return; }
+    wsRows = []; if (wsFid) wsRender(); await loadAllWs(); say('ws-msg', `تم حذف كل السيرفرات (${n}).`);
+  });
   $('ws-fixture').addEventListener('change', () => { $('ws-fid').value = ''; loadWs($('ws-fixture').value); });
   $('ws-fid').addEventListener('change', () => { const v = Number($('ws-fid').value); if (Number.isSafeInteger(v) && v > 0) { $('ws-fixture').value = ''; loadWs(v); } });
   $('ws-form').addEventListener('submit', async (event) => {
