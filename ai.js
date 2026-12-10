@@ -3,8 +3,10 @@
   'use strict';
   const $ = (id) => document.getElementById(id); const root = $('yrai');
   const KEY = 'yr_ai_convs'; const LAST = 'yr_ai_last';
-  const SUG = [['🏆', 'ماتش الريال', 'ماتش الريال إمتا وأتفرج عليه إزاي؟'], ['📅', 'مباريات النهارده', 'إيه مباريات النهارده؟'], ['📊', 'ترتيب الدوريات', 'اعرض ترتيب الدوري الإنجليزي'], ['⚽', 'الهدافين', 'مين هداف الدوري الإسباني؟'], ['🌐', 'عن الموقع', 'عرّفني بموقع يلا رياضة وبتعمل إيه؟'], ['🧠', 'سؤال كروي', 'اشرح لي نظام دوري أبطال أوروبا الجديد']];
+  const SUG = [['📅', 'مباريات اليوم', 'إيه أهم مباريات النهارده؟'], ['🗓️', 'مباريات بكرة', 'إيه مباريات بكرة؟'], ['📊', 'ترتيب الدوريات', 'اعرض ترتيب الدوري الإنجليزي'], ['⚽', 'الهدافين', 'مين هداف الدوري الإسباني؟'], ['🌐', 'عن الموقع', 'عرّفني بموقع يلا رياضة وبتعمل إيه؟'], ['🧠', 'سؤال كروي', 'اشرح لي نظام دوري أبطال أوروبا الجديد']];
   const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
+  const canFocus = matchMedia('(hover:hover) and (pointer:fine)').matches; // الموبايل: الكيبورد ما يفتحش لوحده
+  const focusQ = () => { if (canFocus) q.focus({ preventScroll: true }); };
   let convs = []; let cur = null; let busy = false;
   try { const j = JSON.parse(localStorage.getItem(KEY) || '[]'); if (Array.isArray(j)) convs = j; } catch { /* */ }
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(convs.slice(0, 30))); } catch { /* */ } };
@@ -44,7 +46,7 @@
     });
   }
   function open(id) { cur = convs.find((c) => c.id === id) || null; try { localStorage.setItem(LAST, cur ? cur.id : ''); } catch { /* */ } render(); renderHist(); }
-  function fresh() { cur = null; try { localStorage.setItem(LAST, ''); } catch { /* */ } render(); renderHist(); q.focus(); }
+  function fresh() { cur = null; try { localStorage.setItem(LAST, ''); } catch { /* */ } render(); renderHist(); focusQ(); }
 
   async function ask(text) {
     text = String(text || '').trim().slice(0, 400); if (!text || busy) return;
@@ -67,7 +69,7 @@
     live.row.replaceWith(msgRow(am).row);
     if (!am.err) cur.messages.push(am); else cur.messages.pop(); // الخطأ مش بيتحفظ في السجل (والسؤال الفاشل بيتشال عشان تقدر تعيده)
     cur.messages = cur.messages.slice(-40); convs = [cur, ...convs.filter((k) => k.id !== cur.id)]; persist(); renderHist(); down();
-    busy = false; sendBtn.disabled = false; q.focus();
+    busy = false; sendBtn.disabled = false; focusQ();
   }
 
   /* ربط الواجهة */
