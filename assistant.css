@@ -45,3 +45,6 @@
 .ai-send{width:46px;border:0;border-radius:14px;background:#0f8a3f;color:#fff;cursor:pointer;display:grid;place-items:center}
 .ai-send:disabled{opacity:.5}.ai-send svg{width:20px;height:20px;fill:currentColor;transform:scaleX(-1)}
 .ai-foot{margin:0;padding:4px 14px 10px;font-size:10.5px;color:var(--muted,#6b7280);text-align:center;background:var(--bg,#fff)}
+
+.ai-l{text-align:start}.ai-l b{font-size:14px}.ai-l small{color:var(--muted,#6b7280);font-size:12px}
+.ai-src{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;align-items:center}.ai-src small{color:var(--muted,#6b7280)}.ai-src a{color:#0f8a3f;text-decoration:underline;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
