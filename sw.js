@@ -1,7 +1,7 @@
 // يلا رياضة — Service Worker: يجعل الموقع قابلًا للتثبيت كتطبيق، ويعرض آخر نسخة محفوظة لو انقطع الإنترنت.
 // الاستراتيجية: الشبكة أولًا (تحديثاتك تظهر فورًا)، والنسخة المحفوظة احتياطية فقط. لا نحفظ طلبات Supabase أو المباريات.
-const CACHE = 'yalla-riyada-v98';
-const SHELL = ['./', 'Abd_Elrady_Pro_Regular.otf', 'Abd_Elrady_Pro_Bold.otf', 'ux.css', 'ux.js', 'matches.html', 'news.html', 'transfers.html', 'leagues.html', 'predictions.html', 'league.html', 'player.html', 'article.html', 'match.html', 'movie.html', 'movie.css', 'movie.js', 'store.html', 'about.html', 'styles.css', 'tp.css', 'app.js', 'icon-192.png', 'favicon.svg'];
+const CACHE = 'yalla-riyada-v99';
+const SHELL = ['./', 'Abd_Elrady_Pro_Regular.otf', 'Abd_Elrady_Pro_Bold.otf', 'ux.css', 'ux.js', 'assistant.js', 'assistant.css', 'matches.html', 'news.html', 'transfers.html', 'leagues.html', 'predictions.html', 'league.html', 'player.html', 'article.html', 'match.html', 'movie.html', 'movie.css', 'movie.js', 'store.html', 'about.html', 'styles.css', 'tp.css', 'app.js', 'icon-192.png', 'favicon.svg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => Promise.allSettled(SHELL.map((u) => c.add(u)))).then(() => self.skipWaiting()));

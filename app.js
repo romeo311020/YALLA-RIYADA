@@ -326,4 +326,5 @@ window.yrShareBloom = function (d) {
 /* شريط الأخبار العاجلة (v149) */
 ;(function(){try{if(/admin/.test(location.pathname))return;var l=document.createElement('link');l.rel='stylesheet';l.href='ticker.css';document.head.appendChild(l);var s=document.createElement('script');s.src='ticker.js';s.defer=true;document.body.appendChild(s)}catch(e){}})();
 
+;(function(){try{if(/admin|password-reset/.test(location.pathname))return;var s=document.createElement('script');s.src='assistant.js';s.defer=true;document.body.appendChild(s)}catch(e){}})();
 ;(function(){try{if(/admin/.test(location.pathname))return;var l=document.createElement('link');l.rel='stylesheet';l.href='global-search.css';document.head.appendChild(l);var s=document.createElement('script');s.src='global-search.js';s.defer=true;document.body.appendChild(s)}catch(e){}})();
