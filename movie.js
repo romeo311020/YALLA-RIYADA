@@ -27,7 +27,13 @@
     document.title = 'الأفلام | يلا رياضة'; root.innerHTML = skelList();
     const [{ data, error }, sess] = await Promise.all([db.from('movies').select(COLS).eq('is_published', true).order('created_at', { ascending: false }), session()]);
     sessionOn = sess;
-    if (error || !data || !data.length) { root.innerHTML = '<div class="mv-empty"><span class="mv-empty-ic">🎬</span><b>مفيش أفلام متاحة دلوقتي</b><p>هنعلن عن الفيلم الجديد قريب.</p></div>'; return; }
+    if (error) {
+      console.error('Could not load movies:', error);
+      root.innerHTML = '<div class="mv-empty" role="alert"><span class="mv-empty-ic">⚠️</span><b>تعذّر تحميل الأفلام</b><p>تحقق من اتصالك وحاول مرة أخرى.</p><button class="mv-retry" type="button">إعادة المحاولة</button></div>';
+      root.querySelector('.mv-retry').addEventListener('click', list);
+      return;
+    }
+    if (!data || !data.length) { root.innerHTML = '<div class="mv-empty"><span class="mv-empty-ic">🎬</span><b>لسه مفيش أفلام متاحة</b><p>تابعنا، هنضيف أفلام جديدة قريب.</p></div>'; return; }
     const f = data[0]; const rest = data.slice(1);
     root.innerHTML = `<header class="mv-top"><span class="mv-kick">يلا رياضة</span><h1>الأفلام</h1><p>أفلام حصرية للأعضاء المسجّلين${sessionOn ? '' : ' — سجّل دخولك عشان تشاهد'}.</p></header>
       ${feat(f)}${rest.length ? `<h2 class="mv-sec">كل الأفلام</h2><div class="mv-grid">${rest.map((m, i) => card(m, i)).join('')}</div>` : ''}`;
@@ -36,7 +42,7 @@
     const po = https(m.poster_url); const back = https(m.backdrop_url) || po; const g = genres(m.genre).slice(0, 3);
     return `<a class="mv-feat" href="${url(m.slug)}" ${back ? `style="--mvb:url('${esc(back)}')"` : ''} aria-label="${esc(m.title)}">
       <div class="mv-feat-in">${po ? `<img class="mv-img mv-feat-p" src="${esc(po)}" alt="" decoding="async">` : ''}
-      <div class="mv-feat-t"><span class="mv-new">جديد</span><h2>${bd(m.title)}</h2>${m.tagline ? `<p>${esc(m.tagline)}</p>` : ''}
+      <div class="mv-feat-t"><span class="mv-new">أحدث إضافة</span><h2>${bd(m.title)}</h2>${m.tagline ? `<p>${esc(m.tagline)}</p>` : ''}
       <div class="mv-chips">${[m.year && nAr(m.year), dur(m.duration_min), m.age_rating, ...g].filter(Boolean).map((c) => `<span>${esc(c)}</span>`).join('')}</div>
       <span class="mv-feat-go">${ICON.play.replace('width="40" height="40"', 'width="20" height="20"')} ${sessionOn ? 'شاهد الآن' : 'التفاصيل'}</span></div></div></a>`;
   }
@@ -44,7 +50,7 @@
     const po = https(m.poster_url) || https(m.backdrop_url); const g = genres(m.genre).slice(0, 2);
     return `<a class="mv-card" href="${url(m.slug)}" style="--i:${i}" aria-label="${esc(m.title)}">
       <div class="mv-card-img">${po ? `<img class="mv-img" src="${esc(po)}" alt="" loading="lazy" decoding="async">` : '<span class="mv-noimg">🎬</span>'}
-        <span class="mv-card-new">جديد</span>${sessionOn ? '' : `<span class="mv-card-lock">${ICON.lock} للأعضاء</span>`}
+        ${sessionOn ? '' : `<span class="mv-card-lock">${ICON.lock} للأعضاء</span>`}
         <span class="mv-card-play" aria-hidden="true">${ICON.play}</span></div>
       <div class="mv-card-b"><h3>${bd(m.title)}</h3><div class="mv-card-m">${[m.year && nAr(m.year), dur(m.duration_min), ...g].filter(Boolean).map((c) => `<span>${esc(c)}</span>`).join('')}</div></div></a>`;
   }
@@ -53,7 +59,13 @@
   async function detail(slug) {
     root.innerHTML = skelDetail();
     const { data, error } = await db.from('movies').select(COLS).eq('is_published', true).eq('slug', slug).limit(1);
-    if (error || !data || !data[0]) { root.innerHTML = '<div class="mv-empty"><b>الفيلم غير موجود</b><p><a href="movie.html">شوف كل الأفلام</a></p></div>'; return; }
+    if (error) {
+      console.error('Could not load movie details:', error);
+      root.innerHTML = '<div class="mv-empty" role="alert"><span class="mv-empty-ic">⚠️</span><b>تعذّر تحميل تفاصيل الفيلم</b><p>تحقق من اتصالك وحاول مرة أخرى.</p><button class="mv-retry" type="button">إعادة المحاولة</button></div>';
+      root.querySelector('.mv-retry').addEventListener('click', () => detail(slug));
+      return;
+    }
+    if (!data || !data[0]) { root.innerHTML = '<div class="mv-empty"><b>الفيلم غير موجود</b><p><a href="movie.html">شوف كل الأفلام</a></p></div>'; return; }
     movie = data[0]; document.title = `${movie.title} | يلا رياضة`; sessionOn = await session();
     const m = movie; const back = https(m.backdrop_url) || https(m.poster_url); const po = https(m.poster_url);
     const facts = [['السنة', m.year && nAr(m.year)], ['المدة', dur(m.duration_min)], ['النوع', genres(m.genre).join('، ')], ['التصنيف العمري', m.age_rating]].filter((x) => x[1]);
@@ -64,7 +76,7 @@
       </section>
       <section class="mv-head mv-head1">
         <div class="mv-info">
-          <span class="mv-new">جديد</span>
+          <span class="mv-new">فيلم</span>
           <h1>${bd(m.title)}</h1>
           ${m.tagline ? `<p class="mv-tag">${esc(m.tagline)}</p>` : ''}
           <div class="mv-chips">${[m.year && nAr(m.year), dur(m.duration_min), m.age_rating, ...genres(m.genre)].filter(Boolean).map((c) => `<span>${esc(c)}</span>`).join('')}</div>
