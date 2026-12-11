@@ -12,3 +12,25 @@
 .sx-filter textarea{min-height:76px;resize:vertical}
 .sx-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media(max-width:720px){.sx-grid,.sx-two{grid-template-columns:1fr 1fr}.sx-two{grid-template-columns:1fr}}
+/* ===== مصادر البيانات: تبويبات وحالة ===== */
+.ds-admin{display:grid;gap:14px}
+.ds-status{display:flex;flex-wrap:wrap;gap:8px}
+.ds-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);font-size:12.5px;font-weight:700}
+.ds-chip.ok{color:#16a34a;border-color:rgba(22,163,74,.4)}.ds-chip.bad{color:#ef4444;border-color:rgba(239,68,68,.4)}.ds-chip.off{color:var(--muted)}
+.ds-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.ds-tabs::-webkit-scrollbar{display:none}
+.ds-tabs button{flex:none;padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit;font-weight:800;font-size:13px;cursor:pointer}
+.ds-tabs button.on{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+.ds-pane{display:grid;gap:12px}.ds-pane[hidden]{display:none}
+.ds-help{padding:12px 14px;border-radius:14px;background:var(--panel2);border:1px dashed var(--line);font-size:13px;line-height:1.8}
+.ds-help ol,.ds-help ul{margin:6px 0 6px;padding-inline-start:20px}
+.ds-primary{border:1px solid var(--line);border-radius:14px;padding:10px 14px;display:grid;gap:8px}
+.ds-primary legend{padding:0 6px;font-weight:800;font-size:13px}
+.ds-primary label{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--text)}
+.sx-adv{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--panel)}
+.sx-adv summary{cursor:pointer;font-weight:800;font-size:13px}
+.sx-adv-body{display:grid;gap:10px;margin-top:10px}
+.sx-fields{grid-template-columns:repeat(3,1fr)}
+@media(max-width:720px){.sx-fields{grid-template-columns:1fr 1fr}}
+.sx-raw pre{white-space:pre-wrap;word-break:break-all;font-size:11px;background:var(--panel);padding:8px;border-radius:8px;max-height:200px;overflow:auto;text-align:left}
+.sx-raw summary{cursor:pointer;font-size:12px;color:var(--muted)}

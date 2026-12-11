@@ -29,10 +29,12 @@
     try {
       const d = await call({ action: 'list' });
       $('ak-sql').hidden = d.ready !== false;
-      $('ak-list').innerHTML = d.slots.map(card).join('');
+      $('ak-list').innerHTML = d.slots.filter((x) => x.slot !== 'gemini').map(card).join('');
+      if ($('ak-ai')) $('ak-ai').innerHTML = d.slots.filter((x) => x.slot === 'gemini').map(card).join('') || '<p class="note">مفتاح Gemini مش متاح في القايمة. شغّل supabase-ai.sql ونشّر admin-api-keys.</p>';
+      window.yrKeysAdmin.slots = d.slots; document.dispatchEvent(new CustomEvent('yr-keys-loaded'));
     } catch (e) { $('ak-list').innerHTML = `<p class="note">تعذّر التحميل: ${esc(e.message)}</p>`; }
   }
-  $('ak-list').addEventListener('click', async (e) => {
+  const onKeyClick = async (e) => {
     const b = e.target.closest('button'); if (!b) return; const c = b.closest('.ak-card'); const slot = c.dataset.slot; const res = c.querySelector('[data-res]');
     const show = (m, bad) => { res.textContent = m; res.style.color = bad ? '#ef4444' : '#16a34a'; };
     b.disabled = true;
@@ -49,6 +51,7 @@
         if (!confirm('تمسح المفتاح ده؟')) return; await call({ action: 'clear', slot }); say('اتمسح.'); await load();
       }
     } catch (err) { show(err.message, true); } finally { b.disabled = false; }
-  });
-  window.yrKeysAdmin = { load };
+  };
+  $('ak-list').addEventListener('click', onKeyClick); if ($('ak-ai')) $('ak-ai').addEventListener('click', onKeyClick);
+  window.yrKeysAdmin = { load, slots: [] };
 })();

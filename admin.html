@@ -671,28 +671,55 @@
         </div>
       </section>
       <section class="admin-pane" id="pane-keys" role="tabpanel" hidden>
-        <div class="panel ak-admin">
-          <h2>مفاتيح الـ API</h2>
-          <p class="note">المفاتيح بتتخزّن في جدول مقفول على السيرفر، ومش بترجع للمتصفح أبدًا (بتشوف آخر 4 حروف بس). لو مفتاح API-Football الأساسي وقف (خلصت الحصة أو اتوقف)، الموقع بيحوّل للاحتياطي لوحده. الصق المفتاح واضغط حفظ.</p>
-          <p class="note" id="ak-sql" hidden>⚠️ لازم تشغّل ملف <b>sql/supabase-api-keys.sql</b> في Supabase الأول.</p>
-          <div id="ak-list" class="ak-list"><p class="note">جارٍ التحميل…</p></div>
-          <p class="note" id="ak-msg" role="status"></p>
-        </div>
-        <div class="panel sx-admin">
-          <h2>مصادر المباريات الإضافية</h2>
-          <p class="note">لو API-Football الأساسي خلص، الموقع بيجيب المباريات من المصادر دي بالترتيب (الأولوية الأقل أولًا)، وبعدها SportSRC. دلوقتي مدعوم <b>Highlightly</b> (soccer.highlightly.net). المفتاح بيتخزّن على السيرفر ومش بيرجع للمتصفح. <span id="sx-sr"></span></p>
-          <div id="sx-list" class="sx-list"><p class="note">جارٍ التحميل…</p></div>
-          <div class="ak-acts"><button class="btn outline" type="button" id="sx-add">+ إضافة مصدر</button></div>
-          <div class="sx-filter">
-            <h3>تنضيف وترتيب القائمة الاحتياطية</h3>
-            <p class="note">بيتطبّق على كل المصادر الاحتياطية (Highlightly وSportSRC). الدوريات الكبرى والفرق المهمة بتيجي الأول زي الـ API الأساسي.</p>
-            <label>الوضع<select id="sx-mode"><option value="clean">نضيف: يشيل السيدات والشباب والاحتياطي والدرجات الأدنى (الافتراضي)</option><option value="major">الكبار بس: البطولات المعروفة + مباريات الفرق المشهورة</option><option value="all">الكل من غير أي فلترة</option></select></label>
-            <div class="sx-two">
-              <label>إخفاء بطولات (سطر لكل اسم، جزء من الاسم يكفي)<textarea id="sx-hide" dir="ltr" placeholder="Friendly&#10;Cup Women"></textarea></label>
-              <label>تثبيت بطولات في الأول بالترتيب<textarea id="sx-pin" dir="ltr" placeholder="Egypt&#10;Champions League"></textarea></label>
-            </div>
-            <div class="ak-acts"><button class="btn primary" type="button" id="sx-fsave">حفظ الفلترة</button></div>
+        <div class="panel ds-admin">
+          <h2>مصادر البيانات (API)</h2>
+          <p class="note">من هنا بتتحكم في كل الـ APIs اللي الموقع بيستخدمها: مباريات، وذكاء اصطناعي. المفاتيح بتتخزّن على السيرفر ومش بترجع للمتصفح أبدًا (بتشوف آخر 4 حروف بس).</p>
+          <div class="ds-status" id="ds-status" aria-live="polite"></div>
+          <div class="ds-tabs" role="tablist" aria-label="أقسام مصادر البيانات">
+            <button type="button" class="on" data-ds="matches">⚽ مفاتيح المباريات</button>
+            <button type="button" data-ds="custom">🔌 مصادر إضافية</button>
+            <button type="button" data-ds="filter">🧹 فلترة المباريات</button>
+            <button type="button" data-ds="ai">🤖 الذكاء الاصطناعي</button>
           </div>
+
+          <div class="ds-pane" data-p="matches">
+            <div class="ds-help"><b>إيه ده؟</b> المفاتيح الأساسية للمباريات. لو الأساسي خلصت حصته، الموقع بيجرّب الاحتياطي تلقائي، وبعدها المصادر الإضافية، وآخرها SportSRC.</div>
+            <p class="note" id="ak-sql" hidden>⚠️ لازم تشغّل ملف <b>supabase-api-keys.sql</b> في Supabase الأول.</p>
+            <div id="ak-list" class="ak-list"><p class="note">جارٍ التحميل…</p></div>
+          </div>
+
+          <div class="ds-pane" data-p="custom" hidden>
+            <div class="ds-help"><b>إزاي تضيف مصدر؟</b><ol><li>دوس «+ إضافة مصدر» واختار <b>القالب</b> (Highlightly أو API-Football أو football-data.org)، أو «مخصّص» لأي API تاني.</li><li>الصق مفتاح الـ API وسيب «مفعّل» متعلّم.</li><li>دوس «حفظ» وبعدها «اختبار»: هتشوف كام مباراة رجعت وأمثلة منها.</li></ol>محتاج تغيّر المصدر؟ عدّل الأولوية أو وقّفه من غير ما تمسح حاجة. المصدر مش لازم يبقى نفس الـ API: كل مصدر بيتحوّل لنفس الشكل تلقائيًا.</div>
+            <fieldset class="ds-primary"><legend>مين المصدر الأول للمباريات؟</legend>
+              <label><input type="radio" name="ds-primary" value="api" checked> API-Football الأساسي (وبعده مصادري الإضافية لو خلص)</label>
+              <label><input type="radio" name="ds-primary" value="extra"> مصادري الإضافية الأول (وبعدها API-Football لو فشلت)</label>
+            </fieldset>
+            <div id="sx-list" class="sx-list"><p class="note">جارٍ التحميل…</p></div>
+            <div class="ak-acts"><button class="btn outline" type="button" id="sx-add">+ إضافة مصدر</button></div>
+            <p class="note" id="sx-sr"></p>
+          </div>
+
+          <div class="ds-pane" data-p="filter" hidden>
+            <div class="ds-help"><b>إيه ده؟</b> بيتحكم في المباريات اللي بتظهر لما المصدر الاحتياطي يشتغل (مصادرك الإضافية وSportSRC). عشان متشوفش بطولات مجهولة. ترتيب بطولات API-Football الأساسي بيتعدّل من تبويب «ترتيب البطولات».</div>
+            <div class="sx-filter">
+              <label>الوضع<select id="sx-mode">
+                <option value="major">الكبار بس (الافتراضي): الدوريات والكؤوس المعروفة + مباريات الفرق المشهورة</option>
+                <option value="clean">نضيف: كل حاجة ما عدا السيدات والشباب والاحتياطي والدرجات الأدنى</option>
+                <option value="all">الكل من غير أي فلترة</option></select></label>
+              <div class="sx-two">
+                <label>إخفاء بطولات (سطر لكل اسم، جزء من الاسم يكفي)<textarea id="sx-hide" dir="ltr" placeholder="Friendly&#10;Welsh"></textarea></label>
+                <label>تثبيت بطولات في الأول بالترتيب<textarea id="sx-pin" dir="ltr" placeholder="Egypt&#10;Champions League"></textarea></label>
+              </div>
+              <div class="ak-acts"><button class="btn primary" type="button" id="sx-fsave">حفظ الفلترة</button></div>
+              <p class="note">التغيير بيظهر في الموقع بعد دقايق (كاش).</p>
+            </div>
+          </div>
+
+          <div class="ds-pane" data-p="ai" hidden>
+            <div class="ds-help"><b>مساعد YR AI</b> بيشتغل بمفتاح Gemini. بيجاوب من بيانات الموقع (مباريات، ترتيب، هدافين)، ولأي سؤال عام أو حديث بيبحث على الويب ويذكر المصادر. لو فشل البحث الذكي بيرجع لعناوين أخبار جوجل وويكيبيديا.<ul><li>الاختبار هنا بيعمل طلب حقيقي لـ Gemini.</li><li>لو ظهر «آخر مشكلة» فيها <b>web:</b> يبقى بحث الويب هو اللي فيه مشكلة (غالبًا حصة البحث خلصت).</li></ul></div>
+            <div id="ak-ai" class="ak-list"></div>
+          </div>
+          <p class="note" id="ak-msg" role="status"></p>
           <p class="note" id="sx-msg" role="status"></p>
         </div>
       </section>

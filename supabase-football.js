@@ -233,11 +233,12 @@
     } catch { return []; }
   };
   /* ترتيب البطولات اللي حدده الأدمن (site_settings.league_order) — لو مفيش، ترتيب الدالة الافتراضي */
-  let leagueOrder = null;
+  let leagueOrder = null; let primaryExtra = false; // الأدمن اختار المصادر الإضافية كأول مصدر
   const loadLeagueOrder = async () => {
     if (leagueOrder !== null || !db) return leagueOrder || [];
     const one = async (key) => { try { return await db.from('site_settings').select('value').eq('key', key).maybeSingle(); } catch { return { data: null }; } };
-    const [tt, lo] = await Promise.all([one('top_teams'), one('league_order')]);
+    const [tt, lo, fp] = await Promise.all([one('top_teams'), one('league_order'), one('fixtures_primary')]);
+    primaryExtra = fp?.data?.value?.mode === 'extra';
     customTop = Array.isArray(tt?.data?.value) ? tt.data.value : null;
     leagueOrder = Array.isArray(lo?.data?.value) ? lo.data.value : [];
     return leagueOrder;
@@ -672,7 +673,11 @@
       if (!db) { data.error = 'بيانات Supabase غير مكتملة. أضف رابط المشروع والمفتاح في supabase-config.js.'; host.removeAttribute('aria-busy'); return render(); }
       const orderP = loadLeagueOrder(); // بالتوازي مع طلب المباريات بدل ما ينتظرها
       const [api, manual] = await Promise.allSettled([
-        request({ action: 'fixtures', sport: state.sport, date: localDate(dayOff(state.day)) }),
+        (async () => {
+          await orderP; // الإعداد بيتقرا بسرعة؛ بنحتاجه نعرف المصدر الأول
+          if (primaryExtra && state.sport === 'football') { const ex = await srFixtures(localDate(dayOff(state.day))); if (ex) return { fixtures: ex.fixtures, leagues: ex.leagues || [] }; }
+          return request({ action: 'fixtures', sport: state.sport, date: localDate(dayOff(state.day)) });
+        })(),
         state.sport === 'football' ? loadManualMatches(state.day) : Promise.resolve([]),
       ]);
       if (my !== token) return; // وصل رد قديم بعد تغيير الاختيار
