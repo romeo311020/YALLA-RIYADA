@@ -26,9 +26,10 @@
       frag.append(w);
     }
     if (h.sources && h.sources.length) {
-      const w = el('div', 'ai-src'); w.append(el('small', '', 'مصادر البحث:'));
-      h.sources.forEach((x) => { if (!/^https:\/\//.test(x.url || '')) return; const a = el('a', '', x.title || 'مصدر'); a.href = x.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; w.append(a); });
-      frag.append(w);
+      const w = el('div', 'ai-src'); w.append(el('small', '', 'المصادر'));
+      let n = 0;
+      h.sources.forEach((x) => { if (!/^https:\/\//.test(x.url || '')) return; n++; const a = el('a', 'ai-src-c'); a.href = x.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = x.title || ''; a.append(el('i', '', String(n)), el('span', '', x.title || x.domain || 'مصدر')); w.append(a); });
+      if (n) frag.append(w);
     }
     return frag;
   }
