@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="admin-movies.css">
   <link rel="stylesheet" href="admin-ticker.css">
   <link rel="stylesheet" href="admin-keys.css">
+  <link rel="stylesheet" href="admin-sources.css">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="يلا رياضة"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="robots" content="noindex,nofollow"></head>
 <body class="adm">
   <div id="shared-header"></div>
@@ -677,6 +678,23 @@
           <div id="ak-list" class="ak-list"><p class="note">جارٍ التحميل…</p></div>
           <p class="note" id="ak-msg" role="status"></p>
         </div>
+        <div class="panel sx-admin">
+          <h2>مصادر المباريات الإضافية</h2>
+          <p class="note">لو API-Football الأساسي خلص، الموقع بيجيب المباريات من المصادر دي بالترتيب (الأولوية الأقل أولًا)، وبعدها SportSRC. دلوقتي مدعوم <b>Highlightly</b> (soccer.highlightly.net). المفتاح بيتخزّن على السيرفر ومش بيرجع للمتصفح. <span id="sx-sr"></span></p>
+          <div id="sx-list" class="sx-list"><p class="note">جارٍ التحميل…</p></div>
+          <div class="ak-acts"><button class="btn outline" type="button" id="sx-add">+ إضافة مصدر</button></div>
+          <div class="sx-filter">
+            <h3>تنضيف وترتيب القائمة الاحتياطية</h3>
+            <p class="note">بيتطبّق على كل المصادر الاحتياطية (Highlightly وSportSRC). الدوريات الكبرى والفرق المهمة بتيجي الأول زي الـ API الأساسي.</p>
+            <label>الوضع<select id="sx-mode"><option value="clean">نضيف: يشيل السيدات والشباب والاحتياطي والدرجات الأدنى (الافتراضي)</option><option value="major">الكبار بس: البطولات المعروفة + مباريات الفرق المشهورة</option><option value="all">الكل من غير أي فلترة</option></select></label>
+            <div class="sx-two">
+              <label>إخفاء بطولات (سطر لكل اسم، جزء من الاسم يكفي)<textarea id="sx-hide" dir="ltr" placeholder="Friendly&#10;Cup Women"></textarea></label>
+              <label>تثبيت بطولات في الأول بالترتيب<textarea id="sx-pin" dir="ltr" placeholder="Egypt&#10;Champions League"></textarea></label>
+            </div>
+            <div class="ak-acts"><button class="btn primary" type="button" id="sx-fsave">حفظ الفلترة</button></div>
+          </div>
+          <p class="note" id="sx-msg" role="status"></p>
+        </div>
       </section>
       <section class="admin-pane" id="pane-ticker" role="tabpanel" hidden>
         <div class="panel tk-admin">
@@ -853,5 +871,6 @@
   <script src="admin-movies.js"></script>
   <script src="admin-ticker.js"></script>
   <script src="admin-keys.js"></script>
+  <script src="admin-sources.js"></script>
 <script src="install.js" defer></script></body>
 </html>
