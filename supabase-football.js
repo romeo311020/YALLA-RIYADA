@@ -21,6 +21,85 @@
   const SPORT_ICON = { football: '⚽', basketball: '🏀' };
   const SPORT_NAME = { football: 'كرة القدم', basketball: 'كرة السلة' };
 
+
+// ---------- الفرق التي تغطيها يلا رياضة فقط ----------
+// المطابقة بالأسماء حتى تعمل مع API-Football وSportSRC وأي مصدر إضافي.
+// لا تعتمد على League ID لأن الفريق المفضل قد يلعب في بطولة مختلفة.
+const COVERED_FOOTBALL_TEAMS = [
+  // الأندية المصرية
+  ['الأهلي', 'Al Ahly', 'Al Ahly SC', 'Al Ahly Cairo', 'Ahly'],
+  ['الزمالك', 'Zamalek', 'Zamalek SC'],
+  ['بيراميدز', 'Pyramids', 'Pyramids FC'],
+  ['الإسماعيلي', 'Ismaily', 'Ismaily SC'],
+  ['المصري', 'المصري البورسعيدي', 'Al Masry', 'Al Masry SC'],
+  ['الاتحاد السكندري', 'Al Ittihad Alexandria', 'Ittihad Alexandria'],
+  // الأندية الأوروبية والعالمية
+  ['ريال مدريد', 'Real Madrid', 'Real Madrid CF'],
+  ['برشلونة', 'Barcelona', 'FC Barcelona'],
+  ['ليفربول', 'Liverpool', 'Liverpool FC'],
+  ['مانشستر سيتي', 'Manchester City', 'Man City'],
+  ['مانشستر يونايتد', 'Manchester United', 'Man United', 'Man Utd'],
+  ['أرسنال', 'Arsenal', 'Arsenal FC'],
+  ['تشيلسي', 'Chelsea', 'Chelsea FC'],
+  ['بايرن ميونخ', 'Bayern Munich', 'Bayern München', 'FC Bayern'],
+  ['باريس سان جيرمان', 'Paris Saint Germain', 'Paris Saint-Germain', 'PSG'],
+  ['إنتر', 'إنتر ميلان', 'Inter Milan', 'Internazionale'],
+  ['يوفنتوس', 'Juventus', 'Juventus FC'],
+  ['ميلان', 'AC Milan', 'Milan'],
+  ['أتلتيكو مدريد', 'Atletico Madrid', 'Atlético Madrid'],
+  // المنتخبات العربية والأفريقية
+  ['منتخب مصر', 'مصر', 'Egypt', 'Egypt National Football Team'],
+  ['منتخب المغرب', 'المغرب', 'Morocco', 'Morocco National Football Team'],
+  ['منتخب الجزائر', 'الجزائر', 'Algeria', 'Algeria National Football Team'],
+  ['منتخب تونس', 'تونس', 'Tunisia', 'Tunisia National Football Team'],
+  ['منتخب السعودية', 'السعودية', 'Saudi Arabia', 'Saudi Arabia National Football Team'],
+  ['منتخب قطر', 'قطر', 'Qatar', 'Qatar National Football Team'],
+  ['منتخب السنغال', 'السنغال', 'Senegal', 'Senegal National Football Team'],
+  ['كوت ديفوار', 'ساحل العاج', 'Ivory Coast', 'Côte d’Ivoire', 'Cote d Ivoire'],
+  ['منتخب نيجيريا', 'نيجيريا', 'Nigeria', 'Nigeria National Football Team'],
+  // المنتخبات العالمية
+  ['الأرجنتين', 'Argentina', 'Argentina National Football Team'],
+  ['البرازيل', 'Brazil', 'Brazil National Football Team'],
+  ['فرنسا', 'France', 'France National Football Team'],
+  ['إسبانيا', 'Spain', 'Spain National Football Team'],
+  ['ألمانيا', 'Germany', 'Germany National Football Team'],
+  ['إنجلترا', 'England', 'England National Football Team'],
+  ['البرتغال', 'Portugal', 'Portugal National Football Team'],
+  ['هولندا', 'Netherlands', 'Holland', 'Netherlands National Football Team'],
+  ['إيطاليا', 'Italy', 'Italy National Football Team'],
+  ['أوروجواي', 'أوروغواي', 'Uruguay', 'Uruguay National Football Team'],
+];
+
+function normalizeTeamName(value) {
+  return String(value ?? '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\\u0300-\\u036f]/g, '')
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/[ىي]/g, 'ي')
+    .replace(/[ـ]/g, '')
+    .replace(/[^\\p{L}\\p{N}]+/gu, ' ')
+    .trim()
+    .replace(/\\s+/g, ' ');
+}
+
+function isCoveredFootballTeam(name) {
+  const team = normalizeTeamName(name);
+  if (!team) return false;
+  return COVERED_FOOTBALL_TEAMS.some((aliases) =>
+    aliases.some((alias) => {
+      const candidate = normalizeTeamName(alias);
+      return candidate.length >= 4 && (team === candidate || team.includes(candidate));
+    })
+  );
+}
+
+function isCoveredFootballFixture(item) {
+  return isCoveredFootballTeam(item?.teams?.home?.name) ||
+    isCoveredFootballTeam(item?.teams?.away?.name);
+}
+
+
   const tn = (name) => (window.YR_NAMES ? window.YR_NAMES.team(name) : name);
   const pn = (name) => (window.YR_NAMES ? window.YR_NAMES.player(name) : name);
 
@@ -30,7 +109,7 @@
      الدالة نفسها على السيرفر عندها كاش، فمفيش داعي لتخزين بيانات المباريات على الجهاز. */
   const memCache = new Map();
   /* v142: نسخة من الكاش في sessionStorage (بتفضل لحد ما تقفل التبويب) عشان الرجوع من صفحة المباراة لقائمة المباريات يبقى فوري من غير تحميل */
-  const SS = 'yr-fc:';
+  const SS = 'yr-fc:v2:';
   const cacheRead = (k) => {
     const m = memCache.get(k); if (m) return m;
     try { const raw = sessionStorage.getItem(SS + k); if (raw) { const o = JSON.parse(raw); memCache.set(k, o); return o; } } catch { /* اختياري */ }
@@ -688,6 +767,16 @@
         const saved = await loadSnapshots(localDate(dayOff(state.day))); if (my !== token) return;
         if (saved.length) { data.fixtures = saved; data.leagues = []; data.error = ''; data.fromSnapshot = true; late = true; }
         else { const sr = await srFixtures(localDate(dayOff(state.day))); if (my !== token) return; if (sr) { data.fixtures = sr.fixtures; data.leagues = sr.leagues || []; data.error = ''; data.fromBackup = true; late = true; } }
+      }
+      // فلترة موحّدة بعد اختيار المصدر: API-Football أو مصدر إضافي أو SportSRC أو النسخة المحفوظة.
+      // بهذا الشكل تبديل المصدر لا يغيّر قائمة الأندية والمنتخبات المسموح بعرضها.
+      if (state.sport === 'football') {
+        data.fixtures = (data.fixtures || []).filter((m) =>
+          isCoveredFootballTeam(m.home_team) || isCoveredFootballTeam(m.away_team)
+        );
+        // لا نعرض بطولة في شريط البطولات إذا لم يعد بها أي لقاء من الفرق المغطاة.
+        const usedLeagues = new Set(data.fixtures.map((m) => String(m.league_key ?? m.league ?? '')));
+        data.leagues = (data.leagues || []).filter((l) => usedLeagues.has(String(l.key)));
       }
       await orderP; if (my !== token) return;
       if (manual.status === 'fulfilled') data.manual = manual.value;
