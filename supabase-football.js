@@ -233,11 +233,12 @@
     } catch { return []; }
   };
   /* ترتيب البطولات اللي حدده الأدمن (site_settings.league_order) — لو مفيش، ترتيب الدالة الافتراضي */
-  let leagueOrder = null; let primaryExtra = false; // الأدمن اختار المصادر الإضافية كأول مصدر
+  let leagueOrder = null; let listedMode = true; let showAllListed = false; let primaryExtra = false; // الأدمن اختار المصادر الإضافية كأول مصدر
   const loadLeagueOrder = async () => {
     if (leagueOrder !== null || !db) return leagueOrder || [];
     const one = async (key) => { try { return await db.from('site_settings').select('value').eq('key', key).maybeSingle(); } catch { return { data: null }; } };
-    const [tt, lo, fp] = await Promise.all([one('top_teams'), one('league_order'), one('fixtures_primary')]);
+    const [tt, lo, fp, mf] = await Promise.all([one('top_teams'), one('league_order'), one('fixtures_primary'), one('matches_filter')]);
+    listedMode = mf?.data?.value?.mode !== 'all';
     primaryExtra = fp?.data?.value?.mode === 'extra';
     customTop = Array.isArray(tt?.data?.value) ? tt.data.value : null;
     leagueOrder = Array.isArray(lo?.data?.value) ? lo.data.value : [];
@@ -574,6 +575,12 @@
       const pv = $('day-prev-btn'); const nx = $('day-next-btn');
       if (pv) pv.disabled = cur >= 7; if (nx) nx.disabled = cur <= -7;
     };
+    const listedBanner = (hidden) => {
+      let b = document.getElementById('listed-note');
+      if (!(listedMode && state.sport === 'football' && window.YR_ENT) || (!hidden && !showAllListed)) { b?.remove(); return; }
+      if (!b) { b = document.createElement('div'); b.id = 'listed-note'; b.className = 'note'; b.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:8px 0'; host.parentNode.insertBefore(b, host); b.addEventListener('click', (e) => { if (e.target.closest('button')) { showAllListed = !showAllListed; load(); } }); }
+      b.innerHTML = showAllListed ? '<span>بنعرض كل مباريات اليوم.</span><button type="button" class="btn outline">عرض الأندية والمنتخبات المختارة فقط</button>' : `<span>بنعرض مباريات الأندية والمنتخبات المختارة فقط.</span><button type="button" class="btn outline">عرض كل المباريات (${hidden})</button>`;
+    };
     const goDay = (o) => { const n = Math.max(-7, Math.min(7, o)); if (String(n) === state.day) return; host.classList.remove('swipe-l', 'swipe-r'); void host.offsetWidth; host.classList.add(n > dayOff(state.day) ? 'swipe-r' : 'swipe-l'); state.day = String(n); syncUrl(); load(); };
     const paintControls = () => {
       document.querySelectorAll('[data-sport]').forEach((b) => { const on = b.dataset.sport === state.sport; b.classList.toggle('active', on); b.setAttribute('aria-selected', String(on)); });
@@ -691,6 +698,17 @@
       }
       await orderP; if (my !== token) return;
       if (manual.status === 'fulfilled') data.manual = manual.value;
+      // تغطية يلا رياضة: بنعرض بس مباريات الأندية والمنتخبات المختارة (قايمة الأدمن). المباريات اليدوية والمحفوظة دايمًا بتظهر.
+      let hiddenN = 0;
+      if (state.sport === 'football' && listedMode && !data.fromSnapshot && window.YR_ENT) {
+        try { await window.YR_ENT.ready; } catch { /* القايمة الافتراضية */ }
+        if (my !== token) return;
+        if (!showAllListed) {
+          const E = window.YR_ENT; const kept = data.fixtures.filter((f) => E.matchTeam(f.home_team, f.league) || E.matchTeam(f.away_team, f.league));
+          hiddenN = data.fixtures.length - kept.length; data.fixtures = kept; data.leagues = (data.leagues || []).filter((l) => kept.some((f) => f.league_key === l.key));
+        }
+      }
+      listedBanner(hiddenN);
       host.removeAttribute('aria-busy');
       if (state.league !== 'all' && !data.leagues.some((l) => l.key === state.league) && state.league !== 'manual') state.league = 'all';
       render();

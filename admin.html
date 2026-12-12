@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="admin-ticker.css">
   <link rel="stylesheet" href="admin-keys.css">
   <link rel="stylesheet" href="admin-sources.css">
+  <link rel="stylesheet" href="admin-coverage.css">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="يلا رياضة"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="robots" content="noindex,nofollow"></head>
 <body class="adm">
   <div id="shared-header"></div>
@@ -43,6 +44,7 @@
         <button type="button" class="atab" role="tab" data-atab="important" aria-selected="false"><i class="ti" aria-hidden="true">⭐</i>المباريات المهمة</button>
         <button type="button" class="atab" role="tab" data-atab="saved" aria-selected="false"><i class="ti" aria-hidden="true">💾</i>تعديل المباريات المحفوظة</button>
         <button type="button" class="atab" role="tab" data-atab="apimatches" aria-selected="false"><i class="ti" aria-hidden="true">🛠️</i>تعديل مباراة من الـ API</button>
+        <button type="button" class="atab" role="tab" data-atab="coverage" aria-selected="false"><i class="ti" aria-hidden="true">🎯</i>تغطية المباريات</button>
         <button type="button" class="atab" role="tab" data-atab="matches" aria-selected="false"><i class="ti" aria-hidden="true">⚽</i>مباريات يدوية</button>
         <button type="button" class="atab" role="tab" data-atab="lineups" aria-selected="false"><i class="ti" aria-hidden="true">📋</i>التشكيلات والأحداث</button>
         <span class="nav-label">البث والمشاهدة</span>
@@ -355,6 +357,17 @@
       </section>
 
       <!-- الفرق -->
+      <section class="admin-pane" id="pane-coverage" role="tabpanel" hidden>
+        <div class="panel cv-admin">
+          <h2>تغطية المباريات</h2>
+          <p class="note">الأندية والمنتخبات اللي بتظهر مبارياتها في صفحة «المباريات». أي فريق مش في القايمة مبارياته بتتخفي (المباريات اللي بتضيفها يدويًا والمحفوظة دايمًا بتظهر). اللاعبين في القايمة للمتابعة والتعريف بس، لأن المباراة بتتعرض باسم الفريق: ضيف نادي اللاعب أو منتخبه لو عايز مبارياته.</p>
+          <label>الوضع<select id="cv-mode"><option value="listed">القايمة المختارة فقط (الافتراضي)</option><option value="all">كل المباريات</option></select></label>
+          <div class="cv-tabs" id="cv-tabs"><button type="button" class="on" data-cv="club">الأندية</button><button type="button" data-cv="national">المنتخبات</button><button type="button" data-cv="player">اللاعبون</button></div>
+          <div id="cv-list" class="cv-list"></div>
+          <div class="ak-acts"><button class="btn outline" type="button" id="cv-add">+ إضافة</button><button class="btn primary" type="button" id="cv-save">حفظ</button><button class="btn outline" type="button" id="cv-reset">رجوع للقايمة الأصلية</button><span class="note" id="cv-count"></span></div>
+          <p class="note" id="cv-msg" role="status"></p>
+        </div>
+      </section>
       <section class="admin-pane" id="pane-teams" role="tabpanel" hidden>
         <div class="pane-hint"><i aria-hidden="true">👕</i><p>الفرق اللي هنا مبارياتها بتظهر في أول القائمة وبتتعلّم كمهمة تلقائيًا.</p></div>
         <div class="panel admin-section">
@@ -898,6 +911,8 @@
   <script src="admin-movies.js"></script>
   <script src="admin-ticker.js"></script>
   <script src="admin-keys.js"></script>
+  <script src="yr-entities.js"></script>
   <script src="admin-sources.js"></script>
+  <script src="admin-coverage.js"></script>
 <script src="install.js" defer></script></body>
 </html>
