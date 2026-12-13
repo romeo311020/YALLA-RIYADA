@@ -2,6 +2,7 @@
 (() => {
   if (window.__yrTicker || /admin/.test(location.pathname)) return; window.__yrTicker = 1;
   try { if (sessionStorage.getItem('yr-tk-off')) return; } catch { /* اختياري */ }
+  try { if (localStorage.getItem('yr-tk-pref') === 'off') return; } catch { /* اختياري */ } // اختيار دائم من حسابي ← التفضيلات
   const start = (db) => {
     db.from('news_ticker').select('id,text,link').eq('is_active', true).order('sort_order', { ascending: true }).order('created_at', { ascending: false }).limit(12).then(({ data, error }) => {
       if (error || !data || !data.length) return;

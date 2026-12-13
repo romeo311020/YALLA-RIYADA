@@ -28,16 +28,7 @@
     swap: sv('<path d="M4 8h14l-3-3M20 16H6l3 3"/>'),
   };
   /* أنواع الإشعارات — المفتاح بيتخزّن في push_prefs.kinds ويتفلتر به الإرسال من الإدارة */
-  const KINDS = [
-    ['match_start', 'بداية المباريات', 'تنبيه عند اقتراب أو انطلاق المباراة.', I.timer],
-    ['goals', 'الأهداف والنتائج', 'تنبيه عند تسجيل هدف أو ركلة جزاء ضائعة أو نهاية الشوط والمباراة.', I.ball],
-    ['cards', 'البطاقات الحمراء', 'تنبيه عند طرد لاعب.', I.ball],
-    ['var', 'تقنية الفيديو VAR', 'إلغاء هدف أو احتساب ركلة جزاء.', I.ball],
-    ['lineups', 'التشكيلة الرسمية', 'تنبيه لما تنزل تشكيلة مباراة ضفت لها تذكير.', I.user],
-    ['team_news', 'أخبار الفرق', 'أحدث أخبار الفرق التي تتابعها.', I.news],
-    ['player_news', 'أخبار اللاعبين', 'آخر أخبار اللاعبين المفضلين لديك.', I.user],
-    ['transfers', 'الانتقالات', 'أخبار الانتقالات والتعاقدات المتعلقة بمفضلاتك.', I.swap],
-  ];
+  const KINDS = (window.YR_PUSH_KINDS || []).map(([k, t, d, ik]) => [k, t, d, I[ik]]);
   const b64 = (s) => { const p = '='.repeat((4 - (s.length % 4)) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map((c) => c.charCodeAt(0))); };
   async function currentSub() { if (!supported) return null; try { const reg = await navigator.serviceWorker.ready; return await reg.pushManager.getSubscription(); } catch { return null; } }
 

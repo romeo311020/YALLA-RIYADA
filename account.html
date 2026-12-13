@@ -18,6 +18,7 @@
   <script src="ux.js"></script>
   <link rel="stylesheet" href="account.css">
 <link rel="stylesheet" href="brand.css?v=109">
+<link rel="stylesheet" href="account-center.css?v=109">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="يلا رياضة"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="robots" content="noindex,nofollow"></head>
 <body>
   <div id="shared-header"></div>
@@ -70,7 +71,7 @@
       </section>
 
       <!-- ===== مستخدم مسجّل ===== -->
-      <section class="ac-dash" id="account-dashboard" hidden aria-labelledby="profile-title">
+      <section class="ac-dash ac-center" id="account-dashboard" hidden aria-labelledby="profile-title">
         <header class="ac-me" id="ac-me">
           <div class="avatar ac-avatar" id="profile-avatar">
             <img id="profile-avatar-img" alt="" hidden referrerpolicy="no-referrer">
@@ -88,77 +89,149 @@
           </div>
         </header>
 
-        <div id="ac-hub">
-          <div class="ac-stats" aria-label="ملخص نشاطك">
-            <div class="ac-stat"><b id="st-teams">–</b><span>فرق بتتابعها</span></div>
-            <div class="ac-stat"><b id="st-players">–</b><span>لاعبين بتتابعهم</span></div>
-          </div>
+        <div class="ac-shell">
+          <nav class="ac-side" id="acc-tiles" role="tablist" aria-label="أقسام حسابي"><button type="button" class="ac-nv" data-pane="overview" role="tab" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span>نظرة عامة</span></button><button type="button" class="ac-nv" data-pane="profile" role="tab" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>البيانات الشخصية</span></button><button type="button" class="ac-nv" data-pane="interests" role="tab" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.6-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.4-7 10-7 10z"/></svg><span>اهتماماتي الرياضية</span></button><button type="button" class="ac-nv" data-pane="notifications" role="tab" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 1 1 12 0v6l2 2H4z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg><span>الإشعارات</span></button><button type="button" class="ac-nv" data-pane="favorites" role="tab" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span>مفضلتي</span></button><button type="button" class="ac-nv" data-pane="settings" role="tab" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.3l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2.2-1.3L14 3h-4l-.4 2.4a7 7 0 0 0-2.2 1.3l-2.3-.9-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .9.1 1.3l-2 1.5 2 3.4 2.3-.9a7 7 0 0 0 2.2 1.3L10 21h4l.4-2.4a7 7 0 0 0 2.2-1.3l2.3.9 2-3.4-2-1.5c.1-.4.1-.9.1-1.3z"/></svg><span>التفضيلات والإعدادات</span></button><button type="button" class="ac-nv" data-pane="security" role="tab" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>الأمان</span></button></nav>
+          <div class="ac-main">
 
-          <div class="ac-notify" id="ac-notify" aria-live="polite"></div>
-
-          <nav class="ac-menu" id="acc-tiles" aria-label="أقسام حسابي">
-            <button class="ac-row" type="button" data-pane="profile"><i aria-hidden="true">👤</i><span><b>البيانات</b><small>الاسم والبريد وكلمة المرور</small></span></button>
-            <button class="ac-row" type="button" data-pane="teams"><i aria-hidden="true">⚽</i><span><b>تابع فريقك</b><small>أضف فرقك أو الغِ متابعتها</small></span></button>
-            <a class="ac-row" href="notifications.html"><i aria-hidden="true">🔔</i><span><b>الإشعارات</b><small>اختار فرقك ولاعبينك</small></span></a>
-            <a class="ac-row ac-admin" id="admin-link" href="admin.html" hidden><i aria-hidden="true">🛠️</i><span><b>لوحة التحكم</b><small>إدارة الموقع</small></span></a>
-          </nav>
-
-          <div id="follow-us"></div>
-
-          <div class="ac-foot">
-            <p class="note">تحتاج مساعدة؟ <a class="account-contact-link" href="https://romeo311020.github.io/Romany-Profile/" target="_blank" rel="noopener noreferrer">تواصل معنا</a></p>
-            <button id="logout" class="btn outline ac-logout" type="button">تسجيل الخروج</button>
-          </div>
-        </div>
-
-        <div class="ac-pane" data-pane-body="profile" hidden>
-          <div class="ac-pane-bar"><button class="ac-back" type="button" data-back aria-label="رجوع">→</button><h3>البيانات</h3></div>
-          <div class="profile-actions" id="profile-actions">
-            <button class="btn primary" id="edit-profile" type="button">تعديل البيانات</button>
-          </div>
-          <form id="profile-form" class="form-stack profile-edit" hidden>
-            <label class="account-field" for="profile-name">الاسم المعروض
-              <input id="profile-name" type="text" autocomplete="name" required maxlength="100">
-            </label>
-            <label class="account-field" for="profile-email">البريد الإلكتروني (لا يمكن تغييره من هنا)
-              <input id="profile-email" type="email" readonly>
-            </label>
-            <p class="note" id="avatar-note">صورة حسابك تأتي من Google وتبقى كما هي، ولا تتغير عند تعديل بياناتك.</p>
-            <div class="row">
-              <button class="btn primary" id="profile-save" type="submit">حفظ التغييرات</button>
-              <button class="btn outline" id="profile-cancel" type="button">إلغاء</button>
+            <div class="ac-pane" data-pane-body="overview" hidden>
+              <div class="ov-grid" aria-label="ملخص حسابك">
+                <button type="button" class="ov-card" data-pane="interests"><b id="st-teams">–</b><span>فرق بتتابعها</span></button>
+                <button type="button" class="ov-card" data-pane="interests"><b id="st-players">–</b><span>لاعبين بتتابعهم</span></button>
+                <button type="button" class="ov-card" data-pane="interests"><b id="ov-favs">–</b><span>فرقك في المباريات</span></button>
+                <button type="button" class="ov-card" data-pane="favorites"><b id="ov-rem">–</b><span>تذكيرات مباريات</span></button>
+                <button type="button" class="ov-card" data-pane="favorites"><b id="ov-saves">–</b><span>مباريات محفوظة</span></button>
+                <a class="ov-card" href="predictions.html"><b id="ov-pts">–</b><span id="ov-pts-l">نقاط التوقعات</span></a>
+              </div>
+              <div class="ac-notify" id="ac-notify" data-ac-notify aria-live="polite"></div>
+              <section class="ac-card" aria-labelledby="ov-act-h">
+                <h4 id="ov-act-h">آخر نشاطك</h4>
+                <div id="ov-activity" aria-live="polite"><p class="note">جارٍ التحميل…</p></div>
+              </section>
+              <nav class="ac-menu" aria-label="اختصارات">
+                <a class="ac-row" href="matches.html"><i aria-hidden="true">⚽</i><span><b>المباريات</b><small>مباريات اليوم وفريقك</small></span></a>
+                <a class="ac-row" href="predictions.html"><i aria-hidden="true">🎯</i><span><b>التوقعات</b><small>توقّع النتائج واجمع نقاط</small></span></a>
+                <a class="ac-row ac-admin" id="admin-link" href="admin.html" hidden><i aria-hidden="true">🛠️</i><span><b>لوحة التحكم</b><small>إدارة الموقع</small></span></a>
+              </nav>
+              <div id="my-orders"></div>
+              <div id="follow-us"></div>
+              <div class="ac-foot"><p class="note">تحتاج مساعدة؟ <a class="account-contact-link" href="https://romeo311020.github.io/Romany-Profile/" target="_blank" rel="noopener noreferrer">تواصل معنا</a></p></div>
             </div>
-          </form>
-          <p class="account-message note" id="profile-message" role="status" aria-live="polite"></p>
-          <h4 class="mt-h">كلمة المرور</h4>
-          <div id="password-block">
-            <form id="password-form" class="form-stack">
-              <label class="account-field" for="new-password">كلمة المرور الجديدة
-                <input id="new-password" type="password" autocomplete="new-password" required minlength="8">
-              </label>
-              <label class="account-field" for="confirm-new-password">تأكيد كلمة المرور
-                <input id="confirm-new-password" type="password" autocomplete="new-password" required minlength="8">
-              </label>
-              <button class="btn primary" id="password-save" type="submit">تحديث كلمة المرور</button>
-            </form>
-            <p class="account-message note" id="password-message" role="status" aria-live="polite"></p>
-          </div>
-          <p class="note" id="google-note" hidden>تسجّل الدخول عبر Google، لذلك لا توجد كلمة مرور لهذا الحساب.</p>
-        </div>
 
-        <div class="ac-pane" data-pane-body="teams" hidden>
-          <div class="ac-pane-bar"><button class="ac-back" type="button" data-back aria-label="رجوع">→</button><h3>تابع فريقك</h3></div>
-          <div class="mt-tabs" role="tablist" aria-label="المتابعة">
-            <button type="button" class="mt-tab" role="tab" data-v="mine" aria-selected="true">متابعتي</button>
-            <button type="button" class="mt-tab" role="tab" data-v="new" aria-selected="false">متابعة جديدة</button>
+            <div class="ac-pane" data-pane-body="profile" hidden>
+              <div class="ac-pane-bar"><h3>البيانات الشخصية</h3></div>
+              <div class="profile-actions" id="profile-actions">
+                <button class="btn primary" id="edit-profile" type="button">تعديل البيانات</button>
+              </div>
+              <form id="profile-form" class="form-stack profile-edit" hidden>
+                <label class="account-field" for="profile-name">الاسم المعروض
+                  <input id="profile-name" type="text" autocomplete="name" required maxlength="100">
+                </label>
+                <label class="account-field" for="profile-email">البريد الإلكتروني (لا يمكن تغييره من هنا)
+                  <input id="profile-email" type="email" readonly>
+                </label>
+                <p class="note" id="avatar-note">صورة حسابك تأتي من Google وتبقى كما هي، ولا تتغير عند تعديل بياناتك.</p>
+                <div class="row">
+                  <button class="btn primary" id="profile-save" type="submit">حفظ التغييرات</button>
+                  <button class="btn outline" id="profile-cancel" type="button">إلغاء</button>
+                </div>
+              </form>
+              <p class="account-message note" id="profile-message" role="status" aria-live="polite"></p>
+              <dl class="ac-dl" id="pf-info"></dl>
+            </div>
+
+            <div class="ac-pane" data-pane-body="interests" hidden>
+              <div class="ac-pane-bar"><h3>اهتماماتي الرياضية</h3></div>
+              <section class="ac-card" aria-labelledby="in-fav-h">
+                <h4 id="in-fav-h">فريقك في صفحة المباريات</h4>
+                <p class="note">مباريات الفرق دي بتظهر لك الأول في صفحة المباريات (لحد 5).</p>
+                <div id="in-favs" class="chip-list" aria-live="polite"></div>
+                <button type="button" class="btn outline" id="in-fav-add">إضافة / تعديل فريقك</button>
+              </section>
+              <section class="ac-card" aria-labelledby="in-fol-h">
+                <h4 id="in-fol-h">المتابعة (للإشعارات)</h4>
+                <p class="note">الفرق والبطولات واللاعبين اللي بتوصلك إشعاراتهم.</p>
+                <div class="mt-tabs" role="tablist" aria-label="المتابعة">
+                  <button type="button" class="mt-tab" role="tab" data-v="mine" aria-selected="true">متابعتي</button>
+                  <button type="button" class="mt-tab" role="tab" data-v="new" aria-selected="false">متابعة جديدة</button>
+                </div>
+                <div class="mt-chips" role="group" aria-label="النوع"><button type="button" class="mt-chip" data-k="team" aria-pressed="true">الفرق</button><button type="button" class="mt-chip" data-k="league" aria-pressed="false">البطولات</button><button type="button" class="mt-chip" data-k="player" aria-pressed="false">اللاعبين</button></div>
+                <div id="mt-new" hidden>
+                  <input id="mt-q" class="mt-q" type="search" placeholder="ابحث بالاسم…" autocomplete="off" aria-label="بحث">
+                  <div id="mt-lg" class="mt-chips" role="group" aria-label="تصفية بالبطولة"></div>
+                </div>
+                <div id="mt-list" class="mt-list" aria-live="polite"><p class="note">جارٍ التحميل…</p></div>
+                <p class="account-message note" id="mt-msg" role="status" aria-live="polite"></p>
+                <p class="note">مش لاقي فريق أو لاعب؟ <a class="lnk" href="notification-preferences.html">اطلب إضافته</a>.</p>
+              </section>
+            </div>
+
+            <div class="ac-pane" data-pane-body="notifications" hidden>
+              <div class="ac-pane-bar"><h3>الإشعارات</h3></div>
+              <div class="ac-notify" data-ac-notify aria-live="polite"></div>
+              <section class="ac-card" aria-labelledby="nt-h">
+                <h4 id="nt-h">إيه اللي توصلك؟</h4>
+                <div id="nt-kinds" aria-live="polite"><p class="note">جارٍ التحميل…</p></div>
+                <div class="row"><button type="button" class="btn primary" id="nt-save" disabled>حفظ التفضيلات</button><a class="btn outline" href="notifications.html">إشعاراتك الواردة</a></div>
+                <p class="account-message note" id="nt-msg" role="status" aria-live="polite"></p>
+              </section>
+            </div>
+
+            <div class="ac-pane" data-pane-body="favorites" hidden>
+              <div class="ac-pane-bar"><h3>مفضلتي</h3></div>
+              <section class="ac-card" aria-labelledby="fv-rem-h"><h4 id="fv-rem-h">تذكيرات المباريات</h4><div id="fv-rem" aria-live="polite"><p class="note">جارٍ التحميل…</p></div></section>
+              <section class="ac-card" aria-labelledby="fv-sv-h"><h4 id="fv-sv-h">المباريات المحفوظة</h4><div id="fv-saves" aria-live="polite"><p class="note">جارٍ التحميل…</p></div></section>
+              <section class="ac-card"><h4>الفرق واللاعبين</h4><p class="note">بتتدار من قسم <button type="button" class="lnk" data-pane="interests">اهتماماتي الرياضية</button>.</p></section>
+            </div>
+
+            <div class="ac-pane" data-pane-body="settings" hidden>
+              <div class="ac-pane-bar"><h3>التفضيلات والإعدادات</h3></div>
+              <section class="ac-card" aria-labelledby="st-th-h">
+                <h4 id="st-th-h">المظهر</h4>
+                <div class="seg" role="radiogroup" aria-label="المظهر"><button type="button" role="radio" data-theme-set="dark">داكن</button><button type="button" role="radio" data-theme-set="light">فاتح</button></div>
+              </section>
+              <section class="ac-card" aria-labelledby="st-lg-h">
+                <h4 id="st-lg-h">اللغة</h4>
+                <p class="note">الموقع بالعربية (من اليمين لليسار). مفيش لغات تانية متاحة دلوقتي.</p>
+              </section>
+              <section class="ac-card" aria-labelledby="st-gn-h">
+                <h4 id="st-gn-h">تفضيلات عامة</h4>
+                <label class="ac-opt"><span><b>شريط الأخبار العاجلة</b><small>إظهار الشريط في أعلى الصفحات.</small></span><input type="checkbox" class="ac-sw" id="pf-ticker"></label>
+                <label class="ac-opt"><span><b>اقتراح فريقك من نشاطك</b><small>نتعلّم من المباريات اللي بتفتحها ونقترح عليك فريق تضيفه.</small></span><input type="checkbox" class="ac-sw" id="pf-learn"></label>
+                <p class="account-message note" id="pf-msg" role="status" aria-live="polite"></p>
+              </section>
+              <section class="ac-card" aria-labelledby="st-pv-h">
+                <h4 id="st-pv-h">الخصوصية</h4>
+                <p class="note">بياناتك محمية بسياسات قاعدة البيانات، وكل مستخدم يشوف بياناته بس. تفاصيل أكتر في <a class="lnk" href="privacy.html">سياسة الخصوصية</a>.</p>
+              </section>
+            </div>
+
+            <div class="ac-pane" data-pane-body="security" hidden>
+              <div class="ac-pane-bar"><h3>الأمان</h3></div>
+              <section class="ac-card" aria-labelledby="sc-ac-h"><h4 id="sc-ac-h">معلومات الحساب</h4><dl class="ac-dl" id="sc-info"></dl></section>
+              <section class="ac-card" aria-labelledby="sc-pw-h">
+                <h4 id="sc-pw-h">كلمة المرور</h4>
+                <div id="password-block">
+                  <form id="password-form" class="form-stack">
+                    <label class="account-field" for="new-password">كلمة المرور الجديدة
+                      <input id="new-password" type="password" autocomplete="new-password" required minlength="8">
+                    </label>
+                    <label class="account-field" for="confirm-new-password">تأكيد كلمة المرور
+                      <input id="confirm-new-password" type="password" autocomplete="new-password" required minlength="8">
+                    </label>
+                    <button class="btn primary" id="password-save" type="submit">تحديث كلمة المرور</button>
+                  </form>
+                  <p class="account-message note" id="password-message" role="status" aria-live="polite"></p>
+                </div>
+                <p class="note" id="google-note" hidden>تسجّل الدخول عبر Google، لذلك لا توجد كلمة مرور لهذا الحساب.</p>
+              </section>
+              <section class="ac-card" aria-labelledby="sc-ss-h">
+                <h4 id="sc-ss-h">جلسة الدخول</h4>
+                <div class="row"><button id="logout" class="btn outline ac-logout" type="button">تسجيل الخروج</button><button id="logout-all" class="btn outline ac-logout" type="button">الخروج من كل الأجهزة</button></div>
+                <p class="account-message note" id="sc-msg" role="status" aria-live="polite"></p>
+              </section>
+            </div>
+
           </div>
-          <div class="mt-chips" role="group" aria-label="النوع"><button type="button" class="mt-chip" data-k="team" aria-pressed="true">الفرق</button><button type="button" class="mt-chip" data-k="league" aria-pressed="false">البطولات</button></div>
-          <div id="mt-new" hidden>
-            <input id="mt-q" class="mt-q" type="search" placeholder="ابحث بالاسم…" autocomplete="off" aria-label="بحث">
-            <div id="mt-lg" class="mt-chips" role="group" aria-label="تصفية بالبطولة"></div>
-          </div>
-          <div id="mt-list" class="mt-list" aria-live="polite"><p class="note">جارٍ التحميل…</p></div>
-          <p class="account-message note" id="mt-msg" role="status" aria-live="polite"></p>
         </div>
       </section>
     </div>
@@ -171,7 +244,11 @@
   <script src="supabase-account.js"></script>
   <script src="notify-prompt.js" defer></script>
   <script src="names-ar.js"></script>
+  <script src="push-kinds.js"></script>
+  <script src="yr-entities.js"></script>
+  <script src="yr-prefs.js"></script>
   <script src="my-teams.js" defer></script>
+  <script src="account-center.js" defer></script>
   <script src="account-ui.js" defer></script>
 <script src="install.js" defer></script></body>
 </html>

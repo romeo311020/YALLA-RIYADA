@@ -11,7 +11,7 @@
   const say = (t) => { const m = $('mt-msg'); if (m) m.textContent = t || ''; };
   const names = () => window.YR_NAMES;
   const label = (t) => { if (t.kind === 'team' && names()) { const a = names().team(t.name_en); if (a) return a; } return t.name_ar || t.name_en; };
-  const logo = (t) => (t.logo_url && /^https:\/\//.test(t.logo_url) ? `<img src="${esc(t.logo_url)}" alt="" loading="lazy">` : (t.kind === 'league' ? '🏆' : '⚽'));
+  const logo = (t) => (t.logo_url && /^https:\/\//.test(t.logo_url) ? `<img src="${esc(t.logo_url)}" alt="" loading="lazy">` : (t.kind === 'league' ? '🏆' : t.kind === 'player' ? '👤' : '⚽'));
   const row = (t, on) => `<div class="mt-row"><span class="mt-lg">${logo(t)}</span><b>${esc(label(t))}</b><button type="button" class="fol-btn${on ? ' on' : ''}" data-mt="${esc(t.id)}" data-on="${on ? 1 : 0}" aria-pressed="${on}"><i aria-hidden="true">${on ? '✓' : '＋'}</i><span>${on ? 'إلغاء المتابعة' : 'تابع'}</span></button></div>`;
   const mineIds = () => new Set(mine.map((t) => t.id));
 
@@ -20,6 +20,8 @@
     if (r.error) { say('تعذّر تحميل متابعاتك، جرّب تاني.'); return; }
     mine = (r.data || []).map((x) => x.push_targets).filter(Boolean);
     const n = $('st-teams'); if (n) n.textContent = String(mine.filter((t) => t.kind === 'team').length);
+    const np = $('st-players'); if (np) np.textContent = String(mine.filter((t) => t.kind === 'player').length);
+    document.dispatchEvent(new CustomEvent('yr-follows', { detail: mine.length }));
   }
   async function loadLeagues() {
     const r = await db.from('push_targets').select('id,api_id,name_ar,name_en,logo_url,kind').eq('kind', 'league').eq('active', true).order('sort_order').limit(60);
@@ -37,7 +39,7 @@
     $('mt-new').hidden = st.v !== 'new'; chipsLeagues();
     if (st.v === 'mine') {
       const rows = mine.filter((t) => t.kind === st.k);
-      list.innerHTML = rows.length ? rows.map((t) => row(t, true)).join('') : `<p class="note">${st.k === 'team' ? 'لسه مبتتابعش أي فريق.' : 'لسه مبتتابعش أي بطولة.'} افتح «متابعة جديدة» وأضف.</p>`;
+      list.innerHTML = rows.length ? rows.map((t) => row(t, true)).join('') : `<p class="note">${st.k === 'team' ? 'لسه مبتتابعش أي فريق.' : st.k === 'player' ? 'لسه مبتتابعش أي لاعب.' : 'لسه مبتتابعش أي بطولة.'} افتح «متابعة جديدة» وأضف.</p>`;
       return;
     }
     list.innerHTML = '<p class="note">جارٍ التحميل…</p>';
@@ -58,7 +60,7 @@
     const have = mineIds(); const all = (r.data || []).filter((t) => !have.has(t.id));
     const more = (r.data || []).length > st.page * PAGE;
     list.innerHTML = all.length ? all.slice(0, st.page * PAGE).map((t) => row(t, false)).join('') + (more ? '<button type="button" class="btn outline mt-more" id="mt-more">عرض المزيد</button>' : '')
-      : `<p class="note">${term.length >= 2 ? 'مفيش نتيجة بالاسم ده.' : (st.k === 'team' ? 'مفيش فرق متاحة هنا لسه — الأدمن بيحدّث القائمة من لوحة التحكم.' : 'مفيش بطولات متاحة لسه.')}</p>`;
+      : `<p class="note">${term.length >= 2 ? 'مفيش نتيجة بالاسم ده.' : (st.k === 'team' ? 'مفيش فرق متاحة هنا لسه — الأدمن بيحدّث القائمة من لوحة التحكم.' : st.k === 'player' ? 'مفيش لاعبين متاحين هنا لسه — الأدمن بيحدّث القائمة من لوحة التحكم.' : 'مفيش بطولات متاحة لسه.')}</p>`;
   }
   document.addEventListener('click', async (e) => {
     const t = e.target;

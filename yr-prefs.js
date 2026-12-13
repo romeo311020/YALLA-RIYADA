@@ -10,9 +10,15 @@
   const eligible = (s) => { const e = E.get(s); return !!e && e.active !== false && e.type !== 'player'; };
   const favs = () => rd(KF, []).filter(eligible).slice(0, MAX);
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const set = (arr) => { wr(KF, [...new Set(arr)].filter(eligible).slice(0, MAX)); wr(KA, Date.now()); emit(); };
-  const bump = (slug) => { if (!eligible(slug)) return; const w = rd(KW, {}); w[slug] = Math.min(50, (w[slug] || 0) + 1); wr(KW, w); };
+  /* مزامنة اختيارك مع حسابك (user_metadata.yr_favs): من غير أي جدول جديد. لو مسجّل دخول بيتبعت بعد ثانية من آخر تغيير */
+  const db = window.yrSupabase; let cloudUid = null; let cloudT = 0;
+  const cloudPush = () => { if (!db || !cloudUid) return; clearTimeout(cloudT); cloudT = setTimeout(() => { try { db.auth.updateUser({ data: { yr_favs: favs() } }).then(() => {}, () => {}); } catch { /* اختياري */ } }, 800); };
+  const set = (arr) => { wr(KF, [...new Set(arr)].filter(eligible).slice(0, MAX)); wr(KA, Date.now()); emit(); cloudPush(); };
+  const LK = 'yr_fav_learn_off'; const learnOn = () => !rd(LK, false);
+  const setLearn = (on) => { wr(LK, !on); emit(); };
+  const bump = (slug) => { if (!learnOn() || !eligible(slug)) return; const w = rd(KW, {}); w[slug] = Math.min(50, (w[slug] || 0) + 1); wr(KW, w); };
   const suggest = () => {
+    if (!learnOn()) return '';
     const w = rd(KW, {}); const mine = favs(); const no = rd(KS, []);
     const top = Object.entries(w).filter(([s, n]) => n >= 3 && eligible(s) && !mine.includes(s) && !no.includes(s)).sort((a, b) => b[1] - a[1])[0];
     return top ? top[0] : '';
@@ -78,5 +84,9 @@
     // أول زيارة: نسأل مرة (ولو رفض، نسأل تاني بعد 14 يوم)
     const asked = Number(rd(KA, 0)); if (!favs().length && (!asked || Date.now() - asked > 14 * 864e5)) setTimeout(() => { if (!favs().length && !open) openPicker(); }, 1800);
   };
-  window.YR_PREFS = { favs, set, isMine, bump, learn, suggest, openPicker, mountBar, onChange: (f) => { subs.add(f); return () => subs.delete(f); }, MAX };
+  if (db) {
+    const adopt = (u) => { if (!u) { cloudUid = null; return; } cloudUid = u.id; const cf = u.user_metadata && u.user_metadata.yr_favs; if (Array.isArray(cf) && cf.length && !rd(KF, []).length) { E.ready.then(() => { wr(KF, cf.filter(eligible).slice(0, MAX)); wr(KA, Date.now()); emit(); }); } else if (!Array.isArray(cf) && favs().length) cloudPush(); };
+    try { db.auth.getSession().then(({ data }) => adopt(data && data.session && data.session.user), () => {}); db.auth.onAuthStateChange((_e, sess) => { setTimeout(() => adopt(sess && sess.user), 0); }); } catch { /* اختياري */ }
+  }
+  window.YR_PREFS = { favs, set, isMine, bump, learn, learnOn, setLearn, suggest, openPicker, mountBar, onChange: (f) => { subs.add(f); return () => subs.delete(f); }, MAX };
 })();
