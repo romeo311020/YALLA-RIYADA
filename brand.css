@@ -1,0 +1,108 @@
+/* ==========================================================================
+   YALLA RIYADA — Premium Sports identity layer (v109)
+   طبقة هوية موحّدة فوق باقي ملفات الـ CSS: Design Tokens + الهيدر + البطاقات + العناصر المشتركة.
+   مفيش أي تغيير في المنطق أو البيانات — تصميم فقط. بتتحمّل بعد styles.css.
+   ========================================================================== */
+:root{
+  /* مسافات / زوايا / ظلال / حركة */
+  --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;
+  --r-sm:10px;--r-md:14px;--r-lg:20px;--r:16px;
+  --sh-1:0 1px 0 rgba(255,255,255,.03) inset,0 8px 24px -14px rgba(0,0,0,.7);
+  --sh-2:0 1px 0 rgba(255,255,255,.04) inset,0 18px 40px -18px rgba(0,0,0,.85);
+  --ease:cubic-bezier(.22,1,.36,1);
+  --live:#ef4444;
+}
+/* ---- داكن فاخر (الافتراضي) ---- */
+:root:not([data-theme="light"]){
+  --bg:#080B09;--bg2:#0c120e;--panel:#111914;--panel2:#17221b;--line:#1f2e25;
+  --text:#fff;--muted:#9fb2a6;--inv:#fff;--on-inv:#080B09;
+  --brand:#237A48;--acc:#2a8f58;--on-acc:#fff;--focus:#6fd99a;--soft:rgba(42,143,88,.14);
+  --lime:#c6ff3d;--gold:#e9bf5a;
+  --glass:rgba(8,11,9,.72);--glass-line:rgba(255,255,255,.08);
+}
+:root:not([data-theme="light"]) body{
+  background:var(--bg) radial-gradient(900px 420px at 85% -160px,rgba(35,122,72,.20),transparent 70%) no-repeat;
+}
+/* ---- فاتح: نفس الهوية بدرجات هادئة ---- */
+:root[data-theme="light"]{--brand:#237A48;--live:#dc2626;--lime:#237A48}
+
+/* ---- أساسيات ---- */
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:color-mix(in srgb,var(--brand) 55%,transparent);color:#fff}
+.page{padding-block:32px 72px}
+h1,h2,h3{letter-spacing:-.01em}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ---- الهيدر ---- */
+header.header{background:var(--glass)!important;border-bottom:1px solid var(--glass-line)!important;
+  backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4)}
+header.header .nav{min-height:68px;gap:var(--sp-3)}
+header.header .nav a:not(.brand){position:relative;border-radius:999px;font-weight:800;font-size:14px;padding:8px 14px;color:var(--muted);transition:color .2s,background .2s}
+header.header .nav a:not(.brand):hover{color:var(--text);background:color-mix(in srgb,var(--text) 7%,transparent)}
+header.header .nav a.active:not(.brand),header.header .nav a[aria-current="page"]:not(.brand){background:var(--brand);color:#fff;box-shadow:0 8px 20px -10px var(--brand)}
+header.header .brand b{letter-spacing:-.01em}
+header.header .brand small{letter-spacing:.28em;opacity:.7}
+.icon-btn{border-radius:12px;border:1px solid var(--glass-line);background:color-mix(in srgb,var(--panel) 80%,transparent);transition:border-color .2s,transform .2s var(--ease)}
+.icon-btn:hover{border-color:var(--acc)}.icon-btn:active{transform:scale(.94)}
+
+/* ---- التنقل السفلي (موبايل) ---- */
+@media(max-width:820px){
+  .tabbar{background:color-mix(in srgb,var(--bg) 88%,transparent)!important;backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-top:1px solid var(--glass-line)!important}
+  .tabbar a{color:var(--muted)}
+  .tabbar a.active{color:var(--text)!important}
+  .tabbar a.active svg{color:var(--acc)}
+}
+
+/* ---- أزرار وحقول ---- */
+.btn{border-radius:var(--r-md);font-weight:800;letter-spacing:0}
+.btn.primary,.btn:not(.outline):not(.ghost){background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{box-shadow:0 12px 28px -12px var(--brand)}
+.btn.outline{background:transparent;color:var(--text);border-color:var(--line)}
+.btn.outline:hover{border-color:var(--acc);background:var(--soft)}
+input,select,textarea{border-radius:var(--r-md)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
+
+/* ---- بطاقات عامة ---- */
+.panel,.card,.news-card,.league-group,.product-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh-1)}
+.panel:hover,.news-card:hover,.product-card:hover{border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
+.kicker{color:var(--acc)}
+
+/* ---- المباريات ---- */
+.mhero{border-radius:var(--r-lg);border:1px solid var(--glass-line);background:linear-gradient(135deg,#0d1f15 0%,#0a150f 60%,#0e2b1b 100%)!important;box-shadow:var(--sh-2)}
+.match{background:var(--panel)!important;border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh-1);transition:transform .25s var(--ease),border-color .25s,box-shadow .25s}
+a.match:hover,.match:hover{border-color:color-mix(in srgb,var(--acc) 55%,var(--line));box-shadow:var(--sh-2);transform:translateY(-2px)}
+.crest{width:54px;height:54px;background:#fff1!important;border:1px solid var(--glass-line);box-shadow:none!important}
+.crest img{object-fit:contain;padding:6px}
+.team-name{font-weight:800}
+.match .score,.match .kick{font-weight:900;letter-spacing:.02em;color:var(--text)}
+.match .score{font-size:26px}
+.tag{border-radius:999px;font-weight:800}
+.tag.live{background:color-mix(in srgb,var(--live) 16%,transparent);color:#ff7a7a;border-color:color-mix(in srgb,var(--live) 45%,transparent)}
+.tag.live::first-letter{animation:yrPulse 1.4s ease-in-out infinite}
+@keyframes yrPulse{50%{opacity:.25}}
+.st-sec{border:1px solid var(--line);border-radius:var(--r-lg);background:color-mix(in srgb,var(--panel) 70%,transparent)}
+.st-sec.mine{border-color:color-mix(in srgb,var(--acc) 50%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--brand) 14%,var(--panel)),var(--panel))}
+.st-head b{font-weight:900}
+.st-seg,.daybar .dnav{border-radius:var(--r-md)}
+.st-seg{background:var(--panel);border:1px solid var(--line)}
+.st-seg button[aria-selected="true"],.st-seg .on{background:var(--brand)!important;color:#fff!important}
+.days .day.on,.days [aria-pressed="true"],.days .active{background:var(--brand)!important;border-color:var(--brand)!important;color:#fff!important}
+.yp-bar{background:var(--panel)!important;border-radius:var(--r-md)!important}
+.yp-tag,.yp-chip.on{background:var(--brand)!important;color:#fff!important;border-color:var(--brand)!important}
+.yp-box{border-radius:var(--r-lg) var(--r-lg) 0 0}
+
+/* ---- لوحة التحكم: نفس الهوية ---- */
+.pk-chips button.on,.pk-c.on{background:var(--soft)}
+.pk-chips button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+
+/* ---- الأجهزة الصغيرة ---- */
+@media(max-width:560px){
+  .wrap{width:calc(100% - 28px)}
+  .page{padding-block:20px 96px}
+  .match .score{font-size:22px}
+  .crest{width:48px;height:48px}
+}
+
+header.header .brand,header.header .brand b{color:var(--text)}
+#push-bar .btn,.push-bar .btn,[class*="push"] .btn.primary{background:var(--brand);color:#fff}
