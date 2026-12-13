@@ -23,7 +23,7 @@
     if (t === 'dark') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', 'light');
     document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', t === 'dark' ? '#000000' : '#ffffff'));
   };
-  applyTheme(store.get('yr-theme') === 'dark' ? 'dark' : 'light'); // الافتراضي: الوضع الفاتح
+  applyTheme(store.get('yr-theme') === 'light' ? 'light' : 'dark'); // الافتراضي: داكن فاخر (اللي اختار فاتح قبل كده بنحترم اختياره)
 
   /* ---------- الهيدر ---------- */
   const nav = [
