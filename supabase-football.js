@@ -233,7 +233,7 @@
     } catch { return []; }
   };
   /* ترتيب البطولات اللي حدده الأدمن (site_settings.league_order) — لو مفيش، ترتيب الدالة الافتراضي */
-  let leagueOrder = null; let listedMode = true; let showAllListed = false; let primaryExtra = false; // الأدمن اختار المصادر الإضافية كأول مصدر
+  let leagueOrder = null; let prefsBound = false; let listedMode = true; let showAllListed = false; let primaryExtra = false; // الأدمن اختار المصادر الإضافية كأول مصدر
   const loadLeagueOrder = async () => {
     if (leagueOrder !== null || !db) return leagueOrder || [];
     const one = async (key) => { try { return await db.from('site_settings').select('value').eq('key', key).maybeSingle(); } catch { return { data: null }; } };
@@ -658,8 +658,11 @@
       const secOf = (m) => (m.status === 'live' ? 'live' : m.status === 'finished' ? 'fin' : 'up');
       const SEC = { live: ['مباريات مباشرة', 'bolt'], up: ['المباريات القادمة', 'cal'], fin: ['المباريات المنتهية', 'cup'] };
       const SEC_ICO = { bolt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>', cal: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>', cup: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4v1a3 3 0 003 3M17 6h3v1a3 3 0 01-3 3M12 14v4M8.5 20h7"/></svg>' };
-      const sections = ['live', 'up', 'fin'].map((sk) => {
-        const part = rows.filter((m) => secOf(m) === sk); if (!part.length) return '';
+      const PR = window.YR_PREFS; const mineRows = PR && PR.favs().length && state.sport === 'football' && !state.fav ? rows.filter((m) => !m.manual && (PR.isMine(m.home_team, m.league) || PR.isMine(m.away_team, m.league))) : [];
+      const restRows = mineRows.length ? rows.filter((m) => !mineRows.includes(m)) : rows;
+      const mineSec = mineRows.length ? `<section class="st-sec mine" aria-label="مباريات فريقك"><div class="st-head" style="cursor:default"><span class="st-ic">⭐</span><b>مباريات فريقك</b><small>${mineRows.length}</small></div><div class="st-body"><div class="match-grid">${mineRows.sort(byTime).map(card).join('')}</div></div></section>` : '';
+      const sections = mineSec + ['live', 'up', 'fin'].map((sk) => {
+        const part = restRows.filter((m) => secOf(m) === sk); if (!part.length) return '';
         const gs = new Map(); part.forEach((m) => { if (!gs.has(m.league_key)) gs.set(m.league_key, []); gs.get(m.league_key).push(m); });
         const ks = [...gs.keys()].sort((a, b) => pos(a, gs.get(a)[0].league_label) - pos(b, gs.get(b)[0].league_label));
         const shut = closed.has('s-' + sk) || (sk === 'fin' && !q && !closed.has('s-fin-open') && rows.some((m) => secOf(m) !== 'fin'));
@@ -709,6 +712,8 @@
         }
       }
       listedBanner(hiddenN);
+      if (!host.dataset.learn) { host.dataset.learn = '1'; host.addEventListener('click', (e) => { try { const a = e.target.closest('a[href*="fixture="]'); if (!a || !window.YR_PREFS) return; const id = new URL(a.href, location.href).searchParams.get('fixture'); const m = (data.fixtures || []).find((x) => String(x.fixture_id) === String(id)); if (m) window.YR_PREFS.learn(m.home_team, m.away_team, m.league); } catch { /* */ } }); }
+      if (window.YR_PREFS && state.sport === 'football' && !prefsBound) { prefsBound = true; window.YR_PREFS.mountBar(host); window.YR_PREFS.onChange(() => render()); }
       host.removeAttribute('aria-busy');
       if (state.league !== 'all' && !data.leagues.some((l) => l.key === state.league) && state.league !== 'manual') state.league = 'all';
       render();

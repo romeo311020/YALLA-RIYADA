@@ -556,7 +556,7 @@
   }
 
   /* ======================== قوائم مباريات المزوّد (للمشغّلات والتشكيلات) ======================== */
-  const fixtureCache = new Map();
+  const fixtureCache = new Map(); window.yrFxCache = fixtureCache;
   const ar = (n) => (window.YR_NAMES ? window.YR_NAMES.team(n) : n) || n;
   async function loadApiFixtures(kind) {
     const IDS = { stream: ['stream-fixture-id', 'stream-fixture-day', 'stream-fixture-status'], ws: ['ws-fixture', 'ws-day', 'ws-fixture-status'], lineup: ['lineup-fixture-select', 'lineup-fixture-day', 'lineup-fixture-status'] }[kind] || ['lineup-fixture-select', 'lineup-fixture-day', 'lineup-fixture-status'];
