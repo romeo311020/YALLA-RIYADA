@@ -233,7 +233,7 @@
     } catch { return []; }
   };
   /* ترتيب البطولات اللي حدده الأدمن (site_settings.league_order) — لو مفيش، ترتيب الدالة الافتراضي */
-  let leagueOrder = null; let prefsBound = false; let listedMode = true; let showAllListed = false; let primaryExtra = false; // الأدمن اختار المصادر الإضافية كأول مصدر
+  let leagueOrder = null; let prefsBound = false; let listedMode = true; let showAllListed = true; /* v115: بنعرض كل المباريات دايمًا (مفيش زر تصفية) */ let primaryExtra = false; // الأدمن اختار المصادر الإضافية كأول مصدر
   const loadLeagueOrder = async () => {
     if (leagueOrder !== null || !db) return leagueOrder || [];
     const one = async (key) => { try { return await db.from('site_settings').select('value').eq('key', key).maybeSingle(); } catch { return { data: null }; } };
@@ -577,6 +577,7 @@
     };
     const listedBanner = (hidden) => {
       let b = document.getElementById('listed-note');
+      if (true) { b?.remove(); return; } // v115: اتشال زر «عرض كل المباريات»
       if (!(listedMode && state.sport === 'football' && window.YR_ENT) || (!hidden && !showAllListed)) { b?.remove(); return; }
       if (!b) { b = document.createElement('div'); b.id = 'listed-note'; b.className = 'lnote'; host.parentNode.insertBefore(b, host); b.addEventListener('click', (e) => { if (e.target.closest('button')) { showAllListed = !showAllListed; load(); } }); }
       b.innerHTML = showAllListed ? '<span>بنعرض كل مباريات اليوم</span><button type="button">الأندية والمنتخبات المختارة فقط</button>' : `<span>بنعرض مباريات الأندية والمنتخبات المختارة فقط</span><button type="button">عرض كل المباريات (${hidden})</button>`;
@@ -668,12 +669,10 @@
       const grp = (k, ico, title, items, cls) => { const shut = shutOf(k); return `<section class="lgx${cls ? ' ' + cls : ''}${shut ? ' closed' : ''}" aria-label="${escapeHtml(title)}"><button type="button" class="lgx-h" data-g="${escapeHtml(k)}" aria-expanded="${!shut}">${ico}<b>${escapeHtml(title)}</b><small>${items.length}</small>${CH}</button><div class="lgx-b">${items.map(card).join('')}</div></section>`; };
       const mineSec = mineRows.length ? grp('mine', '<span class="lgx-ic" aria-hidden="true">⭐</span>', 'مباريات فريقك', [...mineRows].sort(byTime), 'mine') : '';
       let leagueKeys = keys.filter((k) => groups.get(k).some((m) => !mineSet.has(m)));
-      const LIM = 6; const cut = !q && state.league === 'all' && !moreOpen && leagueKeys.length > LIM + 2;
-      const hiddenN = cut ? leagueKeys.length - LIM : 0; if (cut) leagueKeys = leagueKeys.slice(0, LIM);
       const sections = mineSec + leagueKeys.map((k) => {
         const items = groups.get(k).filter((m) => !mineSet.has(m)).sort(byTime); const logo = safeUrl(items.find((m) => m.league_logo)?.league_logo);
         return grp(k, logo ? `<img class="lgx-lg" src="${escapeHtml(logo)}" alt="" loading="lazy" decoding="async">` : '<span class="lgx-ic" aria-hidden="true">🏆</span>', items[0].league_label || items[0].league || 'مباريات', items);
-      }).join('') + (hiddenN ? `<button type="button" class="lgx-more" id="show-more">عرض المزيد (${hiddenN} بطولات)<i aria-hidden="true"></i></button>` : '');
+      }).join('');
       host.innerHTML = sections;
       if (count) count.textContent = `${rows.length} ${rows.length === 1 ? 'مباراة' : 'مباراة'}${q ? ' مطابقة للبحث' : ''}`;
     };
@@ -784,7 +783,6 @@
     host.addEventListener('click', (e) => {
       const f = e.target.closest('[data-fav]');
       if (f) { e.preventDefault(); const k = f.dataset.fav; const on = !favSet.has(k); if (on) favSet.add(k); else favSet.delete(k); saveFav(); if (state.fav) { render(); return; } f.classList.toggle('on', on); f.setAttribute('aria-pressed', String(on)); renderChips(); return; }
-      if (e.target.closest('#show-more')) { moreOpen = true; render(); return; }
       const gh = e.target.closest('.lgx-h[data-g]');
       if (gh) { const sec = gh.closest('.lgx'); const shut = !sec.classList.contains('closed'); sec.classList.toggle('closed', shut); gh.setAttribute('aria-expanded', String(!shut)); const gk = 'g:' + gh.dataset.g; if (shut) closed.add(gk); else closed.delete(gk); try { localStorage.setItem('yr-lg-closed', JSON.stringify([...closed].slice(-60))); } catch { /* اختياري */ } return; }
       const h = e.target.closest('.st-head[data-sec]'); if (!h) return;
