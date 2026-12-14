@@ -66,18 +66,19 @@ const arTime = (v) => new Date(v).toLocaleTimeString('ar-EG-u-nu-latn', { timeZo
 let namesApi = null;
 const names = () => {
   if (namesApi) return namesApi;
-  namesApi = { team: (n) => n };
+  namesApi = { team: (n) => n, league: (n) => n };
   try {
     const src = fs.readFileSync(path.join(ROOT, 'names-ar.js'), 'utf8');
     const noop = () => {};
     const win = { addEventListener: noop, removeEventListener: noop, yrSupabase: null, location: { pathname: '' } };
     const ctx = { window: win, document: { addEventListener: noop, querySelector: () => null, getElementById: () => null, readyState: 'complete' }, localStorage: { getItem: () => null, setItem: noop }, sessionStorage: { getItem: () => null, setItem: noop }, location: { pathname: '' }, console: { log: noop, warn: noop, error: noop }, setTimeout: noop, clearTimeout: noop, Promise, Map, Set, Array, Object, String, JSON, RegExp, Math, Number };
     vm.runInNewContext(src, ctx, { timeout: 2000 });
-    if (win.YR_NAMES && typeof win.YR_NAMES.team === 'function') namesApi = { team: (n) => { try { return win.YR_NAMES.team(n) || n; } catch { return n; } } };
+    if (win.YR_NAMES && typeof win.YR_NAMES.team === 'function') namesApi = { team: (n) => { try { return win.YR_NAMES.team(n) || n; } catch { return n; } }, league: (n) => { try { return (win.YR_NAMES.league && win.YR_NAMES.league(n)) || n; } catch { return n; } } };
   } catch { /* نعرض الاسم زي ما جه */ }
   return namesApi;
 };
 const tn = (n) => names().team(String(n || ''));
+const ln = (n) => names().league(String(n || ''));
 
 /* ---------- المباريات ---------- */
 const fixturesOf = (date) => cached('fx:' + date, 5 * 60e3, async () => { const j = await fnCall('football-matches', { action: 'fixtures', sport: 'football', date }); return Array.isArray(j.fixtures) ? j.fixtures : []; });
@@ -151,4 +152,4 @@ const send = (res, status, body, type, cacheCtl) => {
   res.end(body);
 };
 
-module.exports = { SITE, BRAND, config, cached, fnCall, rest, dayStr, arDate, arTime, tn, fixturesOf, findFixture, esc, jsonLd, httpsUrl, clip, shell, setHead, send, cairoYMD };
+module.exports = { SITE, BRAND, config, cached, fnCall, rest, dayStr, arDate, arTime, tn, ln, fixturesOf, findFixture, esc, jsonLd, httpsUrl, clip, shell, setHead, send, cairoYMD };

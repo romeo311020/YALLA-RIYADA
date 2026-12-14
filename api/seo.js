@@ -12,7 +12,7 @@ const safeId = (v) => (/^[A-Za-z0-9_-]{1,64}$/.test(String(v || '')) ? String(v)
 const q = (req) => { try { return Object.fromEntries(new URL(req.url, SITE).searchParams); } catch { return {}; } };
 const statusAr = { scheduled: 'لم تبدأ', live: 'مباشر الآن', finished: 'انتهت', postponed: 'مؤجلة', cancelled: 'ملغاة' };
 const evStatus = { postponed: 'https://schema.org/EventPostponed', cancelled: 'https://schema.org/EventCancelled' };
-const leagueOf = (f) => String(f.league_label || f.league || '').trim();
+const leagueOf = (f) => L.ln(String(f.league_label || f.league || '').trim());
 const hasScore = (f) => f.home_score != null && f.away_score != null && f.home_score !== '' && f.away_score !== '';
 const scoreTxt = (f) => `${f.home_score} - ${f.away_score}`;
 const validDate = (v) => { const d = new Date(v); return v && !Number.isNaN(d.getTime()) ? d : null; };

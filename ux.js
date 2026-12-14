@@ -9,7 +9,7 @@
   let seen = false; try { seen = sessionStorage.getItem('yr-splash') === '1'; } catch { /* اختياري */ }
   if (!seen && !reduce) {
     const sp = document.createElement('div'); sp.id = 'yr-splash'; sp.setAttribute('aria-hidden', 'true');
-    sp.innerHTML = `<div class="sp-in"><div class="sp-logo">${LOGO}</div><b>يلا رياضة</b><small>YALLA RIYADA</small><div class="sp-bar"><i></i></div></div>`;
+    sp.innerHTML = `<div class="sp-in"><div class="sp-logo">${LOGO}</div><b>يلا رياضة</b><small>كرة القدم لحظة بلحظة</small><div class="sp-bar"><i></i></div></div>`;
     root.appendChild(sp); root.classList.add('yr-splashing');
     const t0 = Date.now(); let gone = false;
     const hide = () => { if (gone) return; gone = true; const wait = Math.max(0, 650 - (Date.now() - t0)); setTimeout(() => { sp.classList.add('out'); root.classList.remove('yr-splashing'); setTimeout(() => sp.remove(), 450); try { sessionStorage.setItem('yr-splash', '1'); } catch { /* اختياري */ } }, wait); };

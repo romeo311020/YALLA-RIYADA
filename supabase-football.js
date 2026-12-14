@@ -21,6 +21,7 @@
   const SPORT_ICON = { football: '⚽', basketball: '🏀' };
   const SPORT_NAME = { football: 'كرة القدم', basketball: 'كرة السلة' };
 
+  const lgn = (name) => (window.YR_NAMES && window.YR_NAMES.league ? window.YR_NAMES.league(name) : name);
   const tn = (name) => (window.YR_NAMES ? window.YR_NAMES.team(name) : name);
   const pn = (name) => (window.YR_NAMES ? window.YR_NAMES.player(name) : name);
 
@@ -124,7 +125,7 @@
   const bellable = (m) => !m.manual && m.status === 'scheduled' && Number(m.fixture_id) > 0 && m.kickoff && new Date(m.kickoff).getTime() > Date.now();
   const bellBtn = (m) => (bellable(m) ? `<button type="button" class="mx-bell${bells.has(Number(m.fixture_id)) ? ' on' : ''}" data-bell="${Number(m.fixture_id)}" data-t="${escapeHtml(tn(m.home_team) + ' × ' + tn(m.away_team))}" data-ko="${escapeHtml(m.kickoff)}" aria-pressed="${bells.has(Number(m.fixture_id))}" aria-label="ذكّرني قبل المباراة" title="ذكّرني قبل المباراة">${BELL}</button>` : '');
   const mxCard = (m, href, watch) => { const k = favKey(m); const on = favSet.has(k); return `<article class="match mx${m.status === 'live' ? ' is-live' : ''}${isFollowed(m) ? ' is-followed' : ''}" data-fk="${escapeHtml(k)}">
-      <div class="mx-head"><button type="button" class="mx-fav${on ? ' on' : ''}" data-fav="${escapeHtml(k)}" aria-pressed="${on}" aria-label="${on ? 'إزالة من المفضلة' : 'إضافة للمفضلة'}">${STAR}</button>${bellBtn(m)}<span class="mx-lg">${escapeHtml(m.league_label || m.league || '')}${m.round ? ` • ${escapeHtml(m.round)}` : ''}</span>${isFollowed(m) ? '<span class="mx-fol">من فرقك</span>' : ''}${pill(m)}</div>
+      <div class="mx-head"><button type="button" class="mx-fav${on ? ' on' : ''}" data-fav="${escapeHtml(k)}" aria-pressed="${on}" aria-label="${on ? 'إزالة من المفضلة' : 'إضافة للمفضلة'}">${STAR}</button>${bellBtn(m)}<span class="mx-lg">${escapeHtml(lgn(lgn(m.league_label || m.league) || ''))}${m.round ? ` • ${escapeHtml(m.round)}` : ''}</span>${isFollowed(m) ? '<span class="mx-fol">من فرقك</span>' : ''}${pill(m)}</div>
       <a class="mx-link" href="${href}"><div class="teams">${teamMarkup(m.home_team, m.home_logo, m.sport)}<div class="mx-mid">${centerMarkup(m)}${stLine(m)}</div>${teamMarkup(m.away_team, m.away_logo, m.sport)}</div>
       <div class="mx-foot"><span class="mx-more">التفاصيل <i aria-hidden="true"></i></span>${watch ? `<b class="mx-watch"><i class="mx-pl" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6.5v11l9-5.5z"/></svg></i>${m.status === 'live' ? 'شاهد البث' : m.status === 'finished' ? 'شاهد الملخص' : 'شاهد'}</b>` : ''}</div></a>
     </article>`; };
@@ -334,6 +335,7 @@
   document.addEventListener('error', (e) => { if (e.target?.tagName === 'IMG' && e.target.closest('.pl-img,.sq-img,.pm-photo')) e.target.remove(); }, true);
   const POS_AR = { Goalkeeper: 'حارس مرمى', Defender: 'مدافع', Midfielder: 'لاعب وسط', Attacker: 'مهاجم', G: 'حارس مرمى', D: 'مدافع', M: 'لاعب وسط', F: 'مهاجم' };
   const COUNTRY_AR = { Egypt: 'مصر', Morocco: 'المغرب', Algeria: 'الجزائر', Tunisia: 'تونس', 'Saudi-Arabia': 'السعودية', 'Saudi Arabia': 'السعودية', Senegal: 'السنغال', Nigeria: 'نيجيريا', Ghana: 'غانا', Cameroon: 'الكاميرون', 'Ivory-Coast': 'ساحل العاج', 'Ivory Coast': 'ساحل العاج', Mali: 'مالي', 'South-Africa': 'جنوب أفريقيا', Spain: 'إسبانيا', England: 'إنجلترا', France: 'فرنسا', Germany: 'ألمانيا', Italy: 'إيطاليا', Portugal: 'البرتغال', Netherlands: 'هولندا', Belgium: 'بلجيكا', Brazil: 'البرازيل', Argentina: 'الأرجنتين', Uruguay: 'الأوروغواي', Colombia: 'كولومبيا', Croatia: 'كرواتيا', Turkey: 'تركيا', Greece: 'اليونان', Scotland: 'اسكتلندا', Wales: 'ويلز', Ireland: 'أيرلندا', Switzerland: 'سويسرا', Austria: 'النمسا', Denmark: 'الدنمارك', Sweden: 'السويد', Norway: 'النرويج', Poland: 'بولندا', Serbia: 'صربيا', Ukraine: 'أوكرانيا', Russia: 'روسيا', Japan: 'اليابان', 'South-Korea': 'كوريا الجنوبية', USA: 'الولايات المتحدة', Canada: 'كندا', Mexico: 'المكسيك', Chile: 'تشيلي', Ecuador: 'الإكوادور', Paraguay: 'باراغواي', Peru: 'بيرو', Venezuela: 'فنزويلا', Iran: 'إيران', Iraq: 'العراق', Jordan: 'الأردن', Syria: 'سوريا', Lebanon: 'لبنان', Palestine: 'فلسطين', UAE: 'الإمارات', 'United-Arab-Emirates': 'الإمارات', Qatar: 'قطر', Kuwait: 'الكويت', Oman: 'عُمان', Sudan: 'السودان', Libya: 'ليبيا', Gabon: 'الغابون', Guinea: 'غينيا', 'DR-Congo': 'الكونغو الديمقراطية', Congo: 'الكونغو', Angola: 'أنغولا', Zambia: 'زامبيا', Zimbabwe: 'زيمبابوي', Kenya: 'كينيا', Uganda: 'أوغندا', Tanzania: 'تنزانيا', Ethiopia: 'إثيوبيا', 'Burkina-Faso': 'بوركينا فاسو', 'Cape-Verde': 'الرأس الأخضر', Albania: 'ألبانيا', Slovenia: 'سلوفينيا', Slovakia: 'سلوفاكيا', 'Czech-Republic': 'التشيك', Hungary: 'المجر', Romania: 'رومانيا', Bulgaria: 'بلغاريا', Finland: 'فنلندا', Iceland: 'آيسلندا', 'Bosnia-and-Herzegovina': 'البوسنة والهرسك', Georgia: 'جورجيا', Israel: 'إسرائيل', China: 'الصين', India: 'الهند', Australia: 'أستراليا', 'New-Zealand': 'نيوزيلندا' };
+  window.YR_COUNTRY_AR = COUNTRY_AR;
   const countryAr = (c) => (c ? COUNTRY_AR[c] || COUNTRY_AR[String(c).replace(/\s+/g, '-')] || c : '');
   const posAr = (p) => (p ? POS_AR[p] || p : '');
   const unitAr = (v) => String(v || '').replace(/\s*cm\b/i, ' سم').replace(/\s*kg\b/i, ' كجم');
@@ -441,7 +443,7 @@
     const i = res.info || {}; const mi = manualInfo || {};
     const rows = [
       ['القناة الناقلة', mi.channel], ['المعلّق', mi.commentator],
-      ['البطولة', m.league_label || m.league], ['الجولة', i.round],
+      ['البطولة', lgn(m.league_label || m.league)], ['الجولة', i.round],
       ['الملعب', [i.venue, i.city].filter(Boolean).join(' — ')], ['الحكم', i.referee],
       ['الموعد', formatDate(m.kickoff)],
     ].filter(([, v]) => v);
@@ -508,7 +510,7 @@
       const lab = Object.fromEntries(STAT_ROWS);
       const stats = pick.filter((k) => k in h || k in a).map((k) => ({ label: lab[k], h: num(h[k]) ?? 0, a: num(a[k]) ?? 0, hv: statValue(h[k]), av: statValue(a[k]) }));
       const fin = m.status === 'finished'; const live = m.status === 'live';
-      window.yrShareImage({ type: 'result', league: m.league_label || m.league || '', tag: fin ? 'النتيجة النهائية' : live ? 'مباشر الآن' : 'الإحصائيات', status: fin ? 'انتهت المباراة' : live ? 'مباشر' + (m.minute ? " " + m.minute + "'" : '') : '', score: m.home_score != null ? `${m.home_score}-${m.away_score}` : '', home: { name: tn(m.home_team), logo: m.home_logo }, away: { name: tn(m.away_team), logo: m.away_logo }, stats, title: `${tn(m.home_team)} × ${tn(m.away_team)}`, url: location.href });
+      window.yrShareImage({ type: 'result', league: lgn(lgn(m.league_label || m.league) || ''), tag: fin ? 'النتيجة النهائية' : live ? 'مباشر الآن' : 'الإحصائيات', status: fin ? 'انتهت المباراة' : live ? 'مباشر' + (m.minute ? " " + m.minute + "'" : '') : '', score: m.home_score != null ? `${m.home_score}-${m.away_score}` : '', home: { name: tn(m.home_team), logo: m.home_logo }, away: { name: tn(m.away_team), logo: m.away_logo }, stats, title: `${tn(m.home_team)} × ${tn(m.away_team)}`, url: location.href });
     });
     if ($('tab-info')) $('tab-info').innerHTML = renderInfo(m, res, manualInfo);
     body.hidden = false;
@@ -599,7 +601,7 @@
     const all = () => (state.sport === 'football' ? [...data.fixtures, ...data.manual] : data.fixtures);
     const leagueList = () => {
       const list = all();
-      const rows = [{ key: 'all', label: 'كل البطولات', n: list.length, logo: '' }, ...[...data.leagues].sort((x, y) => { const f = (l) => { const i = (leagueOrder || []).findIndex((c) => String(c.k) === l.key || c.l === l.label); return i >= 0 ? i : 1000; }; return f(x) - f(y); }).map((l) => ({ key: l.key, label: l.label, n: list.filter((m) => m.league_key === l.key).length, logo: safeUrl(list.find((m) => m.league_key === l.key && m.league_logo)?.league_logo) }))];
+      const rows = [{ key: 'all', label: 'كل البطولات', n: list.length, logo: '' }, ...[...data.leagues].sort((x, y) => { const f = (l) => { const i = (leagueOrder || []).findIndex((c) => String(c.k) === l.key || c.l === l.label); return i >= 0 ? i : 1000; }; return f(x) - f(y); }).map((l) => ({ key: l.key, label: lgn(l.label), n: list.filter((m) => m.league_key === l.key).length, logo: safeUrl(list.find((m) => m.league_key === l.key && m.league_logo)?.league_logo) }))];
       if (state.sport === 'football' && data.manual.length) rows.push({ key: 'manual', label: 'مباريات منشورة', n: data.manual.length, logo: '' });
       return rows;
     };
@@ -671,7 +673,7 @@
       let leagueKeys = keys.filter((k) => groups.get(k).some((m) => !mineSet.has(m)));
       const sections = mineSec + leagueKeys.map((k) => {
         const items = groups.get(k).filter((m) => !mineSet.has(m)).sort(byTime); const logo = safeUrl(items.find((m) => m.league_logo)?.league_logo);
-        return grp(k, logo ? `<img class="lgx-lg" src="${escapeHtml(logo)}" alt="" loading="lazy" decoding="async">` : '<span class="lgx-ic" aria-hidden="true">🏆</span>', items[0].league_label || items[0].league || 'مباريات', items);
+        return grp(k, logo ? `<img class="lgx-lg" src="${escapeHtml(logo)}" alt="" loading="lazy" decoding="async">` : '<span class="lgx-ic" aria-hidden="true">🏆</span>', lgn(items[0].league_label || items[0].league) || 'مباريات', items);
       }).join('');
       host.innerHTML = sections;
       if (count) count.textContent = `${rows.length} ${rows.length === 1 ? 'مباراة' : 'مباراة'}${q ? ' مطابقة للبحث' : ''}`;
@@ -880,12 +882,12 @@
         } }
         window.yrMatchShare = () => {
           const live = m.status === 'live', fin = m.status === 'finished', has = m.home_score != null && m.away_score != null;
-          window.yrShareBloom({ type: 'match', url: location.href.split('#')[0], league: m.league_label || m.league, home: { name: H, logo: safeUrl(m.home_logo) }, away: { name: A, logo: safeUrl(m.away_logo) }, score: has ? `${m.away_score} - ${m.home_score}` : '', live, finished: fin, minute: m.minute, time: formatTime(m.kickoff), when: formatDate(m.kickoff), title: `${H} × ${A}` });
+          window.yrShareBloom({ type: 'match', url: location.href.split('#')[0], league: lgn(m.league_label || m.league), home: { name: H, logo: safeUrl(m.home_logo) }, away: { name: A, logo: safeUrl(m.away_logo) }, score: has ? `${m.away_score} - ${m.home_score}` : '', live, finished: fin, minute: m.minute, time: formatTime(m.kickoff), when: formatDate(m.kickoff), title: `${H} × ${A}` });
         };
         { const hero = $('match-hero'); if (hero && !hero.querySelector('.mh-share')) { const b = document.createElement('button'); b.type = 'button'; b.className = 'mh-share'; b.innerHTML = window.yrIco('share') + ' شارك المباراة'; b.addEventListener('click', () => window.yrMatchShare()); hero.append(b); } }
         if (sport === 'football' && window.yrFollow && hero0f(m)) { const hero = $('match-hero'); if (hero && !hero.querySelector('.mh-fol')) { const r = document.createElement('div'); r.className = 'mh-fol'; r.innerHTML = window.yrFollow.button(m.home_id, m.home_team, H, m.home_logo) + window.yrFollow.button(m.away_id, m.away_team, A, m.away_logo); hero.append(r); window.yrFollow.sync(); window.yrFollow.nudge([{ id: m.home_id, name: m.home_team, dn: H, logo: m.home_logo }, { id: m.away_id, name: m.away_team, dn: A, logo: m.away_logo }]); } }
         if (sport === 'football' && window.yrPredictMount) window.yrPredictMount(m);
-        window.yrHero && window.yrHero({ league: m.league_label || m.league, kickoff: m.kickoff, status: m.status, note: ['live', 'postponed', 'cancelled'].includes(m.status) ? m.status_note : '' });
+        window.yrHero && window.yrHero({ league: lgn(m.league_label || m.league), kickoff: m.kickoff, status: m.status, note: ['live', 'postponed', 'cancelled'].includes(m.status) ? m.status_note : '' });
         mdMore(m, sport, day);
         if (sport === 'football' && body) {
           // تشكيلة يدوية من لوحة الأدمن (إن وُجدت) تتفوق على تشكيلة المزوّد
@@ -904,7 +906,7 @@
           const user = sess?.session?.user || null;
           player.classList.add('wc-host');
           const shown = await window.yrWatch.mount({
-            host: frameBox, db, fixtureId, status: m.status, title: `${H} ضد ${A}`, league: m.league_label || m.league || '',
+            host: frameBox, db, fixtureId, status: m.status, title: `${H} ضد ${A}`, league: lgn(lgn(m.league_label || m.league) || ''),
             signedIn: Boolean(user), userId: user?.id || null, shareUrl: location.href, autoOpen: false, kickoff: m.kickoff,
             src: { home: m.home_team, away: m.away_team, date: String(m.kickoff || '').slice(0, 10), sr_id: m.sr_id || '' },
           });
@@ -924,7 +926,7 @@
               if (changed) {
                 m = n; res = r;
                 score.innerHTML = `${teamMarkup(m.home_team, m.home_logo, sport, m.home_id)}${centerMarkup(m)}${teamMarkup(m.away_team, m.away_logo, sport, m.away_id)}`;
-                window.yrHero && window.yrHero({ league: m.league_label || m.league, kickoff: m.kickoff, status: m.status, note: ['live', 'postponed', 'cancelled'].includes(m.status) ? m.status_note : '' });
+                window.yrHero && window.yrHero({ league: lgn(m.league_label || m.league), kickoff: m.kickoff, status: m.status, note: ['live', 'postponed', 'cancelled'].includes(m.status) ? m.status_note : '' });
                 renderDetails(m, res, lastMan, lastInf);
               }
               if (m.status === 'finished') clearInterval(timer);
