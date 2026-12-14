@@ -617,9 +617,39 @@
     if (/\sw$/.test(k)) { k = k.replace(/\sw$/, ''); base = base.replace(/\s+W$/i, ''); suffix = ' (سيدات)' + suffix; }
     const ar = TM.get(k);
     if (ar) return ar + suffix;
-    unknown.add(original);
-    return original; // مش معروف: نعرض الاسم الإنجليزي الصحيح بدل ترجمة تقريبية غلط، ويتجمّع للأدمن يترجمه
+    unknown.add(original); // يتجمّع للأدمن يراجع ترجمته من لوحة التحكم
+    return (translit(base.replace(/\s+(U\d\d|II|W)$/i, '')) || original) + suffix; // مش في القاموس: كتابة عربية تقريبية بدل الإنجليزي
   };
+
+
+  /* ---------- أسماء البطولات بالعربي (جاهز + ترجمة كلمات + كتابة تقريبية للباقي) ---------- */
+  const LG_EXACT = { 'premier league': 'الدوري الممتاز', 'la liga': 'الدوري الإسباني', 'laliga': 'الدوري الإسباني', 'serie a': 'الدوري الإيطالي', 'serie b': 'الدوري الإيطالي - الدرجة الثانية', 'bundesliga': 'الدوري الألماني', 'ligue 1': 'الدوري الفرنسي', 'ligue 2': 'الدوري الفرنسي - الدرجة الثانية', 'eredivisie': 'الدوري الهولندي', 'primeira liga': 'الدوري البرتغالي', 'super lig': 'الدوري التركي', 'pro league': 'دوري المحترفين', 'saudi pro league': 'الدوري السعودي', 'champions league': 'دوري أبطال أوروبا', 'uefa champions league': 'دوري أبطال أوروبا', 'europa league': 'الدوري الأوروبي', 'uefa europa league': 'الدوري الأوروبي', 'conference league': 'دوري المؤتمر الأوروبي', 'uefa europa conference league': 'دوري المؤتمر الأوروبي', 'world cup': 'كأس العالم', 'fifa world cup': 'كأس العالم', 'friendlies': 'مباريات ودية', 'friendly': 'مباراة ودية', 'club friendlies': 'ودية الأندية', 'international friendlies': 'ودية دولية', 'africa cup of nations': 'كأس الأمم الأفريقية', 'afcon': 'كأس الأمم الأفريقية', 'copa libertadores': 'كوبا ليبرتادوريس', 'copa america': 'كوبا أمريكا', 'euro championship': 'كأس أمم أوروبا', 'nations league': 'دوري الأمم', 'uefa nations league': 'دوري الأمم الأوروبية', 'caf champions league': 'دوري أبطال أفريقيا', 'caf confederation cup': 'كأس الكونفدرالية الأفريقية', 'afc champions league': 'دوري أبطال آسيا', 'fa cup': 'كأس الاتحاد الإنجليزي', 'league cup': 'كأس الرابطة', 'efl cup': 'كأس الرابطة الإنجليزية', 'copa del rey': 'كأس ملك إسبانيا', 'coppa italia': 'كأس إيطاليا', 'dfb pokal': 'كأس ألمانيا', 'coupe de france': 'كأس فرنسا', 'mls': 'الدوري الأمريكي' };
+  const LG_WORDS = { league: 'الدوري', cup: 'كأس', premier: 'الممتاز', super: 'السوبر', first: 'الأولى', second: 'الثانية', third: 'الثالثة', division: 'الدرجة', championship: 'البطولة', championnat: 'البطولة', women: 'سيدات', womens: 'سيدات', woman: 'سيدات', qualification: 'تصفيات', qualifiers: 'تصفيات', qualifying: 'تصفيات', world: 'العالم', africa: 'أفريقيا', african: 'الأفريقي', europe: 'أوروبا', european: 'الأوروبي', asia: 'آسيا', asian: 'الآسيوي', america: 'أمريكا', south: 'الجنوبية', north: 'الشمالية', central: 'الوسطى', national: 'الوطني', nacional: 'الوطني', youth: 'الشباب', junior: 'الناشئين', reserve: 'الاحتياط', reserves: 'الاحتياط', friendlies: 'ودية', friendly: 'ودية', international: 'دولية', club: 'الأندية', clubs: 'الأندية', playoffs: 'الملحق', 'play-offs': 'الملحق', playoff: 'الملحق', group: 'المجموعة', stage: 'المرحلة', regular: 'الموسم', season: 'الموسم', national_: '', professional: 'المحترفين', pro: 'للمحترفين', amateur: 'الهواة', regional: 'الإقليمي', federation: 'الاتحاد', association: 'الاتحاد', football: 'كرة القدم', soccer: 'كرة القدم', of: '', the: '', de: '', du: '', des: '', la: '', el: '', copa: 'كأس', coupe: 'كأس', coppa: 'كأس', pokal: 'كأس', liga: 'الدوري', ligue: 'الدوري', lig: 'الدوري', serie: 'الدوري', primera: 'الأولى', segunda: 'الثانية', primeira: 'الأولى', segunda_: '', one: '1', two: '2', a: 'أ', b: 'ب' };
+  const CTR = { spain: 'إسبانيا', england: 'إنجلترا', italy: 'إيطاليا', germany: 'ألمانيا', france: 'فرنسا', portugal: 'البرتغال', netherlands: 'هولندا', belgium: 'بلجيكا', turkey: 'تركيا', scotland: 'اسكتلندا', wales: 'ويلز', ireland: 'أيرلندا', greece: 'اليونان', russia: 'روسيا', ukraine: 'أوكرانيا', poland: 'بولندا', switzerland: 'سويسرا', austria: 'النمسا', denmark: 'الدنمارك', sweden: 'السويد', norway: 'النرويج', finland: 'فنلندا', croatia: 'كرواتيا', serbia: 'صربيا', romania: 'رومانيا', bulgaria: 'بلغاريا', hungary: 'المجر', czechia: 'التشيك', 'czech-republic': 'التشيك', malta: 'مالطا', cyprus: 'قبرص', brazil: 'البرازيل', argentina: 'الأرجنتين', uruguay: 'الأوروغواي', chile: 'تشيلي', colombia: 'كولومبيا', ecuador: 'الإكوادور', peru: 'بيرو', paraguay: 'باراغواي', bolivia: 'بوليفيا', venezuela: 'فنزويلا', mexico: 'المكسيك', usa: 'أمريكا', 'united-states': 'أمريكا', canada: 'كندا', japan: 'اليابان', china: 'الصين', 'south-korea': 'كوريا الجنوبية', australia: 'أستراليا', iran: 'إيران', iraq: 'العراق', jordan: 'الأردن', syria: 'سوريا', lebanon: 'لبنان', palestine: 'فلسطين', kuwait: 'الكويت', qatar: 'قطر', bahrain: 'البحرين', oman: 'عُمان', uae: 'الإمارات', 'united-arab-emirates': 'الإمارات', yemen: 'اليمن', sudan: 'السودان', libya: 'ليبيا', mauritania: 'موريتانيا', senegal: 'السنغال', nigeria: 'نيجيريا', ghana: 'غانا', cameroon: 'الكاميرون', 'ivory-coast': 'كوت ديفوار', mali: 'مالي', kenya: 'كينيا', tanzania: 'تنزانيا', uganda: 'أوغندا', ethiopia: 'إثيوبيا', 'south-africa': 'جنوب أفريقيا', angola: 'أنغولا', zambia: 'زامبيا', zimbabwe: 'زيمبابوي', 'dr-congo': 'الكونغو الديمقراطية', congo: 'الكونغو', gabon: 'الغابون', guinea: 'غينيا', 'burkina-faso': 'بوركينا فاسو', india: 'الهند', indonesia: 'إندونيسيا', thailand: 'تايلاند', vietnam: 'فيتنام', uzbekistan: 'أوزبكستان', world: 'العالم', europe: 'أوروبا', africa: 'أفريقيا', asia: 'آسيا' };
+  const DEMO = { egyptian: 'المصري', english: 'الإنجليزي', spanish: 'الإسباني', italian: 'الإيطالي', german: 'الألماني', french: 'الفرنسي', saudi: 'السعودي', moroccan: 'المغربي', algerian: 'الجزائري', tunisian: 'التونسي', welsh: 'الويلزي', scottish: 'الاسكتلندي', turkish: 'التركي', portuguese: 'البرتغالي', dutch: 'الهولندي', belgian: 'البلجيكي', brazilian: 'البرازيلي', argentine: 'الأرجنتيني', mauritanian: 'الموريتاني', maltese: 'المالطي', emirati: 'الإماراتي', qatari: 'القطري', kuwaiti: 'الكويتي', jordanian: 'الأردني', iraqi: 'العراقي', sudanese: 'السوداني', libyan: 'الليبي', american: 'الأمريكي', mexican: 'المكسيكي', japanese: 'الياباني', chinese: 'الصيني', greek: 'اليوناني', russian: 'الروسي', swiss: 'السويسري', austrian: 'النمساوي', irish: 'الأيرلندي', ukrainian: 'الأوكراني', polish: 'البولندي', croatian: 'الكرواتي', serbian: 'الصربي', danish: 'الدنماركي', swedish: 'السويدي', norwegian: 'النرويجي' };
+  const HEADS = new Set(['league', 'liga', 'ligue', 'lig', 'serie', 'cup', 'copa', 'coupe', 'coppa', 'pokal', 'division', 'championship', 'championnat', 'qualification', 'qualifiers', 'qualifying']);
+  const countryAr = (c) => { const m = window.YR_COUNTRY_AR || {}; const k = String(c).replace(/\s+/g, '-'); return m[c] || m[k] || CTR[k.toLowerCase()] || ''; };
+  const leaguePart = (part) => {
+    const t = String(part || '').trim(); if (!t) return '';
+    if (/[\u0600-\u06FF]/.test(t)) return t;
+    const k = t.toLowerCase().replace(/\s+/g, ' ');
+    if (LG_EXACT[k]) return LG_EXACT[k];
+    const c = countryAr(t); if (c) return c;
+    const ageM = k.match(/\bu-?(\d\d)\b/); let age = ''; let rest = k;
+    if (ageM) { age = ` (تحت ${ageM[1]})`; rest = k.replace(ageM[0], ' '); }
+    const words = rest.replace(/[^a-z0-9\u00c0-\u024f\- ]+/g, ' ').split(/\s+/).filter(Boolean);
+    const heads = []; const out = [];
+    for (const w of words) {
+      if (/^\d+$/.test(w)) { out.push(w); continue; }
+      if (DEMO[w]) { out.push(DEMO[w]); continue; }
+      if (HEADS.has(w)) { heads.push(LG_WORDS[w] || translit(w)); continue; }
+      const ct = countryAr(w.charAt(0).toUpperCase() + w.slice(1)); if (ct) { out.push(ct); continue; }
+      if (Object.prototype.hasOwnProperty.call(LG_WORDS, w)) { if (LG_WORDS[w]) out.push(LG_WORDS[w]); continue; }
+      out.push(translit(w));
+    }
+    return [...heads, ...out].join(' ').replace(/\s+/g, ' ').trim() + age;
+  };
+  const league = (name) => { const raw = String(name ?? '').trim(); if (!raw) return ''; return raw.split(/\s*[·|•]\s*|\s+-\s+/).map(leaguePart).filter(Boolean).join(' · '); };
 
   const unknownPlayers = new Set();
   // اللاعب/المدرب: الاسم كاملًا، ثم اللقب (آخر كلمة)، وإلا كتابة تقريبية بالعربي
@@ -652,7 +682,7 @@
   })();
 
   const known = (name) => { const k = key(name); return TM.has(k) || remote.team.has(k); };
-  window.YR_NAMES = { known, report: () => reportUnknown(), entries: () => [...TM].map(([en, ar]) => [en, ar]), team: teamFinal, player: playerFinal, translit, ready, unknown: () => ({ teams: [...unknown].sort(), players: [...unknownPlayers].sort() }) };
+  window.YR_NAMES = { league, known, report: () => reportUnknown(), entries: () => [...TM].map(([en, ar]) => [en, ar]), team: teamFinal, player: playerFinal, translit, ready, unknown: () => ({ teams: [...unknown].sort(), players: [...unknownPlayers].sort() }) };
   /* الفرق المجهولة بتتبعت (اسمها بس) لجدول name_unknown علشان الأدمن يترجمها من لوحة التحكم */
   const reportUnknown = async () => {
     try {
