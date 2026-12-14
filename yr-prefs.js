@@ -70,15 +70,13 @@
   const mountBar = (beforeEl) => {
     style(); let bar = document.getElementById('yp-bar');
     if (!bar) { bar = document.createElement('div'); bar.id = 'yp-bar'; bar.className = 'yp-bar'; beforeEl.parentNode.insertBefore(bar, beforeEl); bar.addEventListener('click', (e) => {
-      if (e.target.closest('[data-pick]')) openPicker();
       const y = e.target.closest('[data-sug-yes]'); if (y) { set([...favs(), y.dataset.sugYes]); }
       const n = e.target.closest('[data-sug-no]'); if (n) { dismissSuggest(n.dataset.sugNo); draw(); }
     }); }
     const draw = () => {
       const f = favs().map(E.get).filter(Boolean); const sg = suggest(); const sgE = sg ? E.get(sg) : null;
-      bar.innerHTML = f.length ? `<span>⭐ فريقك:</span>${f.map((e) => `<span class="yp-tag">${esc(e.ar)}</span>`).join('')}<button type="button" class="btn outline yp-edit" data-pick>تعديل</button>`
-        : '<span>⭐ اختار فريقك علشان نعرض مبارياته الأول.</span><button type="button" class="btn primary yp-edit" data-pick>اختار فريقك</button>';
-      if (sgE && f.length < MAX) bar.innerHTML += `<span style="flex-basis:100%;font-size:12.5px">شكلك بتتابع <b>${esc(sgE.ar)}</b> — نضيفه لفريقك؟ <button type="button" class="chip" data-sug-yes="${esc(sg)}">أيوه</button> <button type="button" class="chip" data-sug-no="${esc(sg)}">لا</button></span>`;
+      bar.innerHTML = ''; // مفيش مربع فرق في الصفحة الرئيسية: الاختيار من أيقونة الدرع في الشريط العلوي
+      if (sgE && f.length < MAX) bar.innerHTML += `<span style="font-size:12.5px">شكلك بتتابع <b>${esc(sgE.ar)}</b> — نضيفه لفريقك؟ <button type="button" class="chip" data-sug-yes="${esc(sg)}">أيوه</button> <button type="button" class="chip" data-sug-no="${esc(sg)}">لا</button></span>`;
     };
     draw(); subs.add(draw);
     // أول زيارة: نسأل مرة (ولو رفض، نسأل تاني بعد 14 يوم)
@@ -88,5 +86,6 @@
     const adopt = (u) => { if (!u) { cloudUid = null; return; } cloudUid = u.id; const cf = u.user_metadata && u.user_metadata.yr_favs; if (Array.isArray(cf) && cf.length && !rd(KF, []).length) { E.ready.then(() => { wr(KF, cf.filter(eligible).slice(0, MAX)); wr(KA, Date.now()); emit(); }); } else if (!Array.isArray(cf) && favs().length) cloudPush(); };
     try { db.auth.getSession().then(({ data }) => adopt(data && data.session && data.session.user), () => {}); db.auth.onAuthStateChange((_e, sess) => { setTimeout(() => adopt(sess && sess.user), 0); }); } catch { /* اختياري */ }
   }
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-pick]')) openPicker(); });
   window.YR_PREFS = { favs, set, isMine, bump, learn, learnOn, setLearn, suggest, openPicker, mountBar, onChange: (f) => { subs.add(f); return () => subs.delete(f); }, MAX };
 })();

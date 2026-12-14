@@ -99,7 +99,7 @@
     if (m.status === 'live') return `<span class="mx-st live">${m.minute ? `${escapeHtml(m.minute)}'` : 'مباشر'}</span>`;
     if (m.status === 'finished') return '<span class="mx-st">انتهت</span>';
     if (m.status === 'postponed' || m.status === 'cancelled') return '';
-    return '';
+    return '<span class="mx-st">لم تبدأ</span>';
   };
   /* المفضلة: محفوظة في المتصفح (localStorage) */
   let favSet = new Set(); try { favSet = new Set(JSON.parse(localStorage.getItem('yr-fav-m') || '[]')); } catch { /* اختياري */ }
@@ -543,7 +543,7 @@
       st: 'all',
     };
     let data = { fixtures: [], leagues: [], manual: [], error: '' };
-    let token = 0;
+    let token = 0; let moreOpen = false;
     let closed = new Set(); try { closed = new Set(JSON.parse(localStorage.getItem('yr-lg-closed') || '[]')); } catch { /* اختياري */ }
     host.addEventListener('click', (e) => {
       const h = e.target.closest('.league-title[data-lg]'); if (!h) return;
@@ -578,8 +578,8 @@
     const listedBanner = (hidden) => {
       let b = document.getElementById('listed-note');
       if (!(listedMode && state.sport === 'football' && window.YR_ENT) || (!hidden && !showAllListed)) { b?.remove(); return; }
-      if (!b) { b = document.createElement('div'); b.id = 'listed-note'; b.className = 'note'; b.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:8px 0'; host.parentNode.insertBefore(b, host); b.addEventListener('click', (e) => { if (e.target.closest('button')) { showAllListed = !showAllListed; load(); } }); }
-      b.innerHTML = showAllListed ? '<span>بنعرض كل مباريات اليوم.</span><button type="button" class="btn outline">عرض الأندية والمنتخبات المختارة فقط</button>' : `<span>بنعرض مباريات الأندية والمنتخبات المختارة فقط.</span><button type="button" class="btn outline">عرض كل المباريات (${hidden})</button>`;
+      if (!b) { b = document.createElement('div'); b.id = 'listed-note'; b.className = 'lnote'; host.parentNode.insertBefore(b, host); b.addEventListener('click', (e) => { if (e.target.closest('button')) { showAllListed = !showAllListed; load(); } }); }
+      b.innerHTML = showAllListed ? '<span>بنعرض كل مباريات اليوم</span><button type="button">الأندية والمنتخبات المختارة فقط</button>' : `<span>بنعرض مباريات الأندية والمنتخبات المختارة فقط</span><button type="button">عرض كل المباريات (${hidden})</button>`;
     };
     const goDay = (o) => { const n = Math.max(-7, Math.min(7, o)); if (String(n) === state.day) return; host.classList.remove('swipe-l', 'swipe-r'); void host.offsetWidth; host.classList.add(n > dayOff(state.day) ? 'swipe-r' : 'swipe-l'); state.day = String(n); syncUrl(); load(); };
     const paintControls = () => {
@@ -587,6 +587,12 @@
       renderDays();
       document.querySelectorAll('.dq-b[data-q]').forEach((b) => { const on = Number(b.dataset.q) === dayOff(state.day); b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
       const nm = $('sc-nm'); const ic = $('sc-ic'); if (nm) nm.textContent = SPORT_NAME[state.sport]; if (ic) ic.textContent = SPORT_ICON[state.sport];
+      const o = dayOff(state.day); const d = new Date(`${localDate(o)}T12:00:00Z`);
+      const wk = $('dl-wk'); const dd0 = $('dl-d');
+      if (wk) wk.textContent = o === 0 ? 'اليوم' : o === -1 ? 'أمس' : o === 1 ? 'غدًا' : d.toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', timeZone: 'UTC' });
+      if (dd0) dd0.textContent = d.toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+      const dot = $('lg-dot'); if (dot) dot.hidden = state.league === 'all';
+      const sb = $('mb-search'); if (sb && state.q && sb.hidden) { sb.hidden = false; $('search-toggle')?.setAttribute('aria-expanded', 'true'); }
     };
 
     const all = () => (state.sport === 'football' ? [...data.fixtures, ...data.manual] : data.fixtures);
@@ -655,27 +661,25 @@
       const byTime = (a, b) => rank(a) - rank(b) || teamRank(a) - teamRank(b) || new Date(a.kickoff || 0) - new Date(b.kickoff || 0);
       const keys = [...groups.keys()].sort((a, b) => pos(a, groups.get(a)[0].league_label) - pos(b, groups.get(b)[0].league_label));
       const card = (m) => (m.manual ? manualCard(m) : fixtureCard(m, state));
-      const secOf = (m) => (m.status === 'live' ? 'live' : m.status === 'finished' ? 'fin' : 'up');
-      const SEC = { live: ['مباريات مباشرة', 'bolt'], up: ['المباريات القادمة', 'cal'], fin: ['المباريات المنتهية', 'cup'] };
-      const SEC_ICO = { bolt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>', cal: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>', cup: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4v1a3 3 0 003 3M17 6h3v1a3 3 0 01-3 3M12 14v4M8.5 20h7"/></svg>' };
       const PR = window.YR_PREFS; const mineRows = PR && PR.favs().length && state.sport === 'football' && !state.fav ? rows.filter((m) => !m.manual && (PR.isMine(m.home_team, m.league) || PR.isMine(m.away_team, m.league))) : [];
-      const restRows = mineRows.length ? rows.filter((m) => !mineRows.includes(m)) : rows;
-      const mineSec = mineRows.length ? `<section class="st-sec mine" aria-label="مباريات فريقك"><div class="st-head" style="cursor:default"><span class="st-ic">⭐</span><b>مباريات فريقك</b><small>${mineRows.length}</small></div><div class="st-body"><div class="match-grid">${mineRows.sort(byTime).map(card).join('')}</div></div></section>` : '';
-      const sections = mineSec + ['live', 'up', 'fin'].map((sk) => {
-        const part = restRows.filter((m) => secOf(m) === sk); if (!part.length) return '';
-        const gs = new Map(); part.forEach((m) => { if (!gs.has(m.league_key)) gs.set(m.league_key, []); gs.get(m.league_key).push(m); });
-        const ks = [...gs.keys()].sort((a, b) => pos(a, gs.get(a)[0].league_label) - pos(b, gs.get(b)[0].league_label));
-        const shut = closed.has('s-' + sk) || (sk === 'fin' && !q && !closed.has('s-fin-open') && rows.some((m) => secOf(m) !== 'fin'));
-        const body = ks.map((k) => { const items = gs.get(k).sort(byTime); const logo = safeUrl(items.find((m) => m.league_logo)?.league_logo);
-          return `<div class="lg-sub">${logo ? `<img src="${escapeHtml(logo)}" alt="" loading="lazy" decoding="async">` : ''}<span>${escapeHtml(items[0].league_label)}</span><small>${items.length}</small></div><div class="match-grid">${items.map(card).join('')}</div>`; }).join('');
-        return `<section class="st-sec ${sk}${shut ? ' closed' : ''}" aria-label="${SEC[sk][0]}"><button type="button" class="st-head" data-sec="${sk}" aria-expanded="${!shut}"><span class="st-ic">${SEC_ICO[SEC[sk][1]]}</span><b>${SEC[sk][0]}</b><small>${part.length}</small>${sk === 'live' ? '<em class="st-live">مباشر الآن</em>' : ''}<i class="lg-chev" aria-hidden="true"></i></button><div class="st-body">${body}</div></section>`;
-      }).join('');
+      const mineSet = new Set(mineRows);
+      const shutOf = (k) => !q && closed.has('g:' + k);
+      const CH = '<i class="lgx-chev" aria-hidden="true"></i>';
+      const grp = (k, ico, title, items, cls) => { const shut = shutOf(k); return `<section class="lgx${cls ? ' ' + cls : ''}${shut ? ' closed' : ''}" aria-label="${escapeHtml(title)}"><button type="button" class="lgx-h" data-g="${escapeHtml(k)}" aria-expanded="${!shut}">${ico}<b>${escapeHtml(title)}</b><small>${items.length}</small>${CH}</button><div class="lgx-b">${items.map(card).join('')}</div></section>`; };
+      const mineSec = mineRows.length ? grp('mine', '<span class="lgx-ic" aria-hidden="true">⭐</span>', 'مباريات فريقك', [...mineRows].sort(byTime), 'mine') : '';
+      let leagueKeys = keys.filter((k) => groups.get(k).some((m) => !mineSet.has(m)));
+      const LIM = 6; const cut = !q && state.league === 'all' && !moreOpen && leagueKeys.length > LIM + 2;
+      const hiddenN = cut ? leagueKeys.length - LIM : 0; if (cut) leagueKeys = leagueKeys.slice(0, LIM);
+      const sections = mineSec + leagueKeys.map((k) => {
+        const items = groups.get(k).filter((m) => !mineSet.has(m)).sort(byTime); const logo = safeUrl(items.find((m) => m.league_logo)?.league_logo);
+        return grp(k, logo ? `<img class="lgx-lg" src="${escapeHtml(logo)}" alt="" loading="lazy" decoding="async">` : '<span class="lgx-ic" aria-hidden="true">🏆</span>', items[0].league_label || items[0].league || 'مباريات', items);
+      }).join('') + (hiddenN ? `<button type="button" class="lgx-more" id="show-more">عرض المزيد (${hiddenN} بطولات)<i aria-hidden="true"></i></button>` : '');
       host.innerHTML = sections;
       if (count) count.textContent = `${rows.length} ${rows.length === 1 ? 'مباراة' : 'مباراة'}${q ? ' مطابقة للبحث' : ''}`;
     };
 
     async function load() {
-      const my = ++token;
+      const my = ++token; moreOpen = false;
       host.setAttribute('aria-busy', 'true');
       host.innerHTML = '<div class="skeleton-list" aria-hidden="true"><div></div><div></div><div></div></div>';
       $('results-count') && ($('results-count').textContent = 'جارٍ التحميل…');
@@ -762,6 +766,12 @@
     });
     loadBells();
     document.addEventListener('yr-online', () => { if (data.error) load(); });
+    const sTog = $('search-toggle'); const sBox = $('mb-search'); const dBox = $('mb-days'); const dLab = $('day-label');
+    const setP = (box, btn, on) => { if (!box) return; box.hidden = !on; btn?.setAttribute('aria-expanded', String(on)); };
+    sTog?.addEventListener('click', () => { const on = sBox.hidden; setP(sBox, sTog, on); if (on) { setP(dBox, dLab, false); setTimeout(() => $('match-search')?.focus(), 30); } else if (state.q) { state.q = ''; $('match-search').value = ''; $('search-clear').hidden = true; render(); } });
+    dLab?.addEventListener('click', () => { const on = dBox.hidden; setP(dBox, dLab, on); if (on) setP(sBox, sTog, !!state.q); });
+    dBox?.addEventListener('click', (e) => { if (e.target.closest('.dchip,.dq-b[data-q]')) setTimeout(() => setP(dBox, dLab, false), 120); });
+    $('day-pick')?.addEventListener('change', () => setTimeout(() => setP(dBox, dLab, false), 120));
     $('day-prev-btn')?.addEventListener('click', () => goDay(dayOff(state.day) + 1));
     $('day-next-btn')?.addEventListener('click', () => goDay(dayOff(state.day) - 1));
     $('lg-open')?.addEventListener('click', openSheet);
@@ -774,6 +784,9 @@
     host.addEventListener('click', (e) => {
       const f = e.target.closest('[data-fav]');
       if (f) { e.preventDefault(); const k = f.dataset.fav; const on = !favSet.has(k); if (on) favSet.add(k); else favSet.delete(k); saveFav(); if (state.fav) { render(); return; } f.classList.toggle('on', on); f.setAttribute('aria-pressed', String(on)); renderChips(); return; }
+      if (e.target.closest('#show-more')) { moreOpen = true; render(); return; }
+      const gh = e.target.closest('.lgx-h[data-g]');
+      if (gh) { const sec = gh.closest('.lgx'); const shut = !sec.classList.contains('closed'); sec.classList.toggle('closed', shut); gh.setAttribute('aria-expanded', String(!shut)); const gk = 'g:' + gh.dataset.g; if (shut) closed.add(gk); else closed.delete(gk); try { localStorage.setItem('yr-lg-closed', JSON.stringify([...closed].slice(-60))); } catch { /* اختياري */ } return; }
       const h = e.target.closest('.st-head[data-sec]'); if (!h) return;
       const sec = h.closest('.st-sec'); const k = h.dataset.sec; const shut = !sec.classList.contains('closed');
       sec.classList.toggle('closed', shut); h.setAttribute('aria-expanded', String(!shut));

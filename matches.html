@@ -2,45 +2,49 @@
   <link rel="stylesheet" href="ux.css">
   <link rel="stylesheet" href="movie.css">
 <link rel="stylesheet" href="brand.css?v=109">
+<link rel="stylesheet" href="matches-compact.css?v=113">
   <script src="ux.js"></script><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="يلا رياضة"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="يلا رياضة: تابع مباريات اليوم لحظة بلحظة، نتائج مباشرة وتشكيلات وإحصائيات وأخبار رياضية بالعربي. الدوري المصري والسعودي والإنجليزي والإسباني ودوري أبطال أوروبا وأفريقيا."><link rel="canonical" href="https://yalla-riyada-embd.vercel.app/"><meta property="og:url" content="https://yalla-riyada-embd.vercel.app/"><meta property="og:title" content="يلا رياضة | مباريات اليوم والنتائج المباشرة والتشكيلات"><meta property="og:description" content="يلا رياضة: تابع مباريات اليوم لحظة بلحظة، نتائج مباشرة وتشكيلات وإحصائيات وأخبار رياضية بالعربي. الدوري المصري والسعودي والإنجليزي والإسباني ودوري أبطال أوروبا وأفريقيا."><meta property="og:locale" content="ar_AR"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://yalla-riyada-embd.vercel.app/#site", "url": "https://yalla-riyada-embd.vercel.app/", "name": "يلا رياضة", "alternateName": ["YALLA RIYADA", "Yalla Riyada", "يلا رياضه"], "inLanguage": "ar"}, {"@type": "Organization", "@id": "https://yalla-riyada-embd.vercel.app/#org", "name": "يلا رياضة", "alternateName": "YALLA RIYADA", "url": "https://yalla-riyada-embd.vercel.app/", "logo": "https://yalla-riyada-embd.vercel.app/icon-512.png", "sameAs": ["https://www.youtube.com/@YALLA-RIYADA", "https://www.tiktok.com/@yalla_riyada", "https://whatsapp.com/channel/0029VbDWnn24dTnGwIUrTz0G"]}]}</script></head><body><div id="shared-header"></div><main class="wrap page">
-    <section class="mhero" aria-labelledby="mhero-t">
-      <div class="mhero-bg" aria-hidden="true"></div>
-      <svg class="mhero-ball" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#fff"/><path d="M32 20l10 7-4 12H26l-4-12z" fill="#0f172a"/><path d="M32 20V6M42 27l14-5M38 39l8 11M26 39l-8 11M22 27L8 22" stroke="#0f172a" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="32" cy="32" r="29" fill="none" stroke="#cbd5e1" stroke-width="1.5"/></svg>
-      <div class="mhero-tx"><h1 id="mhero-t">جميع المباريات</h1><p id="mc-sub">تابع كل المباريات لحظة بلحظة</p></div>
-    </section>
-
-    <div class="mc-toolbar">
-      <div class="sport-dd" id="sport-dd">
-        <button type="button" class="sport-cur" id="sport-cur" aria-haspopup="listbox" aria-expanded="false"><span class="sc-ic" id="sc-ic" aria-hidden="true">⚽</span><b id="sc-nm">كرة القدم</b><i class="sc-chev" aria-hidden="true"></i></button>
-        <div class="sport-menu" id="sport-menu" role="listbox" aria-label="الرياضة" hidden>
-          <button class="sport-tab active" type="button" role="option" aria-selected="true" data-sport="football"><span aria-hidden="true">⚽</span> كرة القدم</button>
-          <button class="sport-tab" type="button" role="option" aria-selected="false" data-sport="basketball"><span aria-hidden="true">🏀</span> كرة السلة</button>
+    <h1 class="sr-only" id="mhero-t">جميع المباريات</h1>
+    <div class="mb" id="mb">
+      <div class="mb-row">
+        <div class="sport-dd" id="sport-dd">
+          <button type="button" class="mb-ic" id="sport-cur" aria-haspopup="listbox" aria-expanded="false" aria-label="الرياضة">
+            <span class="sc-ic" id="sc-ic" aria-hidden="true">⚽</span><b id="sc-nm" class="sr-only">كرة القدم</b>
+          </button>
+          <div class="sport-menu" id="sport-menu" role="listbox" aria-label="الرياضة" hidden>
+            <button class="sport-tab active" type="button" role="option" aria-selected="true" data-sport="football"><span aria-hidden="true">⚽</span> كرة القدم</button>
+            <button class="sport-tab" type="button" role="option" aria-selected="false" data-sport="basketball"><span aria-hidden="true">🏀</span> كرة السلة</button>
+          </div>
+        </div>
+        <div class="mb-date" role="group" aria-label="اليوم">
+          <button class="mb-nav" id="day-next-btn" type="button" aria-label="اليوم السابق">›</button>
+          <button class="mb-dl" id="day-label" type="button" aria-expanded="false" aria-controls="mb-days"><span id="dl-wk">اليوم</span><b id="dl-d"></b></button>
+          <button class="mb-nav" id="day-prev-btn" type="button" aria-label="اليوم التالي">‹</button>
+        </div>
+        <button type="button" class="mb-ic" id="search-toggle" aria-expanded="false" aria-controls="mb-search" aria-label="بحث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+        <button type="button" class="mb-ic" id="mb-teams" data-pick aria-label="فرقي المفضلة" title="فرقي المفضلة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></button>
+        <button type="button" class="mb-ic fav-filter" id="fav-filter" aria-pressed="false" aria-label="المباريات المميّزة بنجمة فقط" title="المميّزة بنجمة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.7 5.5 6 .9-4.4 4.2 1 6-5.3-2.8-5.3 2.8 1-6L3.3 9.9l6-.9z"/></svg><span id="fav-n"></span></button>
+        <button type="button" class="mb-ic lg-open" id="lg-open" aria-haspopup="dialog" aria-label="تصفية البطولات" title="البطولات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><i class="mb-dot" id="lg-dot" hidden></i><b id="lg-cur" class="sr-only">كل البطولات</b></button>
+      </div>
+      <div class="mb-panel" id="mb-search" hidden>
+        <div class="search-box" role="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="match-search" type="search" placeholder="ابحث عن فريق أو بطولة..." autocomplete="off" enterkeyhint="search" aria-label="ابحث عن فريق أو بطولة">
+          <button id="search-clear" type="button" hidden aria-label="مسح البحث">✕</button>
         </div>
       </div>
-      <div class="search-box" role="search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input id="match-search" type="search" placeholder="ابحث عن مباراة..." autocomplete="off" enterkeyhint="search" aria-label="ابحث عن فريق أو بطولة">
-        <button id="search-clear" type="button" hidden aria-label="مسح البحث">✕</button>
+      <div class="mb-panel" id="mb-days" hidden>
+        <div class="dq" role="group" aria-label="اختيار سريع لليوم">
+          <button type="button" class="dq-b" data-q="-1">أمس</button>
+          <button type="button" class="dq-b" data-q="0">اليوم</button>
+          <button type="button" class="dq-b" data-q="1">غدًا</button>
+          <label class="dq-b dq-date" for="day-pick"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>التاريخ</span><input type="date" id="day-pick" aria-label="اختر تاريخ"></label>
+        </div>
+        <div class="days" id="day-strip"></div>
       </div>
+      <div class="st-seg" id="st-seg" role="group" aria-label="حالة المباراة"></div>
     </div>
-
-    <div class="dq" role="group" aria-label="اختيار سريع لليوم">
-      <button type="button" class="dq-b" data-q="0">اليوم</button>
-      <button type="button" class="dq-b" data-q="-1">أمس</button>
-      <button type="button" class="dq-b" data-q="1">غدًا</button>
-      <label class="dq-b dq-date" for="day-pick"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>التاريخ</span><input type="date" id="day-pick" aria-label="اختر تاريخ"></label>
-    </div>
-    <div class="daybar" role="group" aria-label="اختر اليوم">
-      <button class="dnav" id="day-next-btn" type="button" aria-label="الأيام السابقة">›</button>
-      <div class="days" id="day-strip"></div>
-      <button class="dnav" id="day-prev-btn" type="button" aria-label="الأيام التالية">‹</button>
-    </div>
-    <div class="lg-bar">
-      <button type="button" class="lg-open" id="lg-open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><b id="lg-cur">كل البطولات</b><i class="sc-chev" aria-hidden="true"></i></button>
-      <button type="button" class="fav-filter" id="fav-filter" aria-pressed="false" aria-label="المفضلة فقط"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.7 5.5 6 .9-4.4 4.2 1 6-5.3-2.8-5.3 2.8 1-6L3.3 9.9l6-.9z"/></svg><span id="fav-n"></span></button>
-    </div>
-    <div class="st-seg" id="st-seg" role="group" aria-label="حالة المباراة"></div>
-    <p class="results-count" id="results-count" aria-live="polite"></p>
+    <p class="results-count sr-only" id="results-count" aria-live="polite"></p>
 
     <div id="matches-list" class="match-groups" aria-live="polite"></div>
     <section class="seo-intro"><h2>يلا رياضة — مباريات اليوم بالعربي</h2><p>يلا رياضة موقع عربي لمتابعة مباريات اليوم لحظة بلحظة: نتائج مباشرة، تشكيلات الفرق، إحصائيات المباراة وأحدث الأخبار الرياضية. نغطي الدوري المصري والسعودي والإنجليزي والإسباني والإيطالي والألماني والفرنسي، ودوري أبطال أوروبا وأفريقيا والدوري الأوروبي وكأس الكونفدرالية وكأس الأمم والتصفيات.</p></section>
