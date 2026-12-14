@@ -1,4 +1,4 @@
-// يلا رياضة — لوحة الإدارة. كل الصلاحيات تُفرض في قاعدة البيانات (RLS) ودالة admin-users، وليس هنا فقط.
+// يلا رياضة — لوحة الإدارة. كل الصلاحيات تُفرض في قاعدة البيانات (حماية الصفوف) ودالة admin-users، وليس هنا فقط.
 (() => {
   'use strict';
 
@@ -40,7 +40,7 @@
     return data;
   }
 
-  // قائمة المباريات: API-Football أولًا، ولو وقف أو رجّع فاضي نجيب من SportSRC (لو مفعّل)
+  // قائمة المباريات: مصدر المباريات أولًا، ولو وقف أو رجّع فاضي نجيب من سبورت سورس (لو مفعّل)
   async function fxList(date) {
     let first = null; let err = null;
     try { first = await callFn('football-matches', { action: 'fixtures', sport: 'football', date }); } catch (e) { err = e; }
@@ -134,7 +134,7 @@
   let searchTimer; new MutationObserver((muts) => { if (!$('admin-search').value || muts.every((m) => m.target.closest?.('.admin-search') || m.target.classList?.contains('search-none') || m.target === $('admin-search-count'))) return; clearTimeout(searchTimer); searchTimer = setTimeout(applySearch, 60); }).observe(document.getElementById('admin-workspace'), { childList: true, subtree: true });
 
   /* ---------- بحث شامل: مباريات، فرق، أخبار، منتجات، طلبات، أقسام ---------- */
-  const TABS = [['overview', 'نظرة عامة'], ['transfers', 'الانتقالات'], ['ads', 'الإعلانات'], ['stats', 'الإحصائيات والتقارير'], ['apimatches', 'تعديل مباراة API'], ['matches', 'مباريات يدوية'], ['important', 'المباريات المهمة'], ['lineups', 'التشكيلات والأحداث'], ['streams', 'المشغّلات'], ['leagues', 'ترتيب البطولات'], ['teams', 'الفرق المهمة'], ['names', 'أسماء الفرق'], ['push', 'إرسال إشعار'], ['pushtargets', 'فرق ولاعبو الإشعارات'], ['news', 'الأخبار'], ['store', 'المتجر'], ['orders', 'الطلبات'], ['users', 'المستخدمون'], ['keys', 'مفاتيح API'], ['coverage', 'تغطية المباريات'], ['audit', 'السجل']];
+  const TABS = [['overview', 'نظرة عامة'], ['transfers', 'الانتقالات'], ['ads', 'الإعلانات'], ['stats', 'الإحصائيات والتقارير'], ['apimatches', 'تعديل مباراة من المصدر'], ['matches', 'مباريات يدوية'], ['important', 'المباريات المهمة'], ['lineups', 'التشكيلات والأحداث'], ['streams', 'المشغّلات'], ['leagues', 'ترتيب البطولات'], ['teams', 'الفرق المهمة'], ['names', 'أسماء الفرق'], ['push', 'إرسال إشعار'], ['pushtargets', 'فرق ولاعبو الإشعارات'], ['news', 'الأخبار'], ['store', 'المتجر'], ['orders', 'الطلبات'], ['users', 'المستخدمون'], ['keys', 'مفاتيح المصادر'], ['coverage', 'تغطية المباريات'], ['audit', 'السجل']];
   let gTimer; let gSeq = 0;
   const likeQ = (q) => q.replace(/[%,()*]/g, ' ').trim();
   const gRow = (icon, title, sub, attrs) => `<button type="button" class="g-row" ${attrs}><i>${icon}</i><span><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></button>`;
@@ -180,11 +180,11 @@
   });
   const PAGE_META = {
     overview: ['نظرة عامة', 'ملخص سريع لحالة الموقع واختصارات للمهام اليومية.'],
-    apimatches: ['تعديل مباراة API', 'تأجيل أو إلغاء أو تغيير النتيجة والموعد لأي مباراة قادمة من الـ API.'],
+    apimatches: ['تعديل مباراة من المصدر', 'تأجيل أو إلغاء أو تغيير النتيجة والموعد لأي مباراة قادمة من المصدر.'],
     saved: ['تعديل المباريات المحفوظة', 'عدّل الاسم والنتيجة والموعد والحالة لأي مباراة محفوظة.'],
     matches: ['المباريات اليدوية', 'أضف مباراة بنفسك وعدّل بياناتها ومشغّلها.'],
     important: ['المباريات المهمة', 'اختار التاريخ وحمّل المباريات واحفظ المهم منها دفعة واحدة.'],
-    lineups: ['التشكيلات والأحداث', 'تشكيلة الفريقين وملخص الأحداث لأي مباراة (يدوية أو API).'],
+    lineups: ['التشكيلات والأحداث', 'تشكيلة الفريقين وملخص الأحداث لأي مباراة (يدوية أو من المصدر).'],
     names: ['أسماء الفرق', 'عدّل اسم أي فريق أو لاعب بالعربي.'],
     leagues: ['البطولات', 'رتّب البطولات اللي تظهر للزوار أولًا.'],
     teams: ['الفرق المهمة', 'الفرق اللي مبارياتها بتظهر الأول.'],
@@ -201,7 +201,7 @@
     audit: ['السجل', 'آخر عمليات المسؤولين.'],
     ticker: ['الشريط العاجل', 'أخبار عاجلة بتتكتب أعلى الموقع.'],
     coverage: ['تغطية المباريات', 'الأندية والمنتخبات اللي بتظهر مبارياتها في الموقع.'],
-    keys: ['مفاتيح API', 'مفتاح أساسي واحتياطي لـ API-Football ومفتاح البث — محفوظين بأمان على السيرفر.'],
+    keys: ['مفاتيح المصادر', 'مفتاح أساسي واحتياطي لـ مصدر المباريات ومفتاح البث — محفوظين بأمان على السيرفر.'],
     movies: ['الأفلام', 'إضافة فيلم وكود المشغّل (للمسجّلين فقط).'],
   };
   function openTab(name) {
@@ -304,7 +304,7 @@
   /* ======================== صحة المصادر ======================== */
   const hlTimeout = (p, ms = 9000) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('انتهت المهلة — مفيش رد')), ms))]);
   const hlRow = (lv, title, detail) => `<li class="hl hl-${lv}"><i aria-hidden="true"></i><div><b>${esc(title)}</b><small>${esc(detail)}</small></div></li>`;
-  const hlMsg = (e) => (/non-2xx|failed to send/i.test(e?.message || '') ? 'الدالة بترجّع خطأ (غالبًا الـ API واقف أو الحصة خلصت)' : (e?.message || 'خطأ غير معروف'));
+  const hlMsg = (e) => (/non-2xx|failed to send/i.test(e?.message || '') ? 'الدالة بترجّع خطأ (غالبًا المصدر واقف أو الحصة خلصت)' : (e?.message || 'خطأ غير معروف'));
   async function loadHealth() {
     const list = $('hl-list'); if (!list) return; list.innerHTML = hlRow('', 'جارٍ الفحص…', '');
     const out = [];
@@ -316,23 +316,23 @@
       hlTimeout(callFn('football-matches', { action: 'budget' })),
     ]);
     // 1) مصدر المباريات الأساسي
-    if (api.status === 'fulfilled') { const n = (api.value?.fixtures || []).length; out.push(n ? hlRow('ok', 'مصدر المباريات (API-Football)', `شغّال — ${n} مباراة مهمة النهارده (ممكن تكون من الكاش).`) : hlRow('warn', 'مصدر المباريات (API-Football)', 'رد فاضي — مفيش مباريات مهمة النهارده، أو الحصة خلصت.')); }
-    else out.push(hlRow('bad', 'مصدر المباريات (API-Football)', hlMsg(api.reason)));
-    if (bud.status === 'fulfilled' && bud.value && bud.value.limit) { const u = Number(bud.value.used) || 0; const l = Number(bud.value.limit); const lv = u >= l * 0.9 ? 'bad' : u >= l * 0.6 ? 'warn' : 'ok'; out.push(hlRow(lv, 'استهلاك حصة الـ API النهارده', `${u} من ${l} طلب${bud.value.followed != null ? ` — الفرق المتابَعة: ${bud.value.followed}` : ''}. ${lv === 'ok' ? 'كويس — الكاش شغّال.' : lv === 'warn' ? 'الاستهلاك عالي: الموقع بيطوّل مدة الكاش تلقائيًا.' : 'قاربت تخلص: الموقع هيعرض المحفوظ ثم SportSRC.'}`)); }
-    // 2) SportSRC
+    if (api.status === 'fulfilled') { const n = (api.value?.fixtures || []).length; out.push(n ? hlRow('ok', 'مصدر المباريات (مصدر المباريات)', `شغّال — ${n} مباراة مهمة النهارده (ممكن تكون من الكاش).`) : hlRow('warn', 'مصدر المباريات (مصدر المباريات)', 'رد فاضي — مفيش مباريات مهمة النهارده، أو الحصة خلصت.')); }
+    else out.push(hlRow('bad', 'مصدر المباريات (مصدر المباريات)', hlMsg(api.reason)));
+    if (bud.status === 'fulfilled' && bud.value && bud.value.limit) { const u = Number(bud.value.used) || 0; const l = Number(bud.value.limit); const lv = u >= l * 0.9 ? 'bad' : u >= l * 0.6 ? 'warn' : 'ok'; out.push(hlRow(lv, 'استهلاك حصة المصدر النهارده', `${u} من ${l} طلب${bud.value.followed != null ? ` — الفرق المتابَعة: ${bud.value.followed}` : ''}. ${lv === 'ok' ? 'كويس — الكاش شغّال.' : lv === 'warn' ? 'الاستهلاك عالي: الموقع بيطوّل مدة الكاش تلقائيًا.' : 'قاربت تخلص: الموقع هيعرض المحفوظ ثم سبورت سورس.'}`)); }
+    // 2) سبورت سورس
     if (sr.status === 'fulfilled') {
       const { st, acc } = sr.value;
-      if (!st.hasKey) out.push(hlRow('bad', 'SportSRC (البث والقائمة الاحتياطية)', 'السر SPORTSRC_KEY غير مضاف في Supabase.'));
+      if (!st.hasKey) out.push(hlRow('bad', 'سبورت سورس (البث والقائمة الاحتياطية)', 'السر SPORTSRC_KEY غير مضاف في Supabase.'));
       else {
         const rem = acc && acc.remaining != null ? `المتبقي النهارده ${acc.remaining}${acc.limit ? ' من ' + acc.limit : ''}` : (acc?.error ? 'تعذّر فحص الحساب: ' + acc.error : '');
         const low = acc && acc.remaining != null && Number(acc.remaining) < 100;
-        out.push(st.enabled ? hlRow(low ? 'warn' : 'ok', 'SportSRC (البث والقائمة الاحتياطية)', `مفعّل. ${rem}`) : hlRow('warn', 'SportSRC (البث والقائمة الاحتياطية)', `مقفول — مش هيشتغل كبديل. ${rem}`));
+        out.push(st.enabled ? hlRow(low ? 'warn' : 'ok', 'سبورت سورس (البث والقائمة الاحتياطية)', `مفعّل. ${rem}`) : hlRow('warn', 'سبورت سورس (البث والقائمة الاحتياطية)', `مقفول — مش هيشتغل كبديل. ${rem}`));
       }
-    } else out.push(hlRow('bad', 'SportSRC (البث والقائمة الاحتياطية)', /غير|الدالة|non-2xx|failed/i.test(sr.reason?.message || '') ? 'الدالة sportsrc غير منشورة أو بترجّع خطأ.' : hlMsg(sr.reason)));
+    } else out.push(hlRow('bad', 'سبورت سورس (البث والقائمة الاحتياطية)', /غير|الدالة|non-2xx|failed/i.test(sr.reason?.message || '') ? 'الدالة sportsrc غير منشورة أو بترجّع خطأ.' : hlMsg(sr.reason)));
     // 3) المباريات المحفوظة
     if (saved.status === 'fulfilled' && !saved.value.error) {
       const rows = saved.value.data || []; const now = Date.now(); const up = rows.filter((o) => Date.parse(o.snapshot?.kickoff) > now).length;
-      out.push(rows.length ? hlRow('ok', 'المباريات المحفوظة (نسخة احتياطية)', `${rows.length} محفوظة، منها ${up} قادمة. بتظهر للزوار لو الـ API وقف.`) : hlRow('warn', 'المباريات المحفوظة (نسخة احتياطية)', 'مفيش مباريات محفوظة لسه — هتتحفظ تلقائيًا لما الـ API يشتغل، أو احفظها من «المباريات المهمة».'));
+      out.push(rows.length ? hlRow('ok', 'المباريات المحفوظة (نسخة احتياطية)', `${rows.length} محفوظة، منها ${up} قادمة. بتظهر للزوار لو المصدر وقف.`) : hlRow('warn', 'المباريات المحفوظة (نسخة احتياطية)', 'مفيش مباريات محفوظة لسه — هتتحفظ تلقائيًا لما المصدر يشتغل، أو احفظها من «المباريات المهمة».'));
     } else out.push(hlRow('warn', 'المباريات المحفوظة (نسخة احتياطية)', 'شغّل ملف supabase-snapshot.sql في Supabase.'));
     // 4) روابط البث
     if (srcs.status === 'fulfilled' && !srcs.value.error) out.push(hlRow(srcs.value.count ? 'ok' : 'warn', 'روابط البث (المصدر 1)', srcs.value.count ? `${srcs.value.count} رابط فعّال.` : 'مفيش روابط مضافة لسه.'));
@@ -448,7 +448,7 @@
   $('st-refresh')?.addEventListener('click', loadStats);
 
   /* ======================== مباريات يدوية ======================== */
-  // مفتاح السيرفرات للمباراة اليدوية: رقم مباراة الـ API لو مربوطة بيها، وإلا رقم كبير خاص بيها محفوظ في details.stream_key
+  // مفتاح السيرفرات للمباراة اليدوية: رقم مباراة المصدر لو مربوطة بيها، وإلا رقم كبير خاص بيها محفوظ في details.stream_key
   let matchEditKey = null;
   const newStreamKey = () => 8e12 + Math.floor(Math.random() * 4294967296);
   const mKey = (m) => Number(m.fixture_id) || Number(m.details && m.details.stream_key) || 0;
@@ -618,7 +618,7 @@
     const { error } = await client.from('site_settings').delete().eq('key', 'league_order');
     say('lg-msg', error ? error.message : 'تم الرجوع للترتيب الافتراضي.'); if (!error) loadLeagueOrderAdmin();
   });
-  /* ---------- تعديل مباريات الـ API (fixture_overrides) ---------- */
+  /* ---------- تعديل مباريات المصدر (fixture_overrides) ---------- */
   const ovFx = new Map(); let ovMap = new Map();
   const ovLabel = (id) => { const f = ovFx.get(String(id)); return f ? `${ar(f.home_team)} × ${ar(f.away_team)}` : `مباراة #${id}`; };
   const ST_AR = { scheduled: 'لم تبدأ', live: 'مباشر', finished: 'انتهت', postponed: 'مؤجلة', cancelled: 'ملغاة' };
@@ -628,7 +628,7 @@
     ovMap = new Map((data || []).map((o) => [String(o.fixture_id), o]));
     $('ov-list').innerHTML = (data || []).length ? '<h4>التعديلات الحالية</h4>' + data.map((o) => `<article class="admin-list-item"><div><strong>${o.featured ? '⭐ ' : ''}${esc(o.title || ovLabel(o.fixture_id))}</strong><small>${esc(ST_AR[o.status] || 'بدون تغيير حالة')}${o.home_score != null ? ` · ${o.home_score}-${o.away_score ?? ''}` : ''}${o.note ? ` · ${esc(o.note)}` : ''}</small></div><div class="row"><button class="btn outline" type="button" data-ov-del="${esc(o.fixture_id)}">حذف</button></div></article>`).join('') : '';
   }
-  /* مباريات محفوظة (نسخة احتياطية) ليوم معيّن — بتتضاف للقوائم لما الـ API يخلص أو يرجّع فاضي */
+  /* مباريات محفوظة (نسخة احتياطية) ليوم معيّن — بتتضاف للقوائم لما المصدر يخلص أو يرجّع فاضي */
   const dayOf = (k) => (k ? new Date(k).toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }) : '');
   async function snapForDay(iso) {
     try { const { data } = await client.from('fixture_overrides').select('snapshot').not('snapshot', 'is', null).limit(300); return (data || []).map((o) => o.snapshot).filter((s) => s && s.fixture_id && dayOf(s.kickoff) === iso); } catch { return []; }
@@ -712,7 +712,7 @@
         return `<label class="imp-row"><input type="checkbox" data-fx="${id}" data-top="${isTopFx(f) ? 1 : 0}"${pre ? ' checked' : ''}><span><b>${esc(ar(f.home_team))} × ${esc(ar(f.away_team))}</b><small>${esc(f.league_label || f.league || '')} · ${esc(impTime(f.kickoff))}${impSavedMap.get(id) ? ' · <i class="pill ok">محفوظة</i>' : ''}${isTopFx(f) ? ' · <i class="pill star">فريق مهم</i>' : ''}${hid ? ' · <i class="pill off">مخفية</i>' : ''}</small></span></label>`;
       }).join('') : '<p class="note">لا توجد مباريات.</p>')).join('');
       const total = impFx.size; $('imp-tools').hidden = !total; impCount();
-      say('imp-msg', total ? `تم تحميل ${total} مباراة. علّم المهم واضغط حفظ.${fails ? ` (تعذّر تحميل ${fails} يوم — ممكن الحصة خلصت)` : ''}` : (fails ? 'تعذّر تحميل المباريات (ممكن حصة الـ API خلصت).' : 'لا توجد مباريات في الفترة دي.'));
+      say('imp-msg', total ? `تم تحميل ${total} مباراة. علّم المهم واضغط حفظ.${fails ? ` (تعذّر تحميل ${fails} يوم — ممكن الحصة خلصت)` : ''}` : (fails ? 'تعذّر تحميل المباريات (ممكن حصة المصدر خلصت).' : 'لا توجد مباريات في الفترة دي.'));
     } catch (e) { say('imp-msg', e.message); } finally { btn.disabled = false; }
   });
   $('imp-list').addEventListener('change', impCount);
@@ -738,7 +738,7 @@
     } catch (e) { say('imp-msg', e.message); } finally { btn.disabled = false; }
   });
 
-  /* ---------- التشكيلات والأحداث (مباراة يدوية أو من الـ API) ---------- */
+  /* ---------- التشكيلات والأحداث (مباراة يدوية أو من المصدر) ---------- */
   let luRows = new Map(); let luCur = null; // { kind:'manual'|'api', id, row }
   async function luSrcChange() {
     const api = $('lu-src').value === 'api'; $('lu-day-wrap').hidden = !api; $('lu-load').hidden = !api; $('lu-editor').hidden = true; luCur = null; luRows.clear();
@@ -1152,13 +1152,13 @@
       cnt[s.kind] = (cnt[s.kind] || 0) + 1;
       const first = i === 0 || wsRows[i - 1].kind !== s.kind; const last = i === wsRows.length - 1 || wsRows[i + 1].kind !== s.kind;
       return `<article class="sv2${s.active ? '' : ' off'}" data-id="${esc(s.id)}"><span class="sv2-num">${cnt[s.kind]}</span>
-        <div class="sv2-body"><div class="sv2-top"><b>${esc(s.channel || `سيرفر ${cnt[s.kind]}`)}</b><span class="pill ${s.kind}">${s.kind === 'live' ? '🔴 بث' : '🎬 ملخص'}</span><span class="pill">${esc(wsType[s.src_type] || s.src_type)}</span>${s.embed_mode === 'compat' ? '<span class="pill">متوافق</span>' : s.embed_mode === 'noref' ? '<span class="pill">بدون Referrer</span>' : ''}${s.is_default ? '<span class="pill def">★ افتراضي</span>' : ''}${s.active ? '' : '<span class="pill offp">معطّل</span>'}</div><small dir="ltr">${esc(hostOf(s.url))}</small></div>
+        <div class="sv2-body"><div class="sv2-top"><b>${esc(s.channel || `سيرفر ${cnt[s.kind]}`)}</b><span class="pill ${s.kind}">${s.kind === 'live' ? '🔴 بث' : '🎬 ملخص'}</span><span class="pill">${esc(wsType[s.src_type] || s.src_type)}</span>${s.embed_mode === 'compat' ? '<span class="pill">متوافق</span>' : s.embed_mode === 'noref' ? '<span class="pill">بدون مُحيل</span>' : ''}${s.is_default ? '<span class="pill def">★ افتراضي</span>' : ''}${s.active ? '' : '<span class="pill offp">معطّل</span>'}</div><small dir="ltr">${esc(hostOf(s.url))}</small></div>
         <div class="sv2-acts"><button type="button" class="ib" data-a="up" title="لأعلى" ${first ? 'disabled' : ''}>⬆️</button><button type="button" class="ib" data-a="down" title="لأسفل" ${last ? 'disabled' : ''}>⬇️</button><button type="button" class="btn outline" data-a="try">▶ تجربة</button><button type="button" class="btn outline" data-a="edit">✏️ تعديل</button><button type="button" class="btn outline" data-a="toggle">${s.active ? 'تعطيل' : 'تفعيل'}</button><button type="button" class="btn danger" data-a="del">🗑️ حذف</button></div>
         <div class="pv" hidden></div></article>`;
     }).join('') : '<div class="sv2-empty">لسه مفيش سيرفرات للمباراة دي.<br>اضغط «➕ إضافة سيرفر» (أو «إضافة عدة سيرفرات» تحت) عشان تبدأ.</div>';
     const live = wsRows.filter((x) => x.kind === 'live').length; const hl = wsRows.length - live; const on = wsRows.filter((x) => x.active).length;
     $('ws-meta').textContent = `رقم المباراة #${wsFid} · ${wsRows.length} سيرفر (🔴 ${live} بث · 🎬 ${hl} ملخص) · المفعّل ${on}`;
-    $('ws-idnote').textContent = wsFid >= 3e9 ? 'تنبيه: ده رقم SportSRC (كبير). لو صفحة المباراة في الموقع برقم تاني، استخدم «نقل الكل» من «أدوات إضافية».' : '';
+    $('ws-idnote').textContent = wsFid >= 3e9 ? 'تنبيه: ده رقم سبورت سورس (كبير). لو صفحة المباراة في الموقع برقم تاني، استخدم «نقل الكل» من «أدوات إضافية».' : '';
   }
   async function wsReload() {
     const { data, error } = await client.from('match_sources').select('*').eq('fixture_id', wsFid).order('sort_order').order('created_at');
@@ -1269,7 +1269,7 @@
     if (bad) { say('ws-msg', `تعذّر النقل: ${bad.error.message}`); await wsReload(); return; }
     const n = wsRows.length; $('ws-move-to').value = ''; $('ws-fid').value = String(to); $('ws-fixture').value = ''; await loadWs(to); say('ws-msg', `تم نقل ${n} سيرفر للمباراة ${to}.`);
   });
-  /* حفظ المباراة كاملة: بيانات + تشكيلة + أحداث + إحصائيات (والسيرفرات محفوظة أصلًا في match_sources) — عشان الصفحة تفضل شغّالة لو الـ API وقف */
+  /* حفظ المباراة كاملة: بيانات + تشكيلة + أحداث + إحصائيات (والسيرفرات محفوظة أصلًا في match_sources) — عشان الصفحة تفضل شغّالة لو المصدر وقف */
   async function saveFullMatch(fid, silent) {
     fid = Number(fid); if (!Number.isSafeInteger(fid) || fid <= 0) throw new Error('اختر مباراة أولًا.');
     let ex = await client.from('fixture_overrides').select('fixture_id,featured,hide_important,snapshot,detail').eq('fixture_id', fid).maybeSingle();
@@ -1284,7 +1284,7 @@
         det = { events: p.snap.events || [], lineups: p.snap.lineups || [], stats: p.snap.stats || {}, info: p.snap.info || {} };
       } catch (e) { apiErr = e.message; }
     }
-    if (!f) throw new Error(apiErr || 'مش لاقي بيانات المباراة. اختارها من القايمة الأول، أو جرّب لما الـ API يشتغل.');
+    if (!f) throw new Error(apiErr || 'مش لاقي بيانات المباراة. اختارها من القايمة الأول، أو جرّب لما المصدر يشتغل.');
     const now = new Date().toISOString();
     const hasDet = det && (det.lineups.length || det.events.length || Object.keys(det.stats).length);
     const snapshot = old?.snapshot?._edited ? old.snapshot : { ...(old?.snapshot || {}), ...f, fixture_id: fid };
@@ -1305,7 +1305,7 @@
     const b = $('ws-savefull'); b.disabled = true; say('ws-msg', 'جارٍ حفظ المباراة…');
     try {
       const s = await saveFullMatch(wsFid, false);
-      say('ws-msg', `تم حفظ المباراة ✓ — بياناتها ✓ · تشكيلة ${s.lineups ? '✓' : '✗ (لسه ما نزلتش)'} · أحداث ${s.events || '✗'} · إحصائيات ${s.stats ? '✓' : '✗'} · سيرفرات ${s.sources}${s.keptOld ? ' (احتفظت بالتفاصيل المحفوظة قبل كده)' : ''}${s.apiErr ? ` — تحذير: الـ API ردّ بـ «${s.apiErr}» فاتحفظت بيانات المباراة الأساسية بس` : ''}`);
+      say('ws-msg', `تم حفظ المباراة ✓ — بياناتها ✓ · تشكيلة ${s.lineups ? '✓' : '✗ (لسه ما نزلتش)'} · أحداث ${s.events || '✗'} · إحصائيات ${s.stats ? '✓' : '✗'} · سيرفرات ${s.sources}${s.keptOld ? ' (احتفظت بالتفاصيل المحفوظة قبل كده)' : ''}${s.apiErr ? ` — تحذير: المصدر ردّ بـ «${s.apiErr}» فاتحفظت بيانات المباراة الأساسية بس` : ''}`);
     } catch (e) { say('ws-msg', e.message); } finally { b.disabled = false; }
   });
   $('ws-day').addEventListener('change', () => loadApiFixtures('ws'));
@@ -1772,13 +1772,13 @@
   });
   $('pt-list').addEventListener('click', async (e) => {
     const im = e.target.closest('[data-pt-img]');
-    if (im) { const v = window.prompt('رقم الفريق/اللاعب في API-Football (فاضي = بدون صورة):', im.dataset.cur || ''); if (v === null) return; const n = parseInt(v, 10); const { error } = await client.from('push_targets').update({ api_id: n > 0 ? n : null }).eq('id', im.dataset.ptImg); say('pt-msg', error ? (/api_id/.test(error.message) ? 'شغّل ملف supabase-push-media.sql في Supabase الأول.' : error.message) : 'تم حفظ رقم الصورة ✓'); loadPushTargets(); return; }
+    if (im) { const v = window.prompt('رقم الفريق/اللاعب في مصدر المباريات (فاضي = بدون صورة):', im.dataset.cur || ''); if (v === null) return; const n = parseInt(v, 10); const { error } = await client.from('push_targets').update({ api_id: n > 0 ? n : null }).eq('id', im.dataset.ptImg); say('pt-msg', error ? (/api_id/.test(error.message) ? 'شغّل ملف supabase-push-media.sql في Supabase الأول.' : error.message) : 'تم حفظ رقم الصورة ✓'); loadPushTargets(); return; }
     const tg = e.target.closest('[data-pt-toggle]'); const dl = e.target.closest('[data-pt-del]');
     if (tg) { const { error } = await client.from('push_targets').update({ active: tg.dataset.on !== '1' }).eq('id', tg.dataset.ptToggle); say('pt-msg', error ? error.message : 'تم.'); loadPushTargets(); }
     if (dl && window.confirm('حذف الهدف ده؟ هيتشال من متابعات كل المستخدمين.')) { const { error } = await client.from('push_targets').delete().eq('id', dl.dataset.ptDel); say('pt-msg', error ? error.message : 'تم الحذف.'); loadPushTargets(); }
   });
 
-  /* ---------- مشغّل تجربة صغير + مصدر SportSRC ---------- */
+  /* ---------- مشغّل تجربة صغير + مصدر سبورت سورس ---------- */
   (() => {
     const esc2 = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
     const httpsOk = (u) => { try { return new URL(u).protocol === 'https:'; } catch { return false; } };
@@ -1797,7 +1797,7 @@
         st.innerHTML = '<video controls playsinline></video>'; const v = st.firstChild;
         v.addEventListener('error', () => { msg.textContent = 'تعذّر تشغيل الرابط (قد يمنعه السيرفر أو الرابط غير مباشر).'; });
         v.addEventListener('playing', () => { msg.textContent = '✓ الرابط شغّال'; });
-        if (t === 'hls' && !v.canPlayType('application/vnd.apple.mpegurl')) { try { const H = await loadHls(); if (!H.isSupported()) throw 0; const h = new H(); h.on(H.Events.ERROR, (_e, d) => { if (d.fatal) msg.textContent = 'تعذّر تشغيل البث (HLS).'; }); h.loadSource(url); h.attachMedia(v); } catch { msg.textContent = 'المتصفح لا يدعم HLS.'; } } else v.src = url;
+        if (t === 'hls' && !v.canPlayType('application/vnd.apple.mpegurl')) { try { const H = await loadHls(); if (!H.isSupported()) throw 0; const h = new H(); h.on(H.Events.ERROR, (_e, d) => { if (d.fatal) msg.textContent = 'تعذّر تشغيل البث (بث مباشر).'; }); h.loadSource(url); h.attachMedia(v); } catch { msg.textContent = 'المتصفح لا يدعم هذا البث.'; } } else v.src = url;
         return;
       }
       st.innerHTML = `<iframe src="${esc2(url)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="${mode === 'noref' ? 'no-referrer' : 'strict-origin-when-cross-origin'}"${!mode || mode === 'safe' ? ' sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox allow-forms"' : ''}></iframe>`;
@@ -1810,7 +1810,7 @@
     const st = $('src-status'); const out = $('src-out'); const list = $('src-srcs');
     const call = (b) => callFn('sportsrc', b);
     const load = async () => { try { const r = await call({ action: 'status' }); on.checked = Boolean(r.enabled); st.textContent = r.hasKey ? (r.enabled ? 'مفعّل ✓' : 'مقفول') : 'السر SPORTSRC_KEY غير مضاف في Supabase بعد.'; } catch (e) { st.textContent = 'الدالة sportsrc غير منشورة بعد: ' + (e.message || ''); } };
-    on.addEventListener('change', async () => { on.disabled = true; try { const r = await call({ action: 'set', on: on.checked }); on.checked = Boolean(r.enabled); st.textContent = r.enabled ? 'مفعّل ✓' : 'مقفول'; toast(r.enabled ? 'تم تفعيل SportSRC' : 'تم إيقاف SportSRC'); } catch (e) { on.checked = !on.checked; st.textContent = e.message || 'تعذّر الحفظ'; } on.disabled = false; });
+    on.addEventListener('change', async () => { on.disabled = true; try { const r = await call({ action: 'set', on: on.checked }); on.checked = Boolean(r.enabled); st.textContent = r.enabled ? 'مفعّل ✓' : 'مقفول'; toast(r.enabled ? 'تم تفعيل سبورت سورس' : 'تم إيقاف سبورت سورس'); } catch (e) { on.checked = !on.checked; st.textContent = e.message || 'تعذّر الحفظ'; } on.disabled = false; });
     const test = async (b) => {
       out.hidden = false; out.textContent = '…'; list.innerHTML = '';
       try {
@@ -1832,7 +1832,7 @@
       try {
         const r = await call({ action: 'fixtures', date: new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }) });
         const n = (r.fixtures || []).length;
-        out.textContent = r.enabled === false ? 'SportSRC مقفول (فعّل الزر فوق) أو السر مش مضاف.' : r.error ? 'خطأ من SportSRC: ' + r.error : n ? `✓ المصدر الاحتياطي شغّال — لقيت ${n} مباراة النهارده.\n\n` + r.fixtures.slice(0, 12).map((f) => `${f.home_team} × ${f.away_team}  (${f.league_label})`).join('\n') : 'الرد فاضي — مفيش مباريات النهارده في SportSRC.';
+        out.textContent = r.enabled === false ? 'سبورت سورس مقفول (فعّل الزر فوق) أو السر مش مضاف.' : r.error ? 'خطأ من سبورت سورس: ' + r.error : n ? `✓ المصدر الاحتياطي شغّال — لقيت ${n} مباراة النهارده.\n\n` + r.fixtures.slice(0, 12).map((f) => `${f.home_team} × ${f.away_team}  (${f.league_label})`).join('\n') : 'الرد فاضي — مفيش مباريات النهارده في سبورت سورس.';
       } catch (e) { out.textContent = 'فشل: ' + (e.message || '') + '\n(لو الرسالة «إجراء غير معروف» يبقى لازم تنشر دالة sportsrc الجديدة).'; }
     });
     const tx = $('src-test-x');
@@ -1842,7 +1842,7 @@
         try {
           const r = await call({ action: 'streams', home: $('src-th').value.trim(), away: $('src-ta').value.trim(), date: $('src-td').value });
           const n = (r.sources || []).length;
-          out.textContent = r.enabled === false ? 'SportSRC مقفول (فعّل الزر فوق) أو السر مش مضاف.' : r.error ? 'خطأ: ' + r.error : !r.matched ? 'مالقيتش المباراة دي في SportSRC — جرّب اسم الفريق بشكل تاني أو تاريخ تاني.' : `لقيت المباراة: ${r.matched_title || ''}\nعدد روابط البث: ${n}${r.has_stream === false ? ' (المصدر بيقول مفيش بث لها)' : ''}`;
+          out.textContent = r.enabled === false ? 'سبورت سورس مقفول (فعّل الزر فوق) أو السر مش مضاف.' : r.error ? 'خطأ: ' + r.error : !r.matched ? 'مالقيتش المباراة دي في سبورت سورس — جرّب اسم الفريق بشكل تاني أو تاريخ تاني.' : `لقيت المباراة: ${r.matched_title || ''}\nعدد روابط البث: ${n}${r.has_stream === false ? ' (المصدر بيقول مفيش بث لها)' : ''}`;
           list.innerHTML = (r.sources || []).map((x) => `<button type="button" class="btn ghost" data-u="${esc2(x.url)}">▶ ${esc2(x.title || 'بث')}</button>`).join('');
         } catch (e) { out.textContent = e.message || 'فشل'; }
       }); }

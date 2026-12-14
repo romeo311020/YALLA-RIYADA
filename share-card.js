@@ -1,7 +1,7 @@
 /* استوديو المشاركة: كارت صورة احترافي (خبر / مباراة / لاعب / منتج / فريق) بخيارات ستايل وألوان وQR + نص بوست جاهز */
 (() => {
   'use strict';
-  const SITE = 'يلا رياضة', SITE_EN = 'YALLA RIYADA';
+  const SITE = 'يلا رياضة', SITE_EN = 'كرة القدم لحظة بلحظة';
   const FOOT = 210;
   const FMT = { post: [1080, 1350], story: [1080, 1920], x: [1600, 900] };
   const HANDLE = (typeof window !== 'undefined' && window.YR_HANDLE) || 'yalla_riyada'; // اسم حسابك على X/إنستجرام (اختياري): window.YR_HANDLE = 'اسم_الحساب'

@@ -15,7 +15,7 @@
 
   /* ---------- الشعار (يتبدّل لونه مع الثيم) ---------- */
   const mark = '<svg class="mark" viewBox="0 0 128 128" aria-hidden="true"><rect class="m-bg" width="128" height="128" rx="30"/><path class="m-fg" d="M32 40L64 78M96 40L64 78M64 78V106" fill="none" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><circle class="m-ball" cx="64" cy="37" r="12.5"/></svg>';
-  const brand = `<a class="brand" href="matches.html" aria-label="يلا رياضة — المباريات">${mark}<span><b>يلا رياضة</b><small>YALLA RIYADA</small></span></a>`;
+  const brand = `<a class="brand" href="matches.html" aria-label="يلا رياضة — المباريات">${mark}<span><b>يلا رياضة</b><small>كرة القدم لحظة بلحظة</small></span></a>`;
 
   /* ---------- الثيم: فاتح (افتراضي) / داكن ---------- */
   const root = document.documentElement;
@@ -27,7 +27,7 @@
 
   /* ---------- الهيدر ---------- */
   const nav = [
-    ['matches.html', 'المباريات'], ['news.html', 'الأخبار'], ['leagues.html', 'الدوريات'], ['transfers.html', 'الانتقالات'], ['predictions.html', 'التوقعات'], ['ai.html', 'YR AI'], ['movie.html', 'الأفلام'], ['store.html', 'المتجر'], ['account.html', 'حسابي'],
+    ['matches.html', 'المباريات'], ['news.html', 'الأخبار'], ['leagues.html', 'الدوريات'], ['transfers.html', 'الانتقالات'], ['predictions.html', 'التوقعات'], ['ai.html', 'المساعد الذكي'], ['movie.html', 'الأفلام'], ['store.html', 'المتجر'], ['account.html', 'حسابي'],
   ];
   const header = $('shared-header');
   if (header) {
@@ -79,10 +79,10 @@
   const footer = $('shared-footer');
   if (footer) {
     footer.innerHTML = `<footer class="footer"><div class="wrap foot">${brand}
-      <div class="foot-links"><a href="matches.html">المباريات</a><a href="news.html">الأخبار</a><a href="leagues.html">الدوريات</a><a href="transfers.html">الانتقالات</a><a href="predictions.html">التوقعات</a><a href="ai.html">YR AI</a><a href="movie.html">الأفلام</a><a href="store.html">المتجر</a><a href="about.html">عن المنصة</a><a href="${contact}" target="_blank" rel="noopener noreferrer">تواصل معنا</a></div>
+      <div class="foot-links"><a href="matches.html">المباريات</a><a href="news.html">الأخبار</a><a href="leagues.html">الدوريات</a><a href="transfers.html">الانتقالات</a><a href="predictions.html">التوقعات</a><a href="ai.html">المساعد الذكي</a><a href="movie.html">الأفلام</a><a href="store.html">المتجر</a><a href="about.html">عن المنصة</a><a href="${contact}" target="_blank" rel="noopener noreferrer">تواصل معنا</a></div>
       <div class="follow-foot"><span>تابعنا</span>${socialDots()}</div>
-      <div class="credit">تصميم وتطوير <a href="${contact}" target="_blank" rel="noopener noreferrer">Romany Garges</a></div>
-      <small class="copyright">© ${new Date().getFullYear()} YALLA RIYADA</small></div></footer>`;
+      <div class="credit">تصميم وتطوير <a href="${contact}" target="_blank" rel="noopener noreferrer">روماني جرجس</a></div>
+      <small class="copyright">© ${new Date().getFullYear()} يلا رياضة</small></div></footer>`;
   }
 
   /* ---------- شريط التنقل السفلي (موبايل) ---------- */
@@ -91,7 +91,7 @@
     ['matches.html', 'المباريات', ico('<circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/>')],
     ['news.html', 'الأخبار', ico('<path d="M4 5h13a1 1 0 0 1 1 1v13H6a2 2 0 0 1-2-2z"/><path d="M18 9h2v8a2 2 0 0 1-2 2"/><path d="M8 9h6M8 13h6"/>')],
     ['leagues.html', 'الدوريات', ico('<path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>')],
-    ['ai.html', 'YR AI', ico('<path d="M12 3l1.9 5.4L19.5 10l-5.6 1.6L12 17l-1.9-5.4L4.5 10l5.6-1.6z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>')],
+    ['ai.html', 'المساعد الذكي', ico('<path d="M12 3l1.9 5.4L19.5 10l-5.6 1.6L12 17l-1.9-5.4L4.5 10l5.6-1.6z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>')],
     ['movie.html', 'الأفلام', ico('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/>')],
     ['account.html', 'حسابي', ico('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>')],
   ];

@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="admin-sources.css">
   <link rel="stylesheet" href="admin-coverage.css">
   <link rel="stylesheet" href="admin-picker.css">
-<link rel="stylesheet" href="brand.css?v=109">
+<link rel="stylesheet" href="brand.css?v=117">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="يلا رياضة"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="robots" content="noindex,nofollow"></head>
 <body class="adm">
   <div id="shared-header"></div>
@@ -45,7 +45,7 @@
         <span class="nav-label">المباريات</span>
         <button type="button" class="atab" role="tab" data-atab="important" aria-selected="false"><i class="ti" aria-hidden="true">⭐</i>المباريات المهمة</button>
         <button type="button" class="atab" role="tab" data-atab="saved" aria-selected="false"><i class="ti" aria-hidden="true">💾</i>تعديل المباريات المحفوظة</button>
-        <button type="button" class="atab" role="tab" data-atab="apimatches" aria-selected="false"><i class="ti" aria-hidden="true">🛠️</i>تعديل مباراة من الـ API</button>
+        <button type="button" class="atab" role="tab" data-atab="apimatches" aria-selected="false"><i class="ti" aria-hidden="true">🛠️</i>تعديل مباراة من المصدر</button>
         <button type="button" class="atab" role="tab" data-atab="coverage" aria-selected="false"><i class="ti" aria-hidden="true">🎯</i>تغطية المباريات</button>
         <button type="button" class="atab" role="tab" data-atab="matches" aria-selected="false"><i class="ti" aria-hidden="true">⚽</i>مباريات يدوية</button>
         <button type="button" class="atab" role="tab" data-atab="lineups" aria-selected="false"><i class="ti" aria-hidden="true">📋</i>التشكيلات والأحداث</button>
@@ -68,7 +68,7 @@
         <button type="button" class="atab" role="tab" data-atab="orders" aria-selected="false"><i class="ti" aria-hidden="true">📦</i>الطلبات <b id="orders-badge" class="badge" hidden></b></button>
         <span class="nav-label">النظام</span>
         <button type="button" class="atab" role="tab" data-atab="users" aria-selected="false"><i class="ti" aria-hidden="true">👥</i>المستخدمون</button>
-        <button type="button" class="atab" role="tab" data-atab="keys" aria-selected="false"><i class="ti" aria-hidden="true">🔑</i>مفاتيح API</button>
+        <button type="button" class="atab" role="tab" data-atab="keys" aria-selected="false"><i class="ti" aria-hidden="true">🔑</i>مفاتيح المصادر</button>
         <button type="button" class="atab" role="tab" data-atab="audit" aria-selected="false"><i class="ti" aria-hidden="true">🧾</i>السجل</button>
       </div>
         <div class="adm-side-foot">
@@ -105,10 +105,10 @@
         <div class="panel admin-section hl-panel">
           <div class="admin-section-heading"><div><h2>صحة المصادر</h2></div><button type="button" class="btn outline" id="hl-refresh">↻ فحص الآن</button></div>
           <ul class="hl-list" id="hl-list"><li class="hl"><i></i><div><b>جارٍ الفحص…</b></div></li></ul>
-          <div class="admin-section-heading" style="margin-top:22px"><div><h2>كتالوج البطولات والفرق</h2></div><button type="button" class="btn primary" id="cat-sync">مزامنة من API-Football</button></div>
-          <p class="pane-hint">بيجيب البطولات المهمة (بترتيب الجمهور المصري) وكل الفرق المشاركة فيها بالشعارات، ويحطها في قوائم «تابع فريقك». بياخد حوالي 25 طلب من حصة API، ومحتاج تشغّله مرة كل موسم.</p>
+          <div class="admin-section-heading" style="margin-top:22px"><div><h2>كتالوج البطولات والفرق</h2></div><button type="button" class="btn primary" id="cat-sync">مزامنة من مصدر المباريات</button></div>
+          <p class="pane-hint">بيجيب البطولات المهمة (بترتيب الجمهور المصري) وكل الفرق المشاركة فيها بالشعارات، ويحطها في قوائم «تابع فريقك». بياخد حوالي 25 طلب من حصة المصدر، ومحتاج تشغّله مرة كل موسم.</p>
           <p class="note" id="cat-msg" role="status" aria-live="polite"></p>
-          <p class="note">الفحص بيحصل أول ما تفتح الصفحة. لو الـ API واقف، الموقع بيعرض المباريات المحفوظة ثم SportSRC تلقائيًا.</p>
+          <p class="note">الفحص بيحصل أول ما تفتح الصفحة. لو المصدر واقف، الموقع بيعرض المباريات المحفوظة ثم سبورت سورس تلقائيًا.</p>
         </div>
         <div class="stat-cards" id="overview-cards"></div>
         <div class="panel">
@@ -138,18 +138,18 @@
 
       <!-- المباريات اليدوية -->
       <section class="admin-pane" id="pane-matches" role="tabpanel" hidden>
-        <div class="pane-hint"><i aria-hidden="true">⚽</i><p>هنا بتضيف مباراة بنفسك (مش جاية من الـ API) وتحدد نتيجتها ومشغّلها. الأفضل لمباريات الدوريات الصغيرة.</p></div>
+        <div class="pane-hint"><i aria-hidden="true">⚽</i><p>هنا بتضيف مباراة بنفسك (مش جاية من المصدر) وتحدد نتيجتها ومشغّلها. الأفضل لمباريات الدوريات الصغيرة.</p></div>
         <div class="panel admin-section">
           <div class="admin-section-heading">
             <div><span class="tag">المباريات</span><h2>المباريات اليدوية</h2></div>
-            <p class="note">أضف مباراة بنفسك (للمباريات اللي مش في الـ API أو لو الحصة خلصت). التشكيلة والملخص من قسم «التشكيلات والأحداث».</p>
+            <p class="note">أضف مباراة بنفسك (للمباريات اللي مش في المصدر أو لو الحصة خلصت). التشكيلة والملخص من قسم «التشكيلات والأحداث».</p>
           </div>
           <details class="acc" open><summary>➕ إضافة / تعديل مباراة يدوية</summary>
           <form id="match-form" class="form-stack admin-form">
             <input id="match-edit-id" type="hidden">
             <div class="import-box">
-              <strong>تجهيز مباراة احتياطية من الـ API</strong>
-              <p class="note">اختر مباراة من القائمة لتنسخ أسماء الفريقين واللوجوهات والموعد، وبعدها أضف رابط المشغّل. المباراة اليدوية تظهر حتى لو الحد اليومي للـ API خلص.</p>
+              <strong>تجهيز مباراة احتياطية من المصدر</strong>
+              <p class="note">اختر مباراة من القائمة لتنسخ أسماء الفريقين واللوجوهات والموعد، وبعدها أضف رابط المشغّل. المباراة اليدوية تظهر حتى لو الحد اليومي للمصدر خلص.</p>
               <div class="row"><select id="match-import-day" aria-label="اليوم"><option value="today">اليوم</option><option value="tomorrow">غدًا</option><option value="yesterday">أمس</option></select>
               <button class="btn outline" id="match-import-load" type="button">تحميل المباريات</button></div>
               <select id="match-import" aria-label="مباراة للاستيراد"><option value="">— اختر مباراة —</option></select>
@@ -182,7 +182,7 @@
               <label>نتيجة الفريق الثاني<input id="match-away-score" type="number" min="0"></label>
             </div>
             <label>رابط المشغّل الرسمي (اختياري)<input id="match-embed" type="url" inputmode="url" placeholder="https://..."></label>
-            <p class="note">استخدم رابط Embed رسميًا ومصرحًا به فقط.</p>
+            <p class="note">استخدم رابط التضمين رسميًا ومصرحًا به فقط.</p>
             <label class="admin-checkbox"><input id="match-published" type="checkbox" checked> نشر المباراة للزوار</label>
             <label class="admin-checkbox"><input id="match-featured" type="checkbox"> ⭐ مباراة مهمة (تظهر في الأول)</label>
             <div class="row">
@@ -199,14 +199,14 @@
       </section>
 
 
-      <!-- مباريات الـ API -->
+      <!-- مباريات المصدر -->
       <section class="admin-pane" id="pane-apimatches" role="tabpanel" hidden>
-        <div class="pane-hint"><i aria-hidden="true">🛠️</i><p>بتعدّل مباراة جاية من الـ API: تأجيل أو إلغاء أو تغيير النتيجة والموعد، أو تعلّمها «مهمة» عشان تتحفظ.</p></div>
+        <div class="pane-hint"><i aria-hidden="true">🛠️</i><p>بتعدّل مباراة جاية من المصدر: تأجيل أو إلغاء أو تغيير النتيجة والموعد، أو تعلّمها «مهمة» عشان تتحفظ.</p></div>
         <div class="panel admin-section">
-          <div class="admin-section-heading"><div><span class="tag">API</span><h2>تعديل مباراة من الـ API</h2></div><p class="note">تأجيل، إلغاء، تغيير النتيجة أو الموعد، وإضافة ملاحظة. اللي تسيبه فاضي بيفضل من الـ API.</p></div>
-          <details class="acc" open><summary>🛠️ تعديل مباراة API — تأجيل / إلغاء / نتيجة / ⭐ مباراة مهمة</summary>
+          <div class="admin-section-heading"><div><span class="tag">المصدر</span><h2>تعديل مباراة من المصدر</h2></div><p class="note">تأجيل، إلغاء، تغيير النتيجة أو الموعد، وإضافة ملاحظة. اللي تسيبه فاضي بيفضل من المصدر.</p></div>
+          <details class="acc" open><summary>🛠️ تعديل مباراة من المصدر — تأجيل / إلغاء / نتيجة / ⭐ مباراة مهمة</summary>
           <form id="ov-form" class="form-stack admin-form import-box">
-            <p class="note">اختار اليوم ثم المباراة، وعدّل اللي محتاجه. اللي تسيبه فاضي هيفضل زي ما هو من الـ API. التعديل بيظهر للزوار في القائمة وصفحة المباراة.</p>
+            <p class="note">اختار اليوم ثم المباراة، وعدّل اللي محتاجه. اللي تسيبه فاضي هيفضل زي ما هو من المصدر. التعديل بيظهر للزوار في القائمة وصفحة المباراة.</p>
             <div class="row"><select id="ov-day" aria-label="اليوم"><option value="0">اليوم</option><option value="1">غدًا</option><option value="-1">أمس</option><option value="2">بعد غد</option><option value="-2">أول أمس</option><option value="3">+3 أيام</option><option value="-3">-3 أيام</option></select>
             <button class="btn outline" id="ov-load" type="button">تحميل المباريات</button></div>
             <select id="ov-fixture" aria-label="المباراة"><option value="">— اختر مباراة —</option></select>
@@ -221,7 +221,7 @@
             <label class="admin-checkbox"><input id="ov-featured" type="checkbox"> ⭐ مباراة مهمة (تظهر في أول الصفحة)</label>
             <label class="admin-checkbox"><input id="ov-hide" type="checkbox"> 🚫 إخفاء من «المباريات المهمة» (تفضل ظاهرة في بطولتها)</label>
             <label>ملاحظة تظهر للزوار (اختياري)<input id="ov-note" maxlength="60" placeholder="مثال: تأجلت لظروف الطقس"></label>
-            <div class="row"><button class="btn primary" id="ov-save" type="submit">حفظ التعديل</button><button class="btn outline" id="ov-clear" type="button">حذف التعديل (رجوع لبيانات الـ API)</button></div>
+            <div class="row"><button class="btn primary" id="ov-save" type="submit">حفظ التعديل</button><button class="btn outline" id="ov-clear" type="button">حذف التعديل (رجوع لبيانات المصدر)</button></div>
             <p class="note" id="ov-msg" role="status"></p>
             
             <div id="ov-list"></div>
@@ -232,9 +232,9 @@
 
       <!-- المباريات المهمة -->
       <section class="admin-pane" id="pane-important" role="tabpanel" hidden>
-        <div class="pane-hint"><i aria-hidden="true">⭐</i><p>اختار التاريخ وحمّل المباريات وعلّم المهم منها واحفظ. المباريات المحفوظة بتفضل ظاهرة للزوار حتى لو الـ API وقف.</p></div>
+        <div class="pane-hint"><i aria-hidden="true">⭐</i><p>اختار التاريخ وحمّل المباريات وعلّم المهم منها واحفظ. المباريات المحفوظة بتفضل ظاهرة للزوار حتى لو المصدر وقف.</p></div>
         <div class="panel admin-section">
-          <div class="admin-section-heading"><div><span class="tag">⭐</span><h2>إضافة المباريات المهمة حسب التاريخ</h2></div><p class="note">اختار تاريخ وعدد الأيام، حمّل المباريات، علّم اللي عايزه، واحفظها كلها مرة واحدة. بتفضل ظاهرة حتى لو الـ API خلص.</p></div>
+          <div class="admin-section-heading"><div><span class="tag">⭐</span><h2>إضافة المباريات المهمة حسب التاريخ</h2></div><p class="note">اختار تاريخ وعدد الأيام، حمّل المباريات، علّم اللي عايزه، واحفظها كلها مرة واحدة. بتفضل ظاهرة حتى لو المصدر خلص.</p></div>
           <div class="imp-bar">
             <label>من تاريخ<input id="imp-date" type="date"></label>
             <label>عدد الأيام<select id="imp-days"><option value="1">يوم واحد</option><option value="2">يومين</option><option value="3" selected>3 أيام</option><option value="5">5 أيام</option><option value="7">أسبوع</option></select></label>
@@ -259,7 +259,7 @@
       <!-- تعديل المباريات المحفوظة -->
       <section class="admin-pane" id="pane-saved" role="tabpanel" hidden>
         <div class="panel admin-section">
-          <div class="admin-section-heading"><div><h2>المباريات المحفوظة</h2></div><p class="note">دي المباريات اللي حفظتها كمهمة. بتفتح للزوار حتى لو الـ API واقف، وكل مباراة ليها صفحة. اضغط «تعديل» عشان تغيّر أي حاجة فيها.</p></div>
+          <div class="admin-section-heading"><div><h2>المباريات المحفوظة</h2></div><p class="note">دي المباريات اللي حفظتها كمهمة. بتفتح للزوار حتى لو المصدر واقف، وكل مباراة ليها صفحة. اضغط «تعديل» عشان تغيّر أي حاجة فيها.</p></div>
           <div class="sv-bar">
             <input id="sv-q" type="search" placeholder="ابحث باسم فريق أو بطولة…" autocomplete="off" aria-label="بحث في المحفوظة">
             <select id="sv-f" aria-label="تصفية"><option value="all">كل المحفوظة</option><option value="upcoming">القادمة</option><option value="today">النهارده</option><option value="finished">المنتهية</option></select>
@@ -269,7 +269,7 @@
           <div id="sv-list" class="sv-list"></div>
         </div>
         <div class="panel admin-section" id="sv-edit" hidden>
-          <div class="admin-section-heading"><div><h2 id="sv-edit-title">تعديل مباراة</h2></div><p class="note">التعديلات دي بتتطبّق على صفحة المباراة والقوائم. الأسماء والشعارات بتظهر لما الـ API يكون واقف.</p></div>
+          <div class="admin-section-heading"><div><h2 id="sv-edit-title">تعديل مباراة</h2></div><p class="note">التعديلات دي بتتطبّق على صفحة المباراة والقوائم. الأسماء والشعارات بتظهر لما المصدر يكون واقف.</p></div>
           <div class="sv-grid">
             <label>الفريق الأول<input id="sv-home" autocomplete="off"></label>
             <label>الفريق الثاني<input id="sv-away" autocomplete="off"></label>
@@ -297,11 +297,11 @@
 
       <!-- التشكيلات والأحداث -->
       <section class="admin-pane" id="pane-lineups" role="tabpanel" hidden>
-        <div class="pane-hint"><i aria-hidden="true">📋</i><p>اكتب تشكيلة وأحداث مباراة يدويًا لما بيانات الـ API مش متاحة أو محتاجة تصحيح.</p></div>
+        <div class="pane-hint"><i aria-hidden="true">📋</i><p>اكتب تشكيلة وأحداث مباراة يدويًا لما بيانات المصدر مش متاحة أو محتاجة تصحيح.</p></div>
         <div class="panel admin-section">
-          <div class="admin-section-heading"><div><span class="tag">التشكيلة</span><h2>التشكيلات والأحداث</h2></div><p class="note">اختار المباراة (يدوية أو من الـ API) وعدّل التشكيلة وملخص الأحداث. من غير الإحصائيات.</p></div>
+          <div class="admin-section-heading"><div><span class="tag">التشكيلة</span><h2>التشكيلات والأحداث</h2></div><p class="note">اختار المباراة (يدوية أو من المصدر) وعدّل التشكيلة وملخص الأحداث. من غير الإحصائيات.</p></div>
           <div class="lu-pick">
-            <label>نوع المباراة<select id="lu-src"><option value="manual">مباراة يدوية</option><option value="api">مباراة من الـ API</option></select></label>
+            <label>نوع المباراة<select id="lu-src"><option value="manual">مباراة يدوية</option><option value="api">مباراة من المصدر</option></select></label>
             <label id="lu-day-wrap" hidden>اليوم<select id="lu-day"><option value="0">اليوم</option><option value="1">غدًا</option><option value="-1">أمس</option><option value="2">بعد غد</option><option value="-2">قبل أمس</option></select></label>
             <button class="btn outline" id="lu-load" type="button" hidden>تحميل المباريات</button>
             <label class="lu-grow">المباراة<select id="lu-match"><option value="">— اختر مباراة —</option></select></label>
@@ -380,13 +380,13 @@
           <div class="lg-add row">
             <select id="tm-pick" aria-label="فريق"><option value="">— اختر فريق من مباريات اليوم —</option></select>
             <button class="btn outline" id="tm-add" type="button">إضافة</button>
-            <input id="tm-custom" maxlength="60" placeholder="أو اكتب اسم فريق (بالعربي أو الإنجليزي زي ما في الـ API)" aria-label="اسم فريق">
+            <input id="tm-custom" maxlength="60" placeholder="أو اكتب اسم فريق (بالعربي أو الإنجليزي زي ما في المصدر)" aria-label="اسم فريق">
             <button class="btn outline" id="tm-add-custom" type="button">إضافة بالاسم</button>
           </div>
           <ol id="tm-list" class="lg-list"></ol>
           <div class="row"><button class="btn primary" id="tm-save" type="button">حفظ الفرق</button><button class="btn outline" id="tm-reset" type="button">رجوع للقائمة الأساسية</button></div>
           <p class="note" id="tm-msg" role="status"></p>
-          <p class="note">لو الفريق من بطولة مش في القائمة، اكتب اسمه بالإنجليزي زي ما بيظهر في الـ API عشان مبارياته تظهر (التعديل بيوصل للزوار خلال دقائق).</p>
+          <p class="note">لو الفريق من بطولة مش في القائمة، اكتب اسمه بالإنجليزي زي ما بيظهر في المصدر عشان مبارياته تظهر (التعديل بيوصل للزوار خلال دقائق).</p>
         </div>
       </section>
 
@@ -421,9 +421,9 @@
           <div id="ptr-box"></div>
           <form id="pt-form" class="form-stack admin-form">
             <div class="row"><label>النوع<select id="pt-kind"><option value="team">فريق</option><option value="player">لاعب</option></select></label>
-            <label>الاسم بالإنجليزي (زي ما بيظهر في الـ API)<input id="pt-en" dir="ltr" maxlength="80" required placeholder="Real Madrid"></label>
+            <label>الاسم بالإنجليزي (زي ما بيظهر في المصدر)<input id="pt-en" dir="ltr" maxlength="80" required placeholder="Real Madrid"></label>
             <label>الاسم بالعربي<input id="pt-ar" maxlength="80" required placeholder="ريال مدريد"></label>
-            <label>رقم API-Football (للّوجو/الصورة)<input id="pt-api" type="number" min="1" inputmode="numeric" dir="ltr" placeholder="541"></label></div>
+            <label>رقم مصدر المباريات (للّوجو/الصورة)<input id="pt-api" type="number" min="1" inputmode="numeric" dir="ltr" placeholder="541"></label></div>
             <button class="btn primary" type="submit">＋ إضافة</button>
             <p class="note" id="pt-msg" role="status"></p>
           </form>
@@ -449,7 +449,7 @@
       </section>
       <!-- المشغّلات -->
       <section class="admin-pane" id="pane-streams" role="tabpanel" hidden>
-        <div class="pane-hint"><i aria-hidden="true">📺</i><p>فيه مصدرين للبث: <b>المصدر 1</b> روابطك إنت وليها الأولوية، و<b>المصدر 2</b> SportSRC بث تلقائي لو فعّلته. استخدم «جرّب الرابط» تتأكد إن الرابط شغّال قبل ما تحفظه.</p></div>
+        <div class="pane-hint"><i aria-hidden="true">📺</i><p>فيه مصدرين للبث: <b>المصدر 1</b> روابطك إنت وليها الأولوية، و<b>المصدر 2</b> سبورت سورس بث تلقائي لو فعّلته. استخدم «جرّب الرابط» تتأكد إن الرابط شغّال قبل ما تحفظه.</p></div>
         <div class="panel admin-section" id="ws-admin">
           <div class="admin-section-heading">
             <div><span class="tag">المصدر 1</span><h2>سيرفرات المباراة (روابطك أنت — ليها الأولوية)</h2></div>
@@ -467,7 +467,7 @@
               <div><h3 id="ws-title">—</h3><p id="ws-meta" class="note"></p></div>
               <div class="ws-top-acts">
                 <button type="button" class="btn primary" id="ws-add">➕ إضافة سيرفر</button>
-                <button type="button" class="btn outline" id="ws-savefull" title="يحفظ نسخة من المباراة والتشكيلة والأحداث والإحصائيات عندك، فتفضل شغّالة لو الـ API وقف">💾 حفظ المباراة كاملة</button>
+                <button type="button" class="btn outline" id="ws-savefull" title="يحفظ نسخة من المباراة والتشكيلة والأحداث والإحصائيات عندك، فتفضل شغّالة لو المصدر وقف">💾 حفظ المباراة كاملة</button>
               </div>
             </div>
             <p id="ws-idnote" class="note"></p>
@@ -480,10 +480,10 @@
               <div class="row"><button class="btn ghost" type="button" id="ws-try">▶ جرّب الرابط</button></div>
               <div class="pv" id="pv-ws" hidden></div>
               <details class="adv"><summary>خيارات متقدمة</summary>
-                <label>طريقة التشغيل<select id="ws-mode"><option value="safe">آمن (إطار محمي — الافتراضي)</option><option value="compat">متوافق (من غير إطار محمي)</option><option value="noref">متوافق من غير Referrer</option></select></label>
-                <p class="note">لو السيرفر بيتحظر أو المشغّل مش بيظهر: جرّب «متوافق» ثم «متوافق من غير Referrer» مع زر ▶ جرّب الرابط، واستخدم اللي يشتغل. الأوضاع المتوافقة أقل حماية: الموقع المضمّن ممكن يفتح إعلانات منبثقة، فاستخدمها بس للمصادر اللي بتثق فيها.</p>
-                <label>نوع الرابط<select id="ws-type"><option value="auto">تلقائي (حسب الرابط)</option><option value="embed">Embed / يوتيوب</option><option value="mp4">MP4</option><option value="hls">HLS (m3u8)</option></select></label>
-                <label>صورة Preview للمشغّل (اختياري، https)<input id="ws-preview" type="url" inputmode="url" dir="ltr" placeholder="https://..."></label>
+                <label>طريقة التشغيل<select id="ws-mode"><option value="safe">آمن (إطار محمي — الافتراضي)</option><option value="compat">متوافق (من غير إطار محمي)</option><option value="noref">متوافق من غير مُحيل</option></select></label>
+                <p class="note">لو السيرفر بيتحظر أو المشغّل مش بيظهر: جرّب «متوافق» ثم «متوافق من غير مُحيل» مع زر ▶ جرّب الرابط، واستخدم اللي يشتغل. الأوضاع المتوافقة أقل حماية: الموقع المضمّن ممكن يفتح إعلانات منبثقة، فاستخدمها بس للمصادر اللي بتثق فيها.</p>
+                <label>نوع الرابط<select id="ws-type"><option value="auto">تلقائي (حسب الرابط)</option><option value="embed">تضمين / يوتيوب</option><option value="mp4">MP4</option><option value="hls">بث مباشر (m3u8)</option></select></label>
+                <label>صورة معاينة للمشغّل (اختياري، https)<input id="ws-preview" type="url" inputmode="url" dir="ltr" placeholder="https://..."></label>
                 <label class="check"><input id="ws-active" type="checkbox" checked> مفعّل</label>
                 <label class="check"><input id="ws-default" type="checkbox"> السيرفر الافتراضي (بيتشغّل أول ما الزائر يفتح)</label>
               </details>
@@ -499,7 +499,7 @@
             <details class="ws-bulk"><summary>⚙️ أدوات إضافية</summary>
               <div class="row"><button type="button" class="btn outline" id="ws-autonum">🔢 ترقيم تلقائي (سيرفر 1، 2، 3…)</button><button type="button" class="btn outline" id="ws-delall">🗑️ حذف كل سيرفرات المباراة</button></div>
               <p class="note">الترقيم التلقائي بيسمّي كل السيرفرات بالترتيب الحالي (وبيستبدل الأسماء). بعدها تقدر تغيّر أي اسم من «تعديل».</p>
-              <p class="note"><b>نقل لرقم مباراة تانية:</b> استخدمه لو السيرفرات متسجّلة على رقم غير اللي صفحة المباراة في الموقع بتقرأ منه (مثلًا رقم SportSRC الكبير). الرقم الصح تلاقيه في رابط صفحة المباراة بعد <b>fixture=</b>.</p>
+              <p class="note"><b>نقل لرقم مباراة تانية:</b> استخدمه لو السيرفرات متسجّلة على رقم غير اللي صفحة المباراة في الموقع بتقرأ منه (مثلًا رقم سبورت سورس الكبير). الرقم الصح تلاقيه في رابط صفحة المباراة بعد <b>fixture=</b>.</p>
               <div class="row"><input id="ws-move-to" type="number" inputmode="numeric" min="1" placeholder="رقم المباراة الجديد"><button type="button" class="btn outline" id="ws-move">نقل الكل</button></div>
             </details>
           </div>
@@ -516,15 +516,15 @@
         </div>
         <div class="panel admin-section" id="src-admin">
           <div class="admin-section-heading">
-            <div><span class="tag">المصدر 2</span><h2>SportSRC — بث تلقائي</h2></div>
-            <p class="note">لما تفعّله، أي مباراة ليها بث عند SportSRC بيظهر لها زر المشاهدة تلقائيًا (للمباريات اللي لسه ما خلصتش). روابطك من المصدر الأول بتيجي دايمًا قبله.</p>
+            <div><span class="tag">المصدر 2</span><h2>سبورت سورس — بث تلقائي</h2></div>
+            <p class="note">لما تفعّله، أي مباراة ليها بث عند سبورت سورس بيظهر لها زر المشاهدة تلقائيًا (للمباريات اللي لسه ما خلصتش). روابطك من المصدر الأول بتيجي دايمًا قبله.</p>
           </div>
           <div class="form-stack admin-form">
-            <label class="switch-row"><span><strong>تفعيل SportSRC</strong><small id="src-status">جارٍ التحقق…</small></span><input type="checkbox" id="src-on" role="switch"><i class="switch" aria-hidden="true"></i></label>
+            <label class="switch-row"><span><strong>تفعيل سبورت سورس</strong><small id="src-status">جارٍ التحقق…</small></span><input type="checkbox" id="src-on" role="switch"><i class="switch" aria-hidden="true"></i></label>
             <details class="adv"><summary>أدوات الاختبار</summary>
               <div class="row-actions"><button class="btn ghost" type="button" id="src-test-a">حالة الحساب والحد اليومي</button><button class="btn ghost" type="button" id="src-test-m">مباريات اليوم</button><button class="btn ghost" type="button" id="src-test-d">جرّب بث مباراة</button>
               <button type="button" id="src-test-f" class="btn ghost">جرّب المصدر الاحتياطي (قائمة اليوم)</button></div>
-              <div class="src-tm"><b>اختبار مطابقة مباراة معيّنة</b><p class="note">اكتب اسم الفريقين زي ما بيظهروا في الموقع (بالإنجليزي) والتاريخ — هيوريك هل SportSRC لقاها وفيها بث.</p><div class="src-tm-row"><input id="src-th" placeholder="الفريق الأول مثال: Al Ahly" dir="ltr"><input id="src-ta" placeholder="الفريق الثاني مثال: Pyramids" dir="ltr"><input id="src-td" type="date"></div><button type="button" id="src-test-x" class="btn ghost">اختبر المطابقة</button></div>
+              <div class="src-tm"><b>اختبار مطابقة مباراة معيّنة</b><p class="note">اكتب اسم الفريقين زي ما بيظهروا في الموقع (بالإنجليزي) والتاريخ — هيوريك هل سبورت سورس لقاها وفيها بث.</p><div class="src-tm-row"><input id="src-th" placeholder="الفريق الأول مثال: Al Ahly" dir="ltr"><input id="src-ta" placeholder="الفريق الثاني مثال: Pyramids" dir="ltr"><input id="src-td" type="date"></div><button type="button" id="src-test-x" class="btn ghost">اختبر المطابقة</button></div>
               <div id="src-srcs" class="pv-list"></div>
               <div class="pv" id="pv-src" hidden></div>
               <pre id="src-out" dir="ltr" hidden></pre>
@@ -540,7 +540,7 @@
             <input id="stream-edit-id" type="hidden">
             <label>اليوم<select id="stream-fixture-day"><option value="yesterday">أمس</option><option value="today" selected>اليوم</option><option value="tomorrow">غدًا</option></select></label>
             <label>المباراة<select id="stream-fixture-id" required><option value="">جارٍ تحميل المباريات...</option></select></label>
-            <label>رابط Embed الرسمي للمشغّل<input id="stream-embed-url" type="url" inputmode="url" placeholder="https://..." required></label>
+            <label>رابط التضمين الرسمي للمشغّل<input id="stream-embed-url" type="url" inputmode="url" placeholder="https://..." required></label>
             <p id="stream-fixture-status" class="note" role="status" aria-live="polite"></p>
             <div class="row">
               <button class="btn primary" id="stream-save" type="submit">حفظ المشغّل</button>
@@ -604,7 +604,7 @@
           <div class="league-chips" id="order-filter" role="group" aria-label="تصفية الطلبات">
             <button type="button" class="chip active" data-of="all">الكل</button><button type="button" class="chip" data-of="new">جديد</button><button type="button" class="chip" data-of="confirmed">مؤكد</button><button type="button" class="chip" data-of="shipped">في الشحن</button><button type="button" class="chip" data-of="delivered">تم التسليم</button><button type="button" class="chip" data-of="cancelled">ملغي</button>
           </div>
-          <div class="ord-tools"><input id="order-q" type="search" placeholder="ابحث باسم العميل أو التليفون أو رقم الطلب…" aria-label="بحث في الطلبات"><button type="button" class="btn outline" id="order-csv">⬇ تصدير Excel (CSV)</button></div>
+          <div class="ord-tools"><input id="order-q" type="search" placeholder="ابحث باسم العميل أو التليفون أو رقم الطلب…" aria-label="بحث في الطلبات"><button type="button" class="btn outline" id="order-csv">⬇ تصدير جدول (CSV)</button></div>
           <p class="note" id="orders-sum"></p>
           <div id="admin-orders" class="admin-list"><p class="note">جارٍ التحميل…</p></div>
           <p class="note" id="orders-message" role="status"></p>
@@ -687,8 +687,8 @@
       </section>
       <section class="admin-pane" id="pane-keys" role="tabpanel" hidden>
         <div class="panel ds-admin">
-          <h2>مصادر البيانات (API)</h2>
-          <p class="note">من هنا بتتحكم في كل الـ APIs اللي الموقع بيستخدمها: مباريات، وذكاء اصطناعي. المفاتيح بتتخزّن على السيرفر ومش بترجع للمتصفح أبدًا (بتشوف آخر 4 حروف بس).</p>
+          <h2>مصادر البيانات (المصدر)</h2>
+          <p class="note">من هنا بتتحكم في كل المصدرs اللي الموقع بيستخدمها: مباريات، وذكاء اصطناعي. المفاتيح بتتخزّن على السيرفر ومش بترجع للمتصفح أبدًا (بتشوف آخر 4 حروف بس).</p>
           <div class="ds-status" id="ds-status" aria-live="polite"></div>
           <div class="ds-tabs" role="tablist" aria-label="أقسام مصادر البيانات">
             <button type="button" class="on" data-ds="matches">⚽ مفاتيح المباريات</button>
@@ -698,16 +698,16 @@
           </div>
 
           <div class="ds-pane" data-p="matches">
-            <div class="ds-help"><b>إيه ده؟</b> المفاتيح الأساسية للمباريات. لو الأساسي خلصت حصته، الموقع بيجرّب الاحتياطي تلقائي، وبعدها المصادر الإضافية، وآخرها SportSRC.</div>
+            <div class="ds-help"><b>إيه ده؟</b> المفاتيح الأساسية للمباريات. لو الأساسي خلصت حصته، الموقع بيجرّب الاحتياطي تلقائي، وبعدها المصادر الإضافية، وآخرها سبورت سورس.</div>
             <p class="note" id="ak-sql" hidden>⚠️ لازم تشغّل ملف <b>supabase-api-keys.sql</b> في Supabase الأول.</p>
             <div id="ak-list" class="ak-list"><p class="note">جارٍ التحميل…</p></div>
           </div>
 
           <div class="ds-pane" data-p="custom" hidden>
-            <div class="ds-help"><b>إزاي تضيف مصدر؟</b><ol><li>دوس «+ إضافة مصدر» واختار <b>القالب</b> (Highlightly أو API-Football أو football-data.org)، أو «مخصّص» لأي API تاني.</li><li>الصق مفتاح الـ API وسيب «مفعّل» متعلّم.</li><li>دوس «حفظ» وبعدها «اختبار»: هتشوف كام مباراة رجعت وأمثلة منها.</li></ol>محتاج تغيّر المصدر؟ عدّل الأولوية أو وقّفه من غير ما تمسح حاجة. المصدر مش لازم يبقى نفس الـ API: كل مصدر بيتحوّل لنفس الشكل تلقائيًا.</div>
+            <div class="ds-help"><b>إزاي تضيف مصدر؟</b><ol><li>دوس «+ إضافة مصدر» واختار <b>القالب</b> (هايلايتلي أو مصدر المباريات أو football-data.org)، أو «مخصّص» لأي مصدر تاني.</li><li>الصق مفتاح المصدر وسيب «مفعّل» متعلّم.</li><li>دوس «حفظ» وبعدها «اختبار»: هتشوف كام مباراة رجعت وأمثلة منها.</li></ol>محتاج تغيّر المصدر؟ عدّل الأولوية أو وقّفه من غير ما تمسح حاجة. المصدر مش لازم يبقى نفس المصدر: كل مصدر بيتحوّل لنفس الشكل تلقائيًا.</div>
             <fieldset class="ds-primary"><legend>مين المصدر الأول للمباريات؟</legend>
-              <label><input type="radio" name="ds-primary" value="api" checked> API-Football الأساسي (وبعده مصادري الإضافية لو خلص)</label>
-              <label><input type="radio" name="ds-primary" value="extra"> مصادري الإضافية الأول (وبعدها API-Football لو فشلت)</label>
+              <label><input type="radio" name="ds-primary" value="api" checked> مصدر المباريات الأساسي (وبعده مصادري الإضافية لو خلص)</label>
+              <label><input type="radio" name="ds-primary" value="extra"> مصادري الإضافية الأول (وبعدها مصدر المباريات لو فشلت)</label>
             </fieldset>
             <div id="sx-list" class="sx-list"><p class="note">جارٍ التحميل…</p></div>
             <div class="ak-acts"><button class="btn outline" type="button" id="sx-add">+ إضافة مصدر</button></div>
@@ -715,7 +715,7 @@
           </div>
 
           <div class="ds-pane" data-p="filter" hidden>
-            <div class="ds-help"><b>إيه ده؟</b> بيتحكم في المباريات اللي بتظهر لما المصدر الاحتياطي يشتغل (مصادرك الإضافية وSportSRC). عشان متشوفش بطولات مجهولة. ترتيب بطولات API-Football الأساسي بيتعدّل من تبويب «ترتيب البطولات».</div>
+            <div class="ds-help"><b>إيه ده؟</b> بيتحكم في المباريات اللي بتظهر لما المصدر الاحتياطي يشتغل (مصادرك الإضافية وسبورت سورس). عشان متشوفش بطولات مجهولة. ترتيب بطولات مصدر المباريات الأساسي بيتعدّل من تبويب «ترتيب البطولات».</div>
             <div class="sx-filter">
               <label>الوضع<select id="sx-mode">
                 <option value="major">الكبار بس (الافتراضي): الدوريات والكؤوس المعروفة + مباريات الفرق المشهورة</option>
@@ -731,7 +731,7 @@
           </div>
 
           <div class="ds-pane" data-p="ai" hidden>
-            <div class="ds-help"><b>مساعد YR AI</b> بيشتغل بمفتاح Gemini. بيجاوب من بيانات الموقع (مباريات، ترتيب، هدافين)، ولأي سؤال عام أو حديث بيبحث على الويب ويذكر المصادر. لو فشل البحث الذكي بيرجع لعناوين أخبار جوجل وويكيبيديا.<ul><li>الاختبار هنا بيعمل طلب حقيقي لـ Gemini.</li><li>لو ظهر «آخر مشكلة» فيها <b>web:</b> يبقى بحث الويب هو اللي فيه مشكلة (غالبًا حصة البحث خلصت).</li></ul></div>
+            <div class="ds-help"><b>المساعد الذكي</b> بيشتغل بمفتاح Gemini. بيجاوب من بيانات الموقع (مباريات، ترتيب، هدافين)، ولأي سؤال عام أو حديث بيبحث على الويب ويذكر المصادر. لو فشل البحث الذكي بيرجع لعناوين أخبار جوجل وويكيبيديا.<ul><li>الاختبار هنا بيعمل طلب حقيقي لـ Gemini.</li><li>لو ظهر «آخر مشكلة» فيها <b>web:</b> يبقى بحث الويب هو اللي فيه مشكلة (غالبًا حصة البحث خلصت).</li></ul></div>
             <div id="ak-ai" class="ak-list"></div>
           </div>
           <p class="note" id="ak-msg" role="status"></p>
@@ -753,7 +753,7 @@
       </section>
       <section class="admin-pane" id="pane-movies" role="tabpanel" hidden>
         <div class="mvA">
-          <div class="mvA-intro"><b>إزاي تضيف فيلم؟</b><ol><li>اكتب بيانات الفيلم.</li><li>حط رابط البوستر.</li><li>الصق كود المشغّل (Embed).</li><li>اضغط <b>«حفظ ونشر»</b>.</li></ol><p>الفيلم بيظهر للمسجّلين بس، وكود المشغّل مش بيظهر للزوار.</p></div>
+          <div class="mvA-intro"><b>إزاي تضيف فيلم؟</b><ol><li>اكتب بيانات الفيلم.</li><li>حط رابط البوستر.</li><li>الصق كود المشغّل (التضمين).</li><li>اضغط <b>«حفظ ونشر»</b>.</li></ol><p>الفيلم بيظهر للمسجّلين بس، وكود المشغّل مش بيظهر للزوار.</p></div>
           <form id="mv-form" class="mvA-grid" autocomplete="off">
             <input id="mv-id" type="hidden">
             <div class="mvA-main">
@@ -769,7 +769,7 @@
                 <label>صورة عريضة للخلفية <small>(اختياري — لو سبتها فاضية هنستخدم البوستر)</small><input id="mv-backdrop" type="url" dir="ltr" placeholder="https://..."></label>
               </fieldset>
               <fieldset class="mvA-card"><legend><i>3</i> المشغّل</legend>
-                <p class="mvA-st">ضيف سيرفر واحد أو أكتر. كل سيرفر ليه اسم (مثلاً «سيرفر 1» أو «جودة عالية») وكود Embed. المشاهد يبدّل بينهم من تحت المشغّل.</p>
+                <p class="mvA-st">ضيف سيرفر واحد أو أكتر. كل سيرفر ليه اسم (مثلاً «سيرفر 1» أو «جودة عالية») وكود التضمين. المشاهد يبدّل بينهم من تحت المشغّل.</p>
                 <div id="mv-servers" class="mvA-srvs"></div>
                 <button type="button" class="btn outline" id="mv-addsrv">＋ إضافة سيرفر</button>
                 <input type="hidden" id="mv-embed">
