@@ -28,7 +28,7 @@
   };
 
   const shareBtn = (title, url, img) => `<button type="button" class="news-share" data-share-img="${escapeHtml(img || '')}" data-share-title="${escapeHtml(title)}" data-share-url="${escapeHtml(url)}" aria-label="مشاركة الخبر"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg><span>مشاركة</span></button>`;
-  const artUrl = (id) => `article.html?id=${encodeURIComponent(id)}`;
+  const artUrl = (id) => `/article/${encodeURIComponent(id)}`;
   const siteNews = (id) => `${location.origin}${location.pathname.replace(/[^/]*$/, '')}article.html?id=${encodeURIComponent(id)}`;
   const snippet = (n) => n.excerpt || String(n.body || '').replace(/[#>*\[\]!()]/g, '').replace(/\s+/g, ' ').slice(0, 130);
   const manualCard = (n) => `<article class="news-card" id="n-${escapeHtml(n.id)}">

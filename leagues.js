@@ -38,7 +38,7 @@
   /* ---------- قائمة الدوريات ---------- */
   if (page === 'leagues.html') {
     const g = document.getElementById('lg-grid');
-    g.innerHTML = L.map(([, title, arr]) => `<h2 class="lg-sec">${title}</h2><div class="lg-cards">${arr.map(([id, n, c]) => `<a class="lg-card" href="league.html?id=${id}"><span class="lg-logo"><img src="${logo(id)}" alt="" loading="lazy" referrerpolicy="no-referrer"></span><span class="lg-nm"><b>${esc(n)}</b><small>${esc(c)}</small></span><i aria-hidden="true">←</i></a>`).join('')}</div>`).join('');
+    g.innerHTML = L.map(([, title, arr]) => `<h2 class="lg-sec">${title}</h2><div class="lg-cards">${arr.map(([id, n, c]) => `<a class="lg-card" href="/league/${id}"><span class="lg-logo"><img src="${logo(id)}" alt="" loading="lazy" referrerpolicy="no-referrer"></span><span class="lg-nm"><b>${esc(n)}</b><small>${esc(c)}</small></span><i aria-hidden="true">←</i></a>`).join('')}</div>`).join('');
     return;
   }
 

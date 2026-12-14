@@ -128,7 +128,7 @@
       <a class="mx-link" href="${href}"><div class="teams">${teamMarkup(m.home_team, m.home_logo, m.sport)}<div class="mx-mid">${centerMarkup(m)}${stLine(m)}</div>${teamMarkup(m.away_team, m.away_logo, m.sport)}</div>
       <div class="mx-foot"><span class="mx-more">التفاصيل <i aria-hidden="true"></i></span>${watch ? `<b class="mx-watch"><i class="mx-pl" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6.5v11l9-5.5z"/></svg></i>${m.status === 'live' ? 'شاهد البث' : m.status === 'finished' ? 'شاهد الملخص' : 'شاهد'}</b>` : ''}</div></a>
     </article>`; };
-  const fixtureCard = (m, ctx) => mxCard(m, `match.html?fixture=${encodeURIComponent(m.fixture_id)}&sport=${encodeURIComponent(m.sport || 'football')}&day=${encodeURIComponent(ctx.day)}`, m.has_stream);
+  const fixtureCard = (m, ctx) => mxCard(m, `/match/${encodeURIComponent(m.fixture_id)}?sport=${encodeURIComponent(m.sport || 'football')}&day=${encodeURIComponent(ctx.day)}`, m.has_stream);
   const manualCard = (m) => mxCard(m, `match.html?id=${encodeURIComponent(m.id)}`, m.has_stream);
 
 
@@ -170,7 +170,7 @@
       if (!live.length) return;
       const crest = (n, l) => { const u = safeUrl(l); return `<span class="mc-c">${u ? `<img src="${escapeHtml(u)}" alt="" loading="lazy" decoding="async">` : `<b>${escapeHtml(String(tn(n)).charAt(0))}</b>`}</span>`; };
       const tm = (n, l) => `<div class="mc-tm">${crest(n, l)}<span class="mc-nm">${escapeHtml(tn(n))}</span></div>`;
-      track.innerHTML = live.map((x) => `<a class="md-card" href="match.html?fixture=${encodeURIComponent(x.fixture_id)}&sport=${encodeURIComponent(sport)}&day=${encodeURIComponent(day)}"><div class="mc-row">${tm(x.home_team, x.home_logo)}<div class="mc-mid">${x.home_score != null ? `<b class="mc-s">${escapeHtml(String(x.home_score))} - ${escapeHtml(String(x.away_score))}</b>` : '<em>VS</em>'}</div>${tm(x.away_team, x.away_logo)}</div><span class="mc-l"><i></i>مباشر الآن</span></a>`).join('');
+      track.innerHTML = live.map((x) => `<a class="md-card" href="/match/${encodeURIComponent(x.fixture_id)}?sport=${encodeURIComponent(sport)}&day=${encodeURIComponent(day)}"><div class="mc-row">${tm(x.home_team, x.home_logo)}<div class="mc-mid">${x.home_score != null ? `<b class="mc-s">${escapeHtml(String(x.home_score))} - ${escapeHtml(String(x.away_score))}</b>` : '<em>VS</em>'}</div>${tm(x.away_team, x.away_logo)}</div><span class="mc-l"><i></i>مباشر الآن</span></a>`).join('');
       sec.hidden = false;
       const step = () => Math.max(160, track.clientWidth * 0.8);
       $('md-prev')?.addEventListener('click', () => track.scrollBy({ left: step(), behavior: 'smooth' }));
@@ -716,7 +716,7 @@
         }
       }
       listedBanner(hiddenN);
-      if (!host.dataset.learn) { host.dataset.learn = '1'; host.addEventListener('click', (e) => { try { const a = e.target.closest('a[href*="fixture="]'); if (!a || !window.YR_PREFS) return; const id = new URL(a.href, location.href).searchParams.get('fixture'); const m = (data.fixtures || []).find((x) => String(x.fixture_id) === String(id)); if (m) window.YR_PREFS.learn(m.home_team, m.away_team, m.league); } catch { /* */ } }); }
+      if (!host.dataset.learn) { host.dataset.learn = '1'; host.addEventListener('click', (e) => { try { const a = e.target.closest('a[href*="fixture="],a[href*="/match/"]'); if (!a || !window.YR_PREFS) return; const u = new URL(a.href, location.href); const id = u.searchParams.get('fixture') || (u.pathname.match(/\/match\/(\d+)/) || [])[1]; const m = (data.fixtures || []).find((x) => String(x.fixture_id) === String(id)); if (m) window.YR_PREFS.learn(m.home_team, m.away_team, m.league); } catch { /* */ } }); }
       if (window.YR_PREFS && state.sport === 'football' && !prefsBound) { prefsBound = true; window.YR_PREFS.mountBar(host); window.YR_PREFS.onChange(() => render()); }
       host.removeAttribute('aria-busy');
       if (state.league !== 'all' && !data.leagues.some((l) => l.key === state.league) && state.league !== 'manual') state.league = 'all';
@@ -963,7 +963,7 @@
       }));
     };
     const toM = (x) => ({ sport: 'football', fixture_id: x.fixture_id, status: x.result ? 'finished' : 'scheduled', home_team: x.home, away_team: x.away, home_logo: x.home_logo, away_logo: x.away_logo, home_score: x.home_goals ?? null, away_score: x.away_goals ?? null, kickoff: x.date, league_label: x.league, round: fmtDay(x.date) });
-    const mRow = (x) => mxCard(toM(x), `match.html?fixture=${encodeURIComponent(x.fixture_id)}&sport=football`, false);
+    const mRow = (x) => mxCard(toM(x), `/match/${encodeURIComponent(x.fixture_id)}?sport=football`, false);
     const mList = (arr) => `<div class="tp-mxs">${arr.map(mRow).join('')}</div>`;
     const err = (m) => { root.removeAttribute('aria-busy'); root.innerHTML = `<p class="note tp-note">${m} <a href="matches.html">العودة للمباريات</a></p>`; };
     (async () => {

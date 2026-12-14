@@ -54,7 +54,7 @@
   async function related(cur) {
     const { data } = await db.from('news').select('id,title,image_url,created_at').eq('is_published', true).neq('id', cur).order('created_at', { ascending: false }).limit(3);
     if (!data?.length) return;
-    document.getElementById('related-list').innerHTML = data.map((n) => { const i = https(n.image_url); return `<a class="news-card" href="article.html?id=${encodeURIComponent(n.id)}">${i ? `<div class="news-card-image"><img src="${esc(i)}" alt="" loading="lazy"></div>` : ''}<div class="news-card-content"><div class="news-meta"><span class="tag excl">★ حصري</span><time>${esc(fdate(n.created_at))}</time></div><h2>${esc(n.title)}</h2></div></a>`; }).join('');
+    document.getElementById('related-list').innerHTML = data.map((n) => { const i = https(n.image_url); return `<a class="news-card" href="/article/${encodeURIComponent(n.id)}">${i ? `<div class="news-card-image"><img src="${esc(i)}" alt="" loading="lazy"></div>` : ''}<div class="news-card-content"><div class="news-meta"><span class="tag excl">★ حصري</span><time>${esc(fdate(n.created_at))}</time></div><h2>${esc(n.title)}</h2></div></a>`; }).join('');
     document.getElementById('related').hidden = false;
   }
   const bar = document.getElementById('read-progress');

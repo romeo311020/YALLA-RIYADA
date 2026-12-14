@@ -61,7 +61,29 @@
   "rewrites": [
     {
       "source": "/",
-      "destination": "/matches.html"
+      "destination": "/api/seo?type=home"
+    },
+    {
+      "source": "/match/:id",
+      "destination": "/api/seo?type=match&id=:id"
+    },
+    {
+      "source": "/article/:id",
+      "destination": "/api/seo?type=article&id=:id"
+    },
+    {
+      "source": "/league/:id",
+      "destination": "/api/seo?type=league&id=:id"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
     }
-  ]
+  ],
+  "functions": {
+    "api/*.js": {
+      "includeFiles": "{matches.html,match.html,article.html,league.html,names-ar.js,leagues.js,supabase-config.js}",
+      "maxDuration": 15
+    }
+  }
 }

@@ -34,7 +34,7 @@
     if (my !== seq) return;
     const pg = PAGES.filter(([, t]) => t.includes(q));
     let h = `<a class="gs-row gs-main" href="matches.html?q=${encodeURIComponent(q)}"><b>⚽ ابحث في المباريات والفرق</b><span>«${esc(q)}»</span></a>`;
-    if (news.length) h += '<div class="gs-h">أخبار</div>' + news.map((x) => `<a class="gs-row" href="article.html?id=${encodeURIComponent(x.id)}"><span>📰</span><b>${esc(x.title)}</b></a>`).join('');
+    if (news.length) h += '<div class="gs-h">أخبار</div>' + news.map((x) => `<a class="gs-row" href="/article/${encodeURIComponent(x.id)}"><span>📰</span><b>${esc(x.title)}</b></a>`).join('');
     if (movies.length) h += '<div class="gs-h">أفلام</div>' + movies.map((x) => `<a class="gs-row" href="movie.html?m=${encodeURIComponent(x.slug)}"><span>🎬</span><b dir="auto">${esc(x.title)}</b>${x.year ? `<small>${esc(x.year)}</small>` : ''}</a>`).join('');
     if (pg.length) h += '<div class="gs-h">صفحات</div><div class="gs-chips">' + pg.map(([u, t]) => `<a href="${u}">${t}</a>`).join('') + '</div>';
     if (!news.length && !movies.length) h += '<p class="gs-none">مفيش أخبار أو أفلام بالاسم ده. جرّب البحث في المباريات فوق.</p>';
