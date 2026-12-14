@@ -22,6 +22,31 @@
     return out;
   }
 
+  /* ---------- الصفحة الرئيسية: ملخصات المساحات + أول سطر ---------- */
+  function homeStatic() {
+    if (!user) return; const m = user.user_metadata || {}; const nm = m.full_name || m.display_name || m.name || (user.email || '').split('@')[0];
+    const set = (id, v) => { const e = $(id); if (e) e.textContent = v || ''; };
+    set('tl-profile-n', nm); set('tl-profile-s', providerOf(user)); set('tl-exp', themeNow() === 'light' ? 'مظهر فاتح' : 'مظهر داكن');
+    set('tl-sec', user.last_sign_in_at ? 'آخر دخول ' + when(user.last_sign_in_at) : '');
+    const P = window.YR_PREFS; const E = window.YR_ENT; const ch = $('tl-world-chips');
+    if (ch) { const f = P && E ? P.favs().map((x) => E.get(x)).filter(Boolean) : []; ch.innerHTML = f.length ? f.map((e) => `<span class="pill">${esc(e.ar)}</span>`).join('') : '<span class="pill ghost">اختار فريقك</span>'; }
+  }
+  async function home(my) {
+    homeStatic(); const hs = $('hero-sub'); const P = window.YR_PREFS;
+    try {
+      const r = await db.from('match_reminders').select('title,kickoff').is('sent_at', null).gte('kickoff', new Date().toISOString()).order('kickoff', { ascending: true }).limit(1);
+      if (my !== seq.ov) return; const n = !r.error && r.data && r.data[0];
+      if (hs) hs.innerHTML = n ? `<span aria-hidden="true">⏰</span> مباراتك الجاية: <b>${esc(n.title)}</b> · ${esc(when(n.kickoff))}` : (P && !P.favs().length ? '<span aria-hidden="true">⭐</span> اختار فريقك علشان نعرض مبارياته الأول.' : '');
+    } catch { if (hs) hs.textContent = ''; }
+    try {
+      const r = await db.from('push_prefs').select('kinds').eq('user_id', user.id).maybeSingle(); if (my !== seq.ov) return;
+      const ks = KS(); const k = (r.data && r.data.kinds) || {}; const on = ks.filter(([x]) => k[x] !== false).length;
+      const pushOn = window.yrPush ? await window.yrPush.state() : null;
+      const t = $('tl-notif'); if (t) t.textContent = r.error || !ks.length ? '–' : `${nAr(on)}/${nAr(ks.length)}`;
+      const sm = $('tl-notif-s'); if (sm) sm.textContent = pushOn === 'on' ? 'أنواع شغّالة · الإشعارات مفعّلة على جهازك' : (pushOn === 'denied' ? 'أنواع شغّالة · الإشعارات محظورة في المتصفح' : 'أنواع شغّالة · فعّلها على جهازك');
+    } catch { /* اختياري */ }
+  }
+
   /* ---------- نظرة عامة ---------- */
   const count = async (q) => { try { const r = await q; return r.error ? null : (r.count ?? 0); } catch { return null; } };
   async function overview() {
@@ -32,6 +57,7 @@
       count(db.from('match_saves').select('fixture_id', { count: 'exact', head: true })),
     ]);
     if (my !== seq.ov) return; set('ov-rem', rem); set('ov-saves', sav);
+    set('tl-lib', rem == null && sav == null ? null : (rem || 0) + (sav || 0)); home(my);
     try {
       const r = await db.rpc('my_prediction_stats'); const s = !r.error && Array.isArray(r.data) ? r.data[0] : null;
       set('ov-pts', s ? s.points : null); const l = $('ov-pts-l'); if (l) l.textContent = s && s.rank ? `نقطة · ترتيبك #${nAr(s.rank)}` : 'نقاط التوقعات';
@@ -61,6 +87,7 @@
     const f = P.favs().map((s) => E.get(s)).filter(Boolean);
     host.innerHTML = f.length ? f.map((e) => `<span class="chip-x"><b>${esc(e.ar)}</b><button type="button" data-rm="${esc(e.slug)}" aria-label="إزالة ${esc(e.ar)}">✕</button></span>`).join('') : '<p class="note">لسه ما اخترتش فريق.</p>';
     const b = $('in-fav-add'); if (b) b.textContent = f.length ? 'تعديل فريقك' : 'اختار فريقك';
+    homeStatic();
   }
   document.addEventListener('click', (e) => {
     const P = window.YR_PREFS; if (!P) return;
@@ -119,7 +146,7 @@
   }
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-theme-set]'); if (!b) return;
-    if (b.dataset.themeSet !== themeNow()) $('theme')?.click(); settings();
+    if (b.dataset.themeSet !== themeNow()) $('theme')?.click(); settings(); homeStatic();
   });
   $('pf-ticker')?.addEventListener('change', (e) => { try { if (e.target.checked) localStorage.removeItem('yr-tk-pref'); else localStorage.setItem('yr-tk-pref', 'off'); $('pf-msg').textContent = 'تم الحفظ — هيظهر أثره في الصفحة الجاية.'; } catch { $('pf-msg').textContent = 'المتصفح مانع الحفظ.'; } });
   $('pf-learn')?.addEventListener('change', (e) => { window.YR_PREFS?.setLearn(e.target.checked); $('pf-msg').textContent = 'تم الحفظ.'; });

@@ -4,24 +4,37 @@
   if (!document.getElementById('acc-tiles')) return;
   const panes = [...document.querySelectorAll('[data-pane-body]')];
 
-  /* ----- الأقسام (مركز الحساب) ----- */
-  const NAV = [...document.querySelectorAll('.ac-nv')];
+  /* ----- اللوحات: كل مساحة بتفتح فوق الصفحة الرئيسية (ورجوع واضح) ----- */
+  const scrim = document.getElementById('sheet-scrim'); let opener = null;
+  const root = document.documentElement;
+  const sheetOf = (n) => panes.find((p) => p.dataset.paneBody === n);
   const show = (name) => {
-    const ok = panes.some((p) => p.dataset.paneBody === name); const cur = ok ? name : 'overview';
-    panes.forEach((p) => { p.hidden = p.dataset.paneBody !== cur; });
-    NAV.forEach((b) => { const on = b.dataset.pane === cur; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
-    try { NAV.find((b) => b.classList.contains('on'))?.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch { /* اختياري */ }
-    document.dispatchEvent(new CustomEvent('yr-pane', { detail: cur }));
+    const sh = name && name !== 'overview' ? sheetOf(name) : null;
+    panes.forEach((p) => { p.hidden = p !== sh; });
+    if (scrim) scrim.hidden = !sh; root.classList.toggle('sheet-open', !!sh);
+    if (sh) { sh.scrollTop = 0; const b = sh.querySelector('.sheet-body'); if (b) b.scrollTop = 0; setTimeout(() => sh.querySelector('h3')?.focus({ preventScroll: true }), 30); }
+    else if (opener) { try { opener.focus({ preventScroll: true }); } catch { /* */ } opener = null; }
+    document.dispatchEvent(new CustomEvent('yr-pane', { detail: sh ? name : 'overview' }));
   };
+  const close = () => { history.replaceState(null, '', location.pathname); show(''); };
   document.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-pane]'); if (!b) return;
-    history.replaceState(null, '', '#' + b.dataset.pane); show(b.dataset.pane);
-    const m = document.querySelector('.ac-main'); if (m && m.getBoundingClientRect().top < 0) window.scrollTo({ top: m.offsetTop - 80, behavior: 'smooth' });
+    const b = e.target.closest('[data-pane]');
+    if (b) { opener = b.closest('.tile') || opener; history.replaceState(null, '', '#' + b.dataset.pane); show(b.dataset.pane); return; }
+    if (e.target.closest('[data-back]') || e.target === scrim) { close(); return; }
+    const t = e.target.closest('[data-sub]'); if (t) {
+      const box = t.closest('[data-subs]'); if (!box) return;
+      box.querySelectorAll('[data-sub]').forEach((x) => x.setAttribute('aria-selected', String(x === t)));
+      box.querySelectorAll('[data-sub-body]').forEach((x) => { x.hidden = x.dataset.subBody !== t.dataset.sub; });
+    }
   });
-  document.getElementById('acc-tiles')?.addEventListener('keydown', (e) => {
-    if (!['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
-    const i = NAV.findIndex((b) => b.classList.contains('on')); const d = e.key === 'ArrowUp' || e.key === 'ArrowRight' ? -1 : 1;
-    const n = NAV[(i + d + NAV.length) % NAV.length]; n.focus(); n.click(); e.preventDefault();
+  document.addEventListener('keydown', (e) => {
+    const open = panes.find((p) => !p.hidden); if (!open) return;
+    if (e.key === 'Escape') { if (document.querySelector('.yp-ov')) return; close(); return; }
+    if (e.key !== 'Tab') return;
+    const f = [...open.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select,textarea,summary,[tabindex="0"]')].filter((x) => x.offsetParent !== null);
+    if (!f.length) return; const first = f[0]; const last = f[f.length - 1];
+    if (e.shiftKey && (document.activeElement === first || document.activeElement === open)) { last.focus(); e.preventDefault(); }
+    else if (!e.shiftKey && document.activeElement === last) { first.focus(); e.preventDefault(); }
   });
   window.addEventListener('hashchange', () => show(location.hash.slice(1)));
   show(location.hash.slice(1));
