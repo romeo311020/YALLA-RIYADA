@@ -99,8 +99,7 @@
 }
 
 /* Account refresh */
-.ac{--account-hero-bg:#102719;--account-hero-text:#f5fbf4;--account-hero-muted:#c4d2c7;--account-hero-line:#31573a;--account-hero-mark:#c6ff3d;--account-hero-badge:#1a3825;--account-hero-badge-text:#c6ff3d;padding:24px 0 64px;min-height:70vh;background:linear-gradient(180deg,var(--bg2),var(--bg) 430px)}
-:root[data-theme="light"] .ac{--account-hero-bg:color-mix(in srgb,var(--panel) 88%,var(--acc) 12%);--account-hero-text:var(--text);--account-hero-muted:var(--muted);--account-hero-line:color-mix(in srgb,var(--acc) 32%,var(--line));--account-hero-mark:var(--acc);--account-hero-badge:var(--panel2);--account-hero-badge-text:var(--acc)}
+.ac{--account-hero-bg:#111E32;--account-hero-text:#EAF1FA;--account-hero-muted:#8FA3BD;--account-hero-line:#263B56;--account-hero-mark:#35C6B0;--account-hero-badge:#192B45;--account-hero-badge-text:#35C6B0;padding:24px 0 64px;min-height:70vh;background:linear-gradient(180deg,#0B1424,#0B1424 430px)}
 .ac-bg{height:560px;opacity:.5;background:repeating-linear-gradient(0deg,transparent 0 53px,color-mix(in srgb,var(--line) 36%,transparent) 54px 55px);mask-image:linear-gradient(#000 0%,transparent 90%);-webkit-mask-image:linear-gradient(#000 0%,transparent 90%)}
 .ac-bg::after{opacity:.12}
 .ac-wrap{max-width:1080px}
@@ -202,3 +201,164 @@
   .ac-row{min-height:70px;padding:10px 12px}
   .ac-foot{align-items:flex-start}
 }
+
+/* Authentication 2.0 */
+.ac .password-input-wrap{position:relative;display:block}
+.ac .password-input-wrap input{width:100%;padding-inline-end:72px}
+.ac .password-toggle{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);min-width:58px;height:34px;border:0;border-radius:6px;background:color-mix(in srgb,var(--acc) 12%,var(--panel2));color:var(--acc);font:inherit;font-size:12px;font-weight:900;cursor:pointer}
+.ac .remember-row{display:flex;align-items:center;gap:8px;width:max-content;color:var(--muted);font-size:12.5px;cursor:pointer}
+.ac .remember-row input{width:18px;height:18px;accent-color:var(--acc)}
+.ac .facebook-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:10px;color:#1877f2!important;border-color:color-mix(in srgb,#1877f2 45%,var(--line))!important}
+.ac .facebook-button svg{width:19px;height:19px}
+.ac .account-submit:disabled,.ac .google-button:disabled,.ac .facebook-button:disabled,.ac .account-tab:disabled,.ac .account-link-button:disabled{cursor:not-allowed;opacity:.62}
+.ac .account-message-error{color:#ff7a7a!important}
+.ac .account-divider{display:flex;align-items:center;gap:10px}
+.ac .account-divider::before,.ac .account-divider::after{content:"";flex:1;border-top:1px solid var(--line)}
+.ac .account-divider span{flex:none}
+@media(max-width:760px){
+  .ac-auth{min-height:calc(100vh - 150px)}
+  .ac-form-card{border-radius:16px}
+}
+
+.password-input-wrap{position:relative;display:block}
+.password-input-wrap input{width:100%;padding-inline-end:72px}
+.password-toggle{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);min-width:58px;height:34px;border:0;border-radius:6px;background:color-mix(in srgb,var(--acc) 12%,var(--panel2));color:var(--acc);font:inherit;font-size:12px;font-weight:900;cursor:pointer}
+
+/* Navy premium account theme: keeps the original two-column composition unchanged. */
+.ac{
+  --account-navy:#0B1424;
+  --account-surface:#111E32;
+  --account-secondary:#192B45;
+  --account-card:#132238;
+  --account-border:#263B56;
+  --account-mint:#35C6B0;
+  --account-text:#EAF1FA;
+  --account-muted:#8FA3BD;
+  background:linear-gradient(180deg,var(--account-navy),var(--account-navy))!important;
+  color:var(--account-text);
+}
+.ac-bg{
+  background:radial-gradient(60% 80% at 78% 8%,rgba(53,198,176,.07),transparent 72%),linear-gradient(120deg,rgba(25,43,69,.35),transparent 65%)!important;
+  opacity:1;
+}
+.ac-bg::after{
+  opacity:.09;
+  filter:hue-rotate(145deg);
+}
+.ac-pitch{
+  background:var(--account-surface)!important;
+  color:var(--account-text)!important;
+  border-color:var(--account-border)!important;
+  box-shadow:0 28px 70px -42px rgba(3,9,20,.78);
+}
+.ac-pitch::before{
+  background:linear-gradient(90deg,transparent calc(50% - .5px),rgba(53,198,176,.11) 50%,transparent calc(50% + .5px)),radial-gradient(circle at 50% 50%,transparent 0 76px,rgba(53,198,176,.10) 77px 78px,transparent 79px)!important;
+}
+.ac-pitch::after{border-color:rgba(53,198,176,.11)!important}
+.ac-pitch .kicker,.ac-pitch h1 em,.ac-pitch h1 em{color:var(--account-mint)!important}
+.ac-pitch>p,.ac-perks span{color:var(--account-muted)!important}
+.ac-perks i{
+  border-color:rgba(53,198,176,.28)!important;
+  background:rgba(53,198,176,.08)!important;
+  color:var(--account-mint);
+}
+.ac-perks li{border-bottom-color:var(--account-border)!important}
+.ac-form-card{
+  background:var(--account-card)!important;
+  border-color:var(--account-border)!important;
+  box-shadow:0 24px 70px -38px rgba(2,8,18,.82)!important;
+}
+.ac .account-tabs{
+  background:var(--account-secondary)!important;
+  border-color:var(--account-border)!important;
+}
+.ac .account-tab{color:var(--account-muted)}
+.ac .account-tab.active{
+  background:var(--account-mint)!important;
+  color:#081420!important;
+  box-shadow:none;
+}
+.ac .account-heading,.ac .account-field{color:var(--account-text)!important}
+.ac .account-field input,
+.ac .form-stack input{
+  background:var(--account-secondary)!important;
+  border-color:var(--account-border)!important;
+  color:var(--account-text);
+}
+.ac .account-field input::placeholder{color:#7589A3}
+.ac .account-field input:focus,
+.ac .form-stack input:focus{
+  border-color:var(--account-mint)!important;
+  box-shadow:0 0 0 3px rgba(53,198,176,.12)!important;
+}
+.ac .account-submit{
+  background:var(--account-mint)!important;
+  border-color:var(--account-mint)!important;
+  color:#081420!important;
+  box-shadow:none;
+}
+.ac .account-submit:hover{background:#43D3BC!important;border-color:#43D3BC!important;transform:translateY(-1px)}
+.ac .account-link-button{color:var(--account-mint)!important}
+.ac .account-divider{color:var(--account-muted)}
+.ac .account-divider::before,.ac .account-divider::after{border-color:var(--account-border)!important}
+.ac .google-button{
+  background:var(--account-card)!important;
+  color:var(--account-text)!important;
+  border-color:var(--account-border)!important;
+}
+.ac .google-button:hover{
+  border-color:#9AA8B7!important;
+  background:#172943!important;
+  transform:translateY(-1px);
+}
+.ac .facebook-button{
+  background:var(--account-card)!important;
+  color:#1877F2!important;
+  border-color:var(--account-border)!important;
+}
+.ac .facebook-button:hover{background:#172943!important;border-color:#315A8D!important;transform:translateY(-1px)}
+.ac .password-toggle{
+  background:var(--account-secondary)!important;
+  color:var(--account-mint)!important;
+  border:1px solid var(--account-border);
+}
+.ac .remember-row,.ac .field-note{color:var(--account-muted)!important}
+.ac .remember-row input{accent-color:var(--account-mint)}
+
+/* Logged-in account surfaces remain within the same Navy system. */
+.ac.signed-in{
+  --brand:var(--account-mint);
+  --acc:var(--account-mint);
+  --on-acc:#081420;
+  --panel:var(--account-card);
+  --panel2:var(--account-secondary);
+  --line:var(--account-border);
+  --text:var(--account-text);
+  --muted:var(--account-muted);
+  --bg:var(--account-navy);
+  --bg2:var(--account-surface);
+}
+.ac.signed-in .ac-me,
+.ac.signed-in .ac-pane.sheet,
+.ac.signed-in .sheet-bar,
+.ac.signed-in .tile,
+.ac.signed-in .ac-row,
+.ac.signed-in .ac-strip .pts{
+  background:var(--account-card)!important;
+  border-color:var(--account-border)!important;
+  color:var(--account-text)!important;
+}
+.ac.signed-in .ac-me{
+  background:var(--account-surface)!important;
+  box-shadow:0 24px 60px -40px rgba(2,8,18,.9);
+}
+.ac.signed-in .ac-me::before{filter:hue-rotate(145deg)}
+.ac.signed-in .t-world{
+  background:linear-gradient(140deg,var(--account-secondary),var(--account-card))!important;
+  border-color:var(--account-border)!important;
+}
+.ac.signed-in .t-world::before{filter:hue-rotate(145deg)}
+.ac.signed-in .sheet-bar{background:rgba(17,30,50,.96)!important}
+.ac.signed-in .sheet-back,
+.ac.signed-in .ac-card{background:var(--account-card)!important;border-color:var(--account-border)!important}
+.ac .field-note{display:block;margin-top:-2px;color:var(--muted);font-size:11.5px;font-weight:500;line-height:1.6}

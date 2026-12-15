@@ -72,11 +72,24 @@
   }
 
   /* ---------- البيانات الشخصية + الأمان (معلومات) ---------- */
-  const providerOf = (u) => ((u.app_metadata && u.app_metadata.providers) || []).includes('google') ? 'Google' : 'البريد الإلكتروني وكلمة المرور';
+  const providerOf = (u) => {
+    const providers = ((u.app_metadata && u.app_metadata.providers) || []).map((v) => String(v).toLowerCase());
+    if (providers.includes('google')) return 'Google';
+    if (providers.includes('facebook')) return 'Facebook';
+    return 'البريد الإلكتروني وكلمة المرور';
+  };
   const dl = (rows) => rows.filter((r) => r[1]).map(([k, v, ltr]) => `<div><dt>${k}</dt><dd${ltr ? ' dir="ltr"' : ''}>${esc(v)}</dd></div>`).join('');
   function info() {
     if (!user) return; const m = user.user_metadata || {};
-    const pi = $('pf-info'); if (pi) pi.innerHTML = dl([['الاسم', m.full_name || m.display_name || m.name || ''], ['البريد الإلكتروني', user.email || '', 1], ['طريقة الدخول', providerOf(user)], ['عضو منذ', user.created_at ? day(user.created_at) : '']]);
+    const pi = $('pf-info');
+    const baseInfo = [['الاسم', m.full_name || m.display_name || m.name || ''], ['البريد الإلكتروني', user.email || '', 1], ['رقم الهاتف', 'غير مضاف', 1], ['طريقة الدخول', providerOf(user)], ['عضو منذ', user.created_at ? day(user.created_at) : '']];
+    if (pi) {
+      pi.innerHTML = dl(baseInfo);
+      db.from('profiles').select('phone').eq('id', user.id).maybeSingle().then(({ data }) => {
+        baseInfo[2][1] = data?.phone || 'غير مضاف';
+        pi.innerHTML = dl(baseInfo);
+      }).catch(() => {});
+    }
     const si = $('sc-info'); if (si) si.innerHTML = dl([['البريد الإلكتروني', user.email || '', 1], ['طريقة الدخول', providerOf(user)], ['آخر دخول', user.last_sign_in_at ? when(user.last_sign_in_at) : ''], ['تأكيد البريد', user.email_confirmed_at || user.confirmed_at ? 'مؤكّد' : 'غير مؤكّد']]);
   }
 

@@ -6,6 +6,17 @@
   const message = document.getElementById('password-reset-message');
   const submit = document.getElementById('reset-password-submit');
   let hasRecoverySession = false;
+
+  document.querySelectorAll('[data-reset-password-toggle]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const input = document.getElementById(button.dataset.resetPasswordToggle);
+      if (!input) return;
+      const visible = input.type === 'text';
+      input.type = visible ? 'password' : 'text';
+      button.textContent = visible ? 'إظهار' : 'إخفاء';
+      button.setAttribute('aria-pressed', String(!visible));
+    });
+  });
   const showMessage = (text, isError = false) => {
     message.textContent = text;
     message.classList.toggle('account-message-error', isError);

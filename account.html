@@ -47,16 +47,30 @@
           <p class="account-heading" id="account-heading">سجّل دخولك إلى حسابك</p>
           <form id="account-form" class="form-stack account-form" novalidate>
             <label id="name-field" class="account-field" hidden for="full-name">الاسم
-              <input id="full-name" name="name" type="text" autocomplete="name" placeholder="اكتب اسمك">
+              <input id="full-name" name="name" type="text" autocomplete="name" placeholder="اكتب اسمك" maxlength="100">
             </label>
             <label class="account-field" for="email">البريد الإلكتروني
               <input type="email" id="email" name="email" autocomplete="email" placeholder="name@example.com" required>
             </label>
-            <label class="account-field" for="password">كلمة المرور
-              <input type="password" id="password" name="password" autocomplete="current-password" placeholder="اكتب كلمة المرور" required minlength="8">
+            <label class="account-field password-field" for="password">كلمة المرور
+              <span class="password-input-wrap">
+                <input type="password" id="password" name="password" autocomplete="current-password" placeholder="اكتب كلمة المرور" required minlength="8">
+                <button type="button" class="password-toggle" data-password-toggle="password" aria-label="إظهار كلمة المرور" aria-pressed="false">إظهار</button>
+              </span>
             </label>
-            <label id="confirm-field" class="account-field" hidden for="confirm-password">تأكيد كلمة المرور
-              <input type="password" id="confirm-password" name="confirm-password" autocomplete="new-password" placeholder="أعد كتابة كلمة المرور" minlength="8">
+            <label id="confirm-field" class="account-field password-field" hidden for="confirm-password">تأكيد كلمة المرور
+              <span class="password-input-wrap">
+                <input type="password" id="confirm-password" name="confirm-password" autocomplete="new-password" placeholder="أعد كتابة كلمة المرور" minlength="8">
+                <button type="button" class="password-toggle" data-password-toggle="confirm-password" aria-label="إظهار كلمة المرور" aria-pressed="false">إظهار</button>
+              </span>
+            </label>
+            <label id="signup-phone-field" class="account-field" hidden for="signup-phone">رقم الهاتف (اختياري)
+              <input id="signup-phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="+20 10XXXXXXXX">
+              <small class="field-note">يمكنك إضافة رقم هاتفك لتحديث بيانات حسابك، ولن نطلب منك رمز تأكيد.</small>
+            </label>
+            <label id="remember-row" class="remember-row" for="remember-login">
+              <input id="remember-login" type="checkbox" checked>
+              <span>تذكر تسجيل دخولي</span>
             </label>
             <button class="btn primary account-submit" id="account-submit" type="submit">تسجيل الدخول</button>
           </form>
@@ -65,6 +79,10 @@
           <button class="btn outline google-button" id="google-signin" type="button">
             <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.74 7.18l7.72 5.99c4.51-4.17 7.06-10.31 7.06-17.64z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.55 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.81l-7.72-5.99c-2.14 1.44-4.89 2.3-8.19 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
             الدخول باستخدام جوجل
+          </button>
+          <button class="btn outline facebook-button" id="facebook-signin" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M24 12.07C24 5.45 18.63.07 12 .07S0 5.45 0 12.07c0 5.99 4.39 10.95 10.13 11.85v-8.39H7.08v-3.47h3.05V9.43c0-3.01 1.79-4.67 4.53-4.67 1.31 0 2.69.23 2.69.23v2.95h-1.52c-1.49 0-1.96.93-1.96 1.87v2.25h3.33l-.53 3.47h-2.8v8.39C19.61 23.03 24 18.06 24 12.07z"/></svg>
+            الدخول باستخدام فيسبوك
           </button>
           <p class="account-message note" id="account-message" role="status" aria-live="polite"></p>
         </div>
@@ -147,7 +165,11 @@
                 <label class="account-field" for="profile-email">البريد الإلكتروني (لا يمكن تغييره من هنا)
                   <input id="profile-email" type="email" readonly>
                 </label>
-                <p class="note" id="avatar-note">صورة حسابك تأتي من جوجل وتبقى كما هي، ولا تتغير عند تعديل بياناتك.</p>
+                <label class="account-field" for="profile-phone">رقم الهاتف (اختياري)
+                  <input id="profile-phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="+20 10XXXXXXXX">
+                  <small class="field-note">يمكنك إضافة رقم هاتفك لتحديث بيانات حسابك، ولن نطلب منك رمز تأكيد.</small>
+                </label>
+                <p class="note" id="avatar-note">صورة حسابك تأتي من مزوّد الدخول وتبقى كما هي، ولا تتغير عند تعديل بياناتك.</p>
                 <div class="row">
                   <button class="btn primary" id="profile-save" type="submit">حفظ التغييرات</button>
                   <button class="btn outline" id="profile-cancel" type="button">إلغاء</button>

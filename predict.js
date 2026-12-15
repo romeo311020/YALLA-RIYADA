@@ -56,7 +56,7 @@
       if (ob) { const k = ob.dataset.o; if (outcome(h, a) !== k) { [h, a] = k === 'h' ? [1, 0] : k === 'd' ? [1, 1] : [0, 1]; } dirty = true; draw(); return; }
       if (b) { const k = b.dataset.k; const d = k[1] === '+' ? 1 : -1; if (k[0] === 'h') h = Math.min(MAXG, Math.max(0, h + d)); else a = Math.min(MAXG, Math.max(0, a + d)); dirty = true; draw(); return; }
       if (s && !s.disabled) {
-        if (!user) { location.href = 'account.html'; return; }
+        if (!user) { try { localStorage.setItem('yr-next', location.pathname.split('/').pop() + location.search + location.hash); } catch {} location.href = 'account.html'; return; }
         if (m.kickoff && new Date(m.kickoff).getTime() <= Date.now()) { $('.pd-msg', el).textContent = 'المباراة بدأت، التوقع اتقفل.'; return; }
         s.disabled = true;
         const row = { fixture_id: id, home_team: m.home_team, away_team: m.away_team, home_logo: https(m.home_logo) || null, away_logo: https(m.away_logo) || null, league: m.league_label || m.league || null, kickoff: m.kickoff, pick_home: h, pick_away: a };

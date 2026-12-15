@@ -13,14 +13,49 @@
   const password = $('password');
   const submit = $('account-submit');
   const googleButton = $('google-signin');
+  const facebookButton = $('facebook-signin');
   let mode = 'signin';
+
+  const normalizePhone = (value) => String(value || '').trim().replace(/[\s().-]/g, '');
+  const validPhone = (value) => {
+    const phone = normalizePhone(value);
+    if (!phone) return true;
+    if (/^01[0125][0-9]{8}$/.test(phone)) return true;
+    return /^\+[1-9][0-9]{7,14}$/.test(phone);
+  };
+
+  const arabicAuthError = (error) => {
+    const code = String(error?.code || '').toLowerCase();
+    const raw = String(error?.message || '').toLower();
+    if (code === 'invalid_credentials' || raw.includes('invalid login credentials')) return 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+    if (raw.includes('email not confirmed')) return 'البريد الإلكتروني يحتاج إلى تأكيد حسب إعدادات المشروع الحالية.';
+    if (raw.includes('user already registered') || raw.includes('already been registered')) return 'يوجد حساب مسجل بهذا البريد بالفعل. جرّب تسجيل الدخول.';
+    if (raw.includes('signup is disabled')) return 'إنشاء الحسابات غير متاح حاليًا.';
+    if (raw.includes('password should be')) return 'كلمة المرور لا تستوفي المتطلبات الأمنية الحالية.';
+    if (raw.includes('rate limit') || code.includes('rate')) return 'تم إرسال طلبات كثيرة جدًا. انتظر قليلًا ثم حاول مرة أخرى.';
+    if (raw.includes('network') || raw.includes('fetch')) return 'تعذّر الاتصال بالخدمة. تحقق من الإنترنت وحاول مرة أخرى.';
+    return error?.message ? `تعذّر إكمال العملية: ${error.message}` : 'تعذّر إكمال العملية. حاول مرة أخرى.';
+  };
+
+  document.querySelectorAll('[data-password-toggle]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const input = $(button.dataset.passwordToggle);
+      if (!input) return;
+      const visible = input.type === 'text';
+      input.type = visible ? 'password' : 'text';
+      button.textContent = visible ? 'إظهار' : 'إخفاء';
+      button.setAttribute('aria-label', visible ? 'إظهار كلمة المرور' : 'إخفاء كلمة المرور');
+      button.setAttribute('aria-pressed', String(!visible));
+      input.focus();
+    });
+  });
 
   const setMessage = (element, text, isError = false) => {
     element.textContent = text;
     element.classList.toggle('account-message-error', isError);
   };
 
-  const setBusy = (busy, buttons = [submit, googleButton, ...tabs, $('forgot-password')]) => {
+  const setBusy = (busy, buttons = [submit, googleButton, facebookButton, ...tabs, $('forgot-password')]) => {
     buttons.forEach((button) => { button.disabled = busy; });
   };
 
@@ -29,12 +64,14 @@
     const signingUp = mode === 'signup';
     nameField.hidden = !signingUp;
     confirmField.hidden = !signingUp;
+    $('signup-phone-field').hidden = !signingUp;
     $('full-name').required = signingUp;
     $('confirm-password').required = signingUp;
     password.autocomplete = signingUp ? 'new-password' : 'current-password';
     submit.textContent = signingUp ? 'إنشاء حساب' : 'تسجيل الدخول';
     $('account-heading').textContent = signingUp ? 'أنشئ حسابك وابدأ رحلتك' : 'سجّل دخولك إلى حسابك';
     $('forgot-password').hidden = signingUp;
+    $('remember-row').hidden = signingUp;
     tabs.forEach((tab, index) => {
       const active = (index === 0 && !signingUp) || (index === 1 && signingUp);
       tab.classList.toggle('active', active);
@@ -72,10 +109,32 @@
     if (on && user) {
       $('profile-name').value = displayNameOf(user);
       $('profile-email').value = user.email || '';
+      db.from('profiles').select('phone').eq('id', user.id).maybeSingle().then(({ data }) => {
+        $('profile-phone').value = data?.phone || '';
+      }).catch(() => { $('profile-phone').value = ''; });
       $('profile-name').focus();
     }
   };
   let currentUser = null;
+  const safeReturnTarget = () => {
+    try {
+      const next = localStorage.getItem('yr-next');
+      if (!next) return '';
+      localStorage.removeItem('yr-next');
+      const u = new URL(next, window.location.origin);
+      if (u.origin !== window.location.origin) return '';
+      if (!/^[^?#]+\.html$/i.test(u.pathname.split('/').pop() || '') && u.pathname.split('/').pop() !== '') return '';
+      if (u.pathname.split('/').pop() === 'account.html') return '';
+      return u.pathname.split('/').pop() + u.search + u.hash;
+    } catch {
+      return '';
+    }
+  };
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const oauthError = params.get('error_description') || params.get('error');
+    if (oauthError) setMessage(message, oauthError.toLowerCase().includes('cancel') ? 'تم إلغاء تسجيل الدخول من مزوّد الحساب.' : 'تعذّر إكمال تسجيل الدخول عبر مزوّد الحساب.', true);
+  } catch { /* */ }
   const showUser = (user) => {
     const isSignedIn = Boolean(user);
     authPanel.hidden = isSignedIn;
@@ -83,10 +142,8 @@
     document.querySelector('.ac')?.classList.toggle('signed-in', isSignedIn);
     if (!user) { shownUserId = null; currentUser = null; setEditing(false); return; }
     currentUser = user;
-    try { // العودة للصفحة اللي جاء منها المستخدم (مشغّل/منتج) بعد تسجيل الدخول
-      const next = localStorage.getItem('yr-next');
-      if (next) { localStorage.removeItem('yr-next'); if (/^[\w.\-]+\.html(\?[\w=&%.\-]*)?$/.test(next) && next !== 'account.html') { location.replace(next); return; } }
-    } catch { /* لا مشكلة */ }
+    const next = safeReturnTarget();
+    if (next) { location.replace(next); return; }
     if (shownUserId !== user.id) { shownUserId = user.id; setEditing(false); setMessage($('profile-message'), ''); }
 
     const name = displayNameOf(user);
@@ -99,7 +156,9 @@
     $('profile-title').textContent = name;
     $('profile-email-text').textContent = user.email || '';
     const providers = providersOf(user);
-    $('profile-provider').textContent = providers.includes('google') ? 'حساب Google' : 'حساب بالبريد الإلكتروني';
+    $('profile-provider').textContent = providers.includes('google') ? 'حساب Google'
+      : providers.includes('facebook') ? 'حساب Facebook'
+      : 'حساب بالبريد الإلكتروني';
     $('profile-since').textContent = user.created_at
       ? `عضو منذ ${new Date(user.created_at).toLocaleDateString('ar-EG-u-nu-latn', { month: 'long', year: 'numeric' })}`
       : '';
@@ -110,6 +169,9 @@
     if (editing) return; // لا نقاطع المستخدم وهو يكتب
     $('profile-name').value = name;
     $('profile-email').value = user.email || '';
+    db.from('profiles').select('phone').eq('id', user.id).maybeSingle().then(({ data }) => {
+      if (currentUser?.id === user.id && !editing) $('profile-phone').value = data?.phone || '';
+    }).catch(() => {});
 
     // هل هو مسؤول؟ (القراءة محمية بسياسات قاعدة البيانات)
     $('profile-admin').hidden = true; $('admin-link').hidden = true;
@@ -124,6 +186,12 @@
 
     const email = $('email').value.trim();
     const currentPassword = password.value;
+    const signupPhone = normalizePhone($('signup-phone').value);
+    if (mode === 'signup' && !validPhone(signupPhone)) {
+      setMessage(message, 'رقم الهاتف غير صحيح. استخدم صيغة مصرية مثل 01012345678 أو رقمًا دوليًا مثل +966501234567.', true);
+      $('signup-phone').focus();
+      return;
+    }
     if (mode === 'signup' && currentPassword !== $('confirm-password').value) {
       setMessage(message, 'كلمتا المرور غير متطابقتين.', true);
       $('confirm-password').focus();
@@ -137,16 +205,23 @@
         ? await db.auth.signUp({
           email,
           password: currentPassword,
-          options: { data: { full_name: $('full-name').value.trim(), display_name: $('full-name').value.trim() }, emailRedirectTo: window.location.href.split(/[?#]/)[0] },
+          options: { data: { full_name: $('full-name').value.trim(), display_name: $('full-name').value.trim(), phone: signupPhone }, emailRedirectTo: window.location.href.split(/[?#]/)[0] },
         })
         : await db.auth.signInWithPassword({ email, password: currentPassword });
 
       if (result.error) {
-        setMessage(message, `تعذّر ${mode === 'signup' ? 'إنشاء الحساب' : 'تسجيل الدخول'}: ${result.error.message}`, true);
+        setMessage(message, arabicAuthError(result.error), true);
       } else if (mode === 'signup' && !result.data.session) {
-        setMessage(message, 'تم إنشاء الحساب. راجع بريدك الإلكتروني لتأكيده قبل تسجيل الدخول.');
+        setMessage(message, 'تم إرسال طلب إنشاء الحساب، لكن إعداد المشروع يحتاج تفعيل الدخول المباشر. راجع إعداد Confirm Email في Supabase.', true);
       } else {
         setMessage(message, mode === 'signup' ? 'تم إنشاء الحساب وتسجيل الدخول بنجاح.' : 'تم تسجيل الدخول بنجاح.');
+        if (mode === 'signup' && result.data.session?.user && signupPhone) {
+          await db.from('profiles').upsert({
+            id: result.data.session.user.id,
+            email,
+            phone: signupPhone,
+          }, { onConflict: 'id' });
+        }
         showUser(result.data.user);
       }
     } catch (error) {
@@ -185,7 +260,22 @@
       });
       if (error) throw error;
     } catch (error) {
-      setMessage(message, `تعذّر تسجيل الدخول باستخدام Google: ${error.message}`, true);
+      setMessage(message, `تعذّر تسجيل الدخول باستخدام Google: ${arabicAuthError(error)}`, true);
+      setBusy(false);
+    }
+  });
+
+  facebookButton.addEventListener('click', async () => {
+    setBusy(true);
+    setMessage(message, 'جارٍ تحويلك إلى Facebook...');
+    try {
+      const { error } = await db.auth.signInWithOAuth({
+        provider: 'facebook',
+        options: { redirectTo: window.location.href.split(/[?#]/)[0], queryParams: { prompt: 'select_account' } },
+      });
+      if (error) throw error;
+    } catch (error) {
+      setMessage(message, `تعذّر تسجيل الدخول باستخدام Facebook: ${arabicAuthError(error)}`, true);
       setBusy(false);
     }
   });
@@ -198,15 +288,29 @@
     if (!event.currentTarget.reportValidity()) return;
     const saveButton = $('profile-save');
     const newName = $('profile-name').value.trim();
+    const newPhone = normalizePhone($('profile-phone').value);
     if (!newName) { $('profile-name').focus(); return; }
+    if (!validPhone(newPhone)) {
+      setMessage($('profile-message'), 'رقم الهاتف غير صحيح. استخدم 01012345678 أو صيغة دولية تبدأ بعلامة +.', true);
+      $('profile-phone').focus();
+      return;
+    }
     setBusy(true, [saveButton, $('profile-cancel')]);
     setMessage($('profile-message'), 'جارٍ حفظ بياناتك...');
     try {
       const { data: cur, error: curError } = await db.auth.getUser();
       if (curError) throw curError;
       // ندمج مع البيانات الحالية فلا تضيع الصورة أو أي حقل آخر
-      const { data, error } = await db.auth.updateUser({ data: { ...(cur.user.user_metadata || {}), display_name: newName } });
+      const { data, error } = await db.auth.updateUser({
+        data: { ...(cur.user.user_metadata || {}), display_name: newName, full_name: newName },
+      });
       if (error) throw error;
+      const profileResult = await db.from('profiles').upsert({
+        id: cur.user.id,
+        email: cur.user.email,
+        phone: newPhone || null,
+      }, { onConflict: 'id' });
+      if (profileResult.error) throw profileResult.error;
       setEditing(false);
       showUser(data.user);
       setMessage($('profile-message'), 'تم حفظ بيانات حسابك.');
