@@ -19,7 +19,7 @@
   function card(s) {
     const pill = !s.last4 ? '<span class="ak-pill off">مش مضاف</span>' : s.enabled ? '<span class="ak-pill ok">مفعّل</span>' : '<span class="ak-pill warn">موقوف</span>';
     return `<div class="ak-card" data-slot="${esc(s.slot)}">
-      <div class="ak-head"><b>${esc(s.label)}</b><div class="ak-state">${pill}<span>${esc(SRC[s.source] || '')}</span>${s.last4 ? `<span dir="ltr">••••${esc(s.last4)}</span>` : ''}${s.updated_at ? `<span>آخر تعديل ${esc(fmt(s.updated_at))}</span>` : ''}</div></div>
+      <div class="ak-head"><b>${esc(String(s.label || '').replace(/API[-\s]?Football/gi, 'مصدر المباريات').replace(/SportSRC/gi, 'سبورت سورس'))}</b><div class="ak-state">${pill}<span>${esc(SRC[s.source] || '')}</span>${s.last4 ? `<span dir="ltr">••••${esc(s.last4)}</span>` : ''}${s.updated_at ? `<span>آخر تعديل ${esc(fmt(s.updated_at))}</span>` : ''}</div></div>
       ${s.last_error ? `<div class="ak-err">⚠️ آخر مشكلة: ${esc(s.last_error)} ${s.last_error_at ? `(${esc(fmt(s.last_error_at))})` : ''}</div>` : ''}
       <div class="ak-row"><input type="password" autocomplete="off" spellcheck="false" maxlength="200" placeholder="${s.last4 ? 'لصق مفتاح جديد للاستبدال' : 'الصق المفتاح هنا'}" data-in><button class="btn primary" type="button" data-save>حفظ</button></div>
       <div class="ak-acts"><button class="btn outline" type="button" data-test ${s.last4 ? '' : 'disabled'}>اختبار المفتاح</button>${s.source === 'db' ? `<button class="btn outline" type="button" data-toggle="${s.enabled ? 0 : 1}">${s.enabled ? 'إيقاف مؤقت' : 'تفعيل'}</button><button class="btn outline" type="button" data-clear>مسح</button>` : ''}</div>

@@ -1,11 +1,8 @@
 /* ===== لوحة الإدارة v41 — تصميم تطبيق: قائمة جانبية + شريط علوي ===== */
+/* v117: لوحة الإدارة بنفس باليت الموقع (من brand.css) — مفيش ألوان خاصة بيها */
 body.adm{
-  --bg:#f4f6fb;--panel:#fff;--panel2:#f1f4fa;--line:#e3e8f2;--text:#0f172a;--muted:#64748b;
-  --acc:#4f46e5;--on-acc:#fff;--side:#0f172a;--side2:#1b2540;--side-t:#cbd5e1;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;
+  --side:var(--bg2);--side2:var(--panel2);--side-t:var(--muted);--ok:var(--acc);--warn:var(--star);--bad:var(--live);
   background:var(--bg);color:var(--text);font-family:inherit
-}
-:root:not([data-theme="light"]) body.adm{
-  --bg:#0a0f1e;--panel:#121a30;--panel2:#18223d;--line:#243052;--text:#e8edf9;--muted:#94a3c4;--acc:#7c83ff;--on-acc:#0a0f1e;--side:#080c18;--side2:#141c35
 }
 body.adm #shared-header,body.adm #shared-footer{display:none!important}
 body.adm [hidden]{display:none!important}
@@ -22,7 +19,7 @@ body.adm [hidden]{display:none!important}
 .nav-label{font-size:11px;letter-spacing:.04em;color:#64748b;padding:14px 10px 6px;font-weight:800}
 body.adm .atab{width:100%;display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 12px;border:0;border-radius:12px;background:transparent;color:var(--side-t);font-weight:700;font-size:14.5px;text-align:start;position:relative;box-shadow:none;transform:none}
 body.adm .atab .ti{font-style:normal;width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:rgba(255,255,255,.06);font-size:15px}
-body.adm .atab:hover{background:var(--side2);color:#fff}
+body.adm .atab:hover{background:var(--side2);color:var(--text)}
 body.adm .atab.active{background:var(--side2);color:#fff;box-shadow:none}
 body.adm .atab.active::before{content:"";position:absolute;inset-inline-start:-14px;top:10px;bottom:10px;width:4px;border-radius:4px;background:var(--acc)}
 body.adm .atab.active .ti{background:var(--acc);color:#fff}
@@ -191,7 +188,7 @@ body.adm{--side-acc:#c6ff3d;--on-side-acc:#0a1400;font-family:'Norsal','Segoe UI
 /* الشريط الجانبي */
 .adm-side{background:radial-gradient(120% 40% at 100% 0,color-mix(in srgb,var(--side-acc) 14%,transparent),transparent 70%),var(--side);border-inline-end:1px solid rgba(255,255,255,.05)}
 .adm-brand{border-bottom-color:rgba(255,255,255,.07)}
-.adm-mark{background:linear-gradient(135deg,#d9ff6e,#2fa84f);color:#06120b;box-shadow:0 8px 22px -8px var(--side-acc)}
+.adm-mark{background:var(--brand);color:var(--on-acc);box-shadow:0 8px 22px -8px var(--side-acc)}
 .adm-brand small{color:#7f9487}
 .nav-label{color:color-mix(in srgb,var(--side-acc) 60%,#6b7f72);letter-spacing:.08em}
 body.adm .atab{color:var(--side-t);transition:background .15s,color .15s}
