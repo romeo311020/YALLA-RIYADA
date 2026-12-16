@@ -15,10 +15,10 @@
   <link rel="stylesheet" href="admin-movies.css">
   <link rel="stylesheet" href="admin-ticker.css">
   <link rel="stylesheet" href="admin-keys.css">
-  <link rel="stylesheet" href="admin-sources.css">
   <link rel="stylesheet" href="admin-coverage.css">
   <link rel="stylesheet" href="admin-picker.css">
 <link rel="stylesheet" href="brand.css?v=117">
+<link rel="stylesheet" href="admin-cc.css?v=119">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="يلا رياضة"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="robots" content="noindex,nofollow"></head>
 <body class="adm">
   <div id="shared-header"></div>
@@ -35,86 +35,70 @@
       <p id="admin-auth-message" class="note" role="status" aria-live="polite"></p>
     </section>
 
-    <div id="admin-workspace" class="adm-shell" hidden>
-      <aside class="adm-side" id="adm-side">
-        <div class="adm-brand"><span class="adm-mark">⚽</span><div><b>يلا رياضة</b><small>لوحة الإدارة</small></div></div>
-        <div class="admin-tabs" role="tablist" aria-label="أقسام اللوحة">
-        <span class="nav-label">الرئيسية</span>
-        <button type="button" class="atab active" role="tab" data-atab="overview" aria-selected="true"><i class="ti" aria-hidden="true">📊</i>نظرة عامة</button>
-        <button type="button" class="atab" role="tab" data-atab="stats" aria-selected="false"><i class="ti" aria-hidden="true">📈</i>الإحصائيات والتقارير</button>
-        <span class="nav-label">المباريات</span>
-        <button type="button" class="atab" role="tab" data-atab="important" aria-selected="false"><i class="ti" aria-hidden="true">⭐</i>المباريات المهمة</button>
-        <button type="button" class="atab" role="tab" data-atab="saved" aria-selected="false"><i class="ti" aria-hidden="true">💾</i>تعديل المباريات المحفوظة</button>
-        <button type="button" class="atab" role="tab" data-atab="apimatches" aria-selected="false"><i class="ti" aria-hidden="true">🛠️</i>تعديل مباراة من المصدر</button>
-        <button type="button" class="atab" role="tab" data-atab="coverage" aria-selected="false"><i class="ti" aria-hidden="true">🎯</i>تغطية المباريات</button>
-        <button type="button" class="atab" role="tab" data-atab="matches" aria-selected="false"><i class="ti" aria-hidden="true">⚽</i>مباريات يدوية</button>
-        <button type="button" class="atab" role="tab" data-atab="lineups" aria-selected="false"><i class="ti" aria-hidden="true">📋</i>التشكيلات والأحداث</button>
-        <span class="nav-label">البث والمشاهدة</span>
-        <button type="button" class="atab" role="tab" data-atab="streams" aria-selected="false"><i class="ti" aria-hidden="true">📺</i>البث والمشغّلات</button>
-        <span class="nav-label">إعدادات الكرة</span>
-        <button type="button" class="atab" role="tab" data-atab="leagues" aria-selected="false"><i class="ti" aria-hidden="true">🏆</i>ترتيب البطولات</button>
-        <button type="button" class="atab" role="tab" data-atab="teams" aria-selected="false"><i class="ti" aria-hidden="true">👕</i>الفرق المهمة</button>
-        <button type="button" class="atab" role="tab" data-atab="names" aria-selected="false"><i class="ti" aria-hidden="true">🔤</i>أسماء الفرق</button>
-        <span class="nav-label">الإشعارات</span>
-        <button type="button" class="atab" role="tab" data-atab="push" aria-selected="false"><i class="ti" aria-hidden="true">🔔</i>إرسال إشعار</button>
-        <button type="button" class="atab" role="tab" data-atab="pushtargets" aria-selected="false"><i class="ti" aria-hidden="true">🎯</i>فرق ولاعبو الإشعارات</button>
-        <span class="nav-label">المحتوى والمتجر</span>
-        <button type="button" class="atab" role="tab" data-atab="news" aria-selected="false"><i class="ti" aria-hidden="true">📰</i>الأخبار</button>
-        <button type="button" class="atab" role="tab" data-atab="ticker" aria-selected="false"><i class="ti" aria-hidden="true">🔴</i>الشريط العاجل</button>
-        <button type="button" class="atab" role="tab" data-atab="movies" aria-selected="false"><i class="ti" aria-hidden="true">🎬</i>الأفلام</button>
-        <button type="button" class="atab" role="tab" data-atab="transfers" aria-selected="false"><i class="ti" aria-hidden="true">🔄</i>الانتقالات</button>
-        <button type="button" class="atab" role="tab" data-atab="ads" aria-selected="false"><i class="ti" aria-hidden="true">📣</i>الإعلانات</button>
-        <button type="button" class="atab" role="tab" data-atab="store" aria-selected="false"><i class="ti" aria-hidden="true">🛍️</i>المتجر</button>
-        <button type="button" class="atab" role="tab" data-atab="orders" aria-selected="false"><i class="ti" aria-hidden="true">📦</i>الطلبات <b id="orders-badge" class="badge" hidden></b></button>
-        <span class="nav-label">النظام</span>
-        <button type="button" class="atab" role="tab" data-atab="users" aria-selected="false"><i class="ti" aria-hidden="true">👥</i>المستخدمون</button>
-        <button type="button" class="atab" role="tab" data-atab="keys" aria-selected="false"><i class="ti" aria-hidden="true">🔑</i>مفاتيح المصادر</button>
-        <button type="button" class="atab" role="tab" data-atab="audit" aria-selected="false"><i class="ti" aria-hidden="true">🧾</i>السجل</button>
-      </div>
+    <div id="admin-workspace" class="adm-shell cc" hidden>
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol><symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol><symbol id="i-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-6 4 12 2-6h6"/></symbol><symbol id="i-ball" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/></symbol><symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol><symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol><symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h7V3M8 21v-7h8v7"/></symbol><symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></symbol><symbol id="i-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 21h8"/></symbol><symbol id="i-shirt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3L3 6l2 4 3-1v12h8V9l3 1 2-4-5-3a4 4 0 0 1-8 0z"/></symbol><symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol><symbol id="i-type" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5h16v2M12 5v14M9 19h6"/></symbol><symbol id="i-news" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol><symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h13l-3-3M17 17H4l3 3"/></symbol><symbol id="i-mega" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v3l12 5V6zM15 8a4 4 0 0 1 0 8M6 14l1 6h3l-1-4"/></symbol><symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></symbol><symbol id="i-film" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol><symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></symbol><symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/></symbol><symbol id="i-user-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-bag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></symbol><symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/></symbol><symbol id="i-db" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol><symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></symbol><symbol id="i-log" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M9 8h3"/></symbol><symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.5-4M4 4v4h4M4 13a8 8 0 0 0 14.5 4M20 20v-4h-4"/></symbol><symbol id="i-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol><symbol id="i-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></symbol><symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></symbol><symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4 10-10"/></symbol></defs></svg>
+      <aside class="adm-side" id="adm-side" aria-label="القائمة الرئيسية">
+        <div class="adm-brand"><span class="adm-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 7l7 10v8h6v-8l7-10h-6l-4 6-4-6z" fill="currentColor"/></svg></span><div class="adm-brand-t"><b>YALLA RIYADA</b><small>SPORTS CONTROL CENTER</small></div></div>
+        <nav class="admin-tabs" role="tablist" aria-label="أقسام اللوحة"><div class="cc-grp"><span class="nav-label"><b>OVERVIEW</b><small>نظرة عامة</small></span><button type="button" class="atab active" role="tab" data-atab="overview" aria-selected="true" title="الرئيسية"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg><span class="atab-t">الرئيسية</span></button><button type="button" class="atab" role="tab" data-atab="stats" aria-selected="false" title="الإحصائيات والتقارير"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><span class="atab-t">الإحصائيات والتقارير</span></button><button type="button" class="atab" role="tab" data-atab="audit" aria-selected="false" title="سجل النشاط"><svg class="ic" aria-hidden="true"><use href="#i-log"/></svg><span class="atab-t">سجل النشاط</span></button></div><div class="cc-grp"><span class="nav-label"><b>SPORTS CENTER</b><small>المباريات والرياضة</small></span><button type="button" class="atab" role="tab" data-atab="live" aria-selected="false" title="المباريات المباشرة"><svg class="ic" aria-hidden="true"><use href="#i-pulse"/></svg><span class="atab-t">المباريات المباشرة</span></button><button type="button" class="atab" role="tab" data-atab="apimatches" aria-selected="false" title="إدارة المباريات"><svg class="ic" aria-hidden="true"><use href="#i-ball"/></svg><span class="atab-t">إدارة المباريات</span></button><button type="button" class="atab" role="tab" data-atab="saved" aria-selected="false" title="المباريات المعدّلة"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg><span class="atab-t">المباريات المعدّلة</span></button><button type="button" class="atab" role="tab" data-atab="matches" aria-selected="false" title="مباريات يدوية"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg><span class="atab-t">مباريات يدوية</span></button><button type="button" class="atab" role="tab" data-atab="important" aria-selected="false" title="المباريات المهمة"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg><span class="atab-t">المباريات المهمة</span></button><button type="button" class="atab" role="tab" data-atab="coverage" aria-selected="false" title="تغطية المباريات"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg><span class="atab-t">تغطية المباريات</span></button><button type="button" class="atab" role="tab" data-atab="lineups" aria-selected="false" title="التشكيلات والأحداث"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="atab-t">التشكيلات والأحداث</span></button><button type="button" class="atab" role="tab" data-atab="leagues" aria-selected="false" title="ترتيب البطولات"><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg><span class="atab-t">ترتيب البطولات</span></button><button type="button" class="atab" role="tab" data-atab="teams" aria-selected="false" title="الأندية والمنتخبات"><svg class="ic" aria-hidden="true"><use href="#i-shirt"/></svg><span class="atab-t">الأندية والمنتخبات</span></button><button type="button" class="atab" role="tab" data-atab="names" aria-selected="false" title="أسماء الفرق"><svg class="ic" aria-hidden="true"><use href="#i-type"/></svg><span class="atab-t">أسماء الفرق</span></button></div><div class="cc-grp"><span class="nav-label"><b>CONTENT STUDIO</b><small>المحتوى</small></span><button type="button" class="atab" role="tab" data-atab="news" aria-selected="false" title="الأخبار والمقالات"><svg class="ic" aria-hidden="true"><use href="#i-news"/></svg><span class="atab-t">الأخبار والمقالات</span></button><button type="button" class="atab" role="tab" data-atab="ticker" aria-selected="false" title="الأخبار العاجلة"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg><span class="atab-t">الأخبار العاجلة</span></button><button type="button" class="atab" role="tab" data-atab="transfers" aria-selected="false" title="الانتقالات"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg><span class="atab-t">الانتقالات</span></button><button type="button" class="atab" role="tab" data-atab="ads" aria-selected="false" title="الإعلانات"><svg class="ic" aria-hidden="true"><use href="#i-mega"/></svg><span class="atab-t">الإعلانات</span></button></div><div class="cc-grp"><span class="nav-label"><b>MEDIA CENTER</b><small>الوسائط</small></span><button type="button" class="atab" role="tab" data-atab="streams" aria-selected="false" title="روابط المشاهدة"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span class="atab-t">روابط المشاهدة</span></button><button type="button" class="atab" role="tab" data-atab="movies" aria-selected="false" title="الأفلام والفيديوهات"><svg class="ic" aria-hidden="true"><use href="#i-film"/></svg><span class="atab-t">الأفلام والفيديوهات</span></button></div><div class="cc-grp"><span class="nav-label"><b>COMMUNITY</b><small>المجتمع</small></span><button type="button" class="atab" role="tab" data-atab="users" aria-selected="false" title="المستخدمون"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span class="atab-t">المستخدمون</span></button><button type="button" class="atab" role="tab" data-atab="push" aria-selected="false" title="إرسال إشعار"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="atab-t">إرسال إشعار</span></button><button type="button" class="atab" role="tab" data-atab="pushtargets" aria-selected="false" title="فرق ولاعبو الإشعارات"><svg class="ic" aria-hidden="true"><use href="#i-user-target"/></svg><span class="atab-t">فرق ولاعبو الإشعارات</span></button></div><div class="cc-grp"><span class="nav-label"><b>STORE</b><small>المتجر</small></span><button type="button" class="atab" role="tab" data-atab="store" aria-selected="false" title="المتجر"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg><span class="atab-t">المتجر</span></button><button type="button" class="atab" role="tab" data-atab="orders" aria-selected="false" title="الطلبات"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg><span class="atab-t">الطلبات</span><b id="orders-badge" class="badge" hidden></b></button></div><div class="cc-grp"><span class="nav-label"><b>DATA MANAGEMENT</b><small>إدارة البيانات</small></span><button type="button" class="atab" role="tab" data-atab="sources" aria-selected="false" title="مصادر البيانات الرياضية"><svg class="ic" aria-hidden="true"><use href="#i-db"/></svg><span class="atab-t">مصادر البيانات الرياضية</span></button><button type="button" class="atab" role="tab" data-atab="keys" aria-selected="false" title="مفاتيح API"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg><span class="atab-t">مفاتيح API</span></button></div></nav>
         <div class="adm-side-foot">
-          <a class="adm-lnk" href="index.html" target="_blank" rel="noopener">↗ فتح الموقع</a>
-          <button type="button" class="adm-lnk" id="adm-theme">🌓 تبديل المظهر</button>
-          <button class="adm-lnk danger" id="admin-logout" type="button" hidden>⎋ تسجيل الخروج</button>
+          <a class="adm-lnk" href="matches.html" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-ext"/></svg><span class="atab-t">فتح الموقع</span></a>
+          <button type="button" class="adm-lnk" id="adm-collapse" aria-pressed="false" title="تصغير القائمة"><svg class="ic flip" aria-hidden="true"><use href="#i-chev"/></svg><span class="atab-t">تصغير القائمة</span></button>
+          <button class="adm-lnk danger" id="admin-logout" type="button" hidden><svg class="ic" aria-hidden="true"><use href="#i-out"/></svg><span class="atab-t">تسجيل الخروج</span></button>
         </div>
       </aside>
       <div class="adm-scrim" id="adm-scrim"></div>
       <div class="adm-main">
       <header class="adm-top">
-        <button type="button" class="adm-burger" id="adm-burger" aria-label="القائمة">☰</button>
-        <a class="adm-back" href="index.html" id="adm-back"><span aria-hidden="true">→</span> رجوع إلى الموقع</a>
-        <div class="adm-pt"><h1 id="adm-title">نظرة عامة</h1><p id="adm-desc"></p></div>
+        <button type="button" class="adm-burger" id="adm-burger" aria-label="القائمة"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button>
+        <div class="adm-pt"><h1 id="adm-title">الرئيسية</h1><p id="adm-desc"></p></div>
         <div class="admin-search" role="search">
-          <input id="admin-search" type="search" placeholder="ابحث في كل حاجة…  ( / )" autocomplete="off" aria-label="بحث">
+          <input id="admin-search" type="search" placeholder="ابحث في القسم الحالي…  ( / )" autocomplete="off" aria-label="بحث">
           <span id="admin-search-count" class="note" aria-live="polite"></span>
           <div id="gsearch" class="gsearch" hidden></div>
+        </div>
+        <div class="cc-tools">
+          <span class="cc-clock" id="cc-clock" aria-live="off"><b id="cc-time">--:--</b><small id="cc-date"></small></span>
+          <span class="cc-sys" id="cc-sys" title="حالة النظام"><i></i><em>جارٍ الفحص…</em></span>
+          <button type="button" class="cc-ib" id="cc-bell" title="طلبات جديدة" aria-label="طلبات جديدة" data-goto="orders"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><b id="cc-bell-n" hidden></b></button>
+          <button type="button" class="cc-ib" id="cc-refresh" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+          <span class="cc-me" id="cc-me" title="المسؤول"><i id="cc-me-i">؟</i><em id="cc-me-n"></em></span>
         </div>
       </header>
       <div class="adm-content">
 
-      <!-- نظرة عامة -->
+
+      <!-- الرئيسية: غرفة التحكم -->
       <section class="admin-pane" id="pane-overview" role="tabpanel">
-        <div class="pane-hint"><i aria-hidden="true">📊</i><p>هنا ملخص سريع لحالة الموقع، ومن الاختصارات تقدر تروح لأي مهمة يومية بضغطة واحدة.</p></div>
-        <div class="quick-actions" aria-label="اختصارات سريعة">
-          <button type="button" class="qa" data-goto="apimatches"><i>🛠️</i><b>تعديل مباراة</b><small>إضافة أو تأجيل أو تمييز مهمة</small></button>
-          <button type="button" class="qa" data-goto="saved"><i>💾</i><b>المباريات المحفوظة</b><small>عدّل اسم ونتيجة وموعد</small></button>
-          <button type="button" class="qa" data-goto="leagues"><i>🏆</i><b>ترتيب البطولات</b><small>اللي تظهر الأول</small></button>
-          <button type="button" class="qa" data-goto="news"><i>📰</i><b>خبر جديد</b><small>حصري على يلا رياضة</small></button>
-          <button type="button" class="qa" data-goto="streams"><i>📺</i><b>ربط مشغّل</b><small>زر شاهد للأعضاء</small></button>
-          <button type="button" class="qa" data-goto="orders"><i>📦</i><b>الطلبات</b><small>متابعة العملاء</small></button>
+        <div class="cc-ops" id="cc-ops" aria-label="العمليات المباشرة"></div>
+        <div class="cc-grid">
+          <section class="cc-card cc-live" aria-labelledby="cc-live-h">
+            <header><div><span class="cc-eyebrow">LIVE MATCH MONITOR</span><h2 id="cc-live-h">متابعة المباريات الجارية</h2></div><button type="button" class="cc-link" data-goto="live">كل المباريات <svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></button></header>
+            <div id="cc-live-list" class="cc-list"></div>
+          </section>
+          <section class="cc-card cc-health" aria-labelledby="cc-health-h">
+            <header><div><span class="cc-eyebrow">SYSTEM HEALTH</span><h2 id="cc-health-h">صحة النظام</h2></div><button type="button" class="cc-link" data-goto="sources">مصادر البيانات <svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></button></header>
+            <ul id="cc-health" class="cc-health-l"></ul>
+          </section>
+          <section class="cc-card cc-act" aria-labelledby="cc-act-h">
+            <header><div><span class="cc-eyebrow">RECENT ACTIVITY</span><h2 id="cc-act-h">آخر العمليات الإدارية</h2></div><button type="button" class="cc-link" data-goto="audit">السجل الكامل <svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></button></header>
+            <ol id="cc-activity" class="cc-feed"></ol>
+          </section>
+          <section class="cc-card cc-an" aria-labelledby="cc-an-h">
+            <header><div><span class="cc-eyebrow">ANALYTICS</span><h2 id="cc-an-h">نشاط المنصة (آخر 14 يوم)</h2></div></header>
+            <div id="cc-an" class="cc-charts"></div>
+          </section>
         </div>
-        <div class="panel admin-section hl-panel">
-          <div class="admin-section-heading"><div><h2>صحة المصادر</h2></div><button type="button" class="btn outline" id="hl-refresh">↻ فحص الآن</button></div>
-          <ul class="hl-list" id="hl-list"><li class="hl"><i></i><div><b>جارٍ الفحص…</b></div></li></ul>
-          <div class="admin-section-heading" style="margin-top:22px"><div><h2>كتالوج البطولات والفرق</h2></div><button type="button" class="btn primary" id="cat-sync">مزامنة من مصدر المباريات</button></div>
-          <p class="pane-hint">بيجيب البطولات المهمة (بترتيب الجمهور المصري) وكل الفرق المشاركة فيها بالشعارات، ويحطها في قوائم «تابع فريقك». بياخد حوالي 25 طلب من حصة المصدر، ومحتاج تشغّله مرة كل موسم.</p>
-          <p class="note" id="cat-msg" role="status" aria-live="polite"></p>
-          <p class="note">الفحص بيحصل أول ما تفتح الصفحة. لو المصدر واقف، الموقع بيعرض المباريات المحفوظة ثم سبورت سورس تلقائيًا.</p>
-        </div>
-        <div class="stat-cards" id="overview-cards"></div>
-        <div class="panel">
-          <h2>حالة الموقع</h2>
-          <ul class="checklist" id="overview-status"></ul>
-        </div>
+      </section>
+
+      <!-- المباريات المباشرة -->
+      <section class="admin-pane" id="pane-live" role="tabpanel" hidden>
+        <section class="cc-card">
+          <header><div><span class="cc-eyebrow">LIVE OPERATIONS</span><h2>مباريات اليوم</h2></div>
+            <div class="cc-seg" id="lv-seg" role="group" aria-label="تصفية"><button type="button" data-f="live" class="on">مباشرة</button><button type="button" data-f="up">قادمة</button><button type="button" data-f="fin">منتهية</button><button type="button" data-f="all">الكل</button></div></header>
+          <div class="cc-filters"><input id="lv-q" type="search" placeholder="ابحث بفريق أو بطولة…" aria-label="بحث"><select id="lv-day" aria-label="اليوم"><option value="-1">أمس</option><option value="0" selected>اليوم</option><option value="1">غدًا</option></select></div>
+          <div id="lv-list" class="cc-list"></div>
+          <p class="note" id="lv-note"></p>
+        </section>
       </section>
 
       <!-- الإحصائيات والتقارير -->
@@ -514,23 +498,7 @@
           </div>
           <div id="wa-list" class="wa-grid"><p class="note">جارٍ التحميل…</p></div>
         </div>
-        <div class="panel admin-section" id="src-admin">
-          <div class="admin-section-heading">
-            <div><span class="tag">المصدر 2</span><h2>سبورت سورس — بث تلقائي</h2></div>
-            <p class="note">لما تفعّله، أي مباراة ليها بث عند سبورت سورس بيظهر لها زر المشاهدة تلقائيًا (للمباريات اللي لسه ما خلصتش). روابطك من المصدر الأول بتيجي دايمًا قبله.</p>
-          </div>
-          <div class="form-stack admin-form">
-            <label class="switch-row"><span><strong>تفعيل سبورت سورس</strong><small id="src-status">جارٍ التحقق…</small></span><input type="checkbox" id="src-on" role="switch"><i class="switch" aria-hidden="true"></i></label>
-            <details class="adv"><summary>أدوات الاختبار</summary>
-              <div class="row-actions"><button class="btn ghost" type="button" id="src-test-a">حالة الحساب والحد اليومي</button><button class="btn ghost" type="button" id="src-test-m">مباريات اليوم</button><button class="btn ghost" type="button" id="src-test-d">جرّب بث مباراة</button>
-              <button type="button" id="src-test-f" class="btn ghost">جرّب المصدر الاحتياطي (قائمة اليوم)</button></div>
-              <div class="src-tm"><b>اختبار مطابقة مباراة معيّنة</b><p class="note">اكتب اسم الفريقين زي ما بيظهروا في الموقع (بالإنجليزي) والتاريخ — هيوريك هل سبورت سورس لقاها وفيها بث.</p><div class="src-tm-row"><input id="src-th" placeholder="الفريق الأول مثال: Al Ahly" dir="ltr"><input id="src-ta" placeholder="الفريق الثاني مثال: Pyramids" dir="ltr"><input id="src-td" type="date"></div><button type="button" id="src-test-x" class="btn ghost">اختبر المطابقة</button></div>
-              <div id="src-srcs" class="pv-list"></div>
-              <div class="pv" id="pv-src" hidden></div>
-              <pre id="src-out" dir="ltr" hidden></pre>
-            </details>
-          </div>
-        </div>
+        <p class="note">بث سبورت سورس التلقائي وإعداداته في «مصادر البيانات الرياضية».</p>
         <details class="panel admin-section legacy"><summary><b>النظام القديم</b> — رابط واحد لكل مباراة (للتوافق فقط)</summary>
           <div class="admin-section-heading">
             <div><span class="tag">قديم</span><h2>ربط مشغّل بمباراة</h2></div>
@@ -687,57 +655,94 @@
       </section>
       <section class="admin-pane" id="pane-keys" role="tabpanel" hidden>
         <div class="panel ds-admin">
-          <h2>مصادر البيانات (المصدر)</h2>
-          <p class="note">من هنا بتتحكم في كل المصدرs اللي الموقع بيستخدمها: مباريات، وذكاء اصطناعي. المفاتيح بتتخزّن على السيرفر ومش بترجع للمتصفح أبدًا (بتشوف آخر 4 حروف بس).</p>
-          <div class="ds-status" id="ds-status" aria-live="polite"></div>
-          <div class="ds-tabs" role="tablist" aria-label="أقسام مصادر البيانات">
-            <button type="button" class="on" data-ds="matches">⚽ مفاتيح المباريات</button>
-            <button type="button" data-ds="custom">🔌 مصادر إضافية</button>
-            <button type="button" data-ds="filter">🧹 فلترة المباريات</button>
-            <button type="button" data-ds="ai">🤖 الذكاء الاصطناعي</button>
-          </div>
-
-          <div class="ds-pane" data-p="matches">
-            <div class="ds-help"><b>إيه ده؟</b> المفاتيح الأساسية للمباريات. لو الأساسي خلصت حصته، الموقع بيجرّب الاحتياطي تلقائي، وبعدها المصادر الإضافية، وآخرها سبورت سورس.</div>
-            <p class="note" id="ak-sql" hidden>⚠️ لازم تشغّل ملف <b>supabase-api-keys.sql</b> في Supabase الأول.</p>
-            <div id="ak-list" class="ak-list"><p class="note">جارٍ التحميل…</p></div>
-          </div>
-
-          <div class="ds-pane" data-p="custom" hidden>
-            <div class="ds-help"><b>إزاي تضيف مصدر؟</b><ol><li>دوس «+ إضافة مصدر» واختار <b>القالب</b> (هايلايتلي أو مصدر المباريات أو football-data.org)، أو «مخصّص» لأي مصدر تاني.</li><li>الصق مفتاح المصدر وسيب «مفعّل» متعلّم.</li><li>دوس «حفظ» وبعدها «اختبار»: هتشوف كام مباراة رجعت وأمثلة منها.</li></ol>محتاج تغيّر المصدر؟ عدّل الأولوية أو وقّفه من غير ما تمسح حاجة. المصدر مش لازم يبقى نفس المصدر: كل مصدر بيتحوّل لنفس الشكل تلقائيًا.</div>
-            <fieldset class="ds-primary"><legend>مين المصدر الأول للمباريات؟</legend>
-              <label><input type="radio" name="ds-primary" value="api" checked> مصدر المباريات الأساسي (وبعده مصادري الإضافية لو خلص)</label>
-              <label><input type="radio" name="ds-primary" value="extra"> مصادري الإضافية الأول (وبعدها مصدر المباريات لو فشلت)</label>
-            </fieldset>
-            <div id="sx-list" class="sx-list"><p class="note">جارٍ التحميل…</p></div>
-            <div class="ak-acts"><button class="btn outline" type="button" id="sx-add">+ إضافة مصدر</button></div>
-            <p class="note" id="sx-sr"></p>
-          </div>
-
-          <div class="ds-pane" data-p="filter" hidden>
-            <div class="ds-help"><b>إيه ده؟</b> بيتحكم في المباريات اللي بتظهر لما المصدر الاحتياطي يشتغل (مصادرك الإضافية وسبورت سورس). عشان متشوفش بطولات مجهولة. ترتيب بطولات مصدر المباريات الأساسي بيتعدّل من تبويب «ترتيب البطولات».</div>
-            <div class="sx-filter">
-              <label>الوضع<select id="sx-mode">
-                <option value="major">الكبار بس (الافتراضي): الدوريات والكؤوس المعروفة + مباريات الفرق المشهورة</option>
-                <option value="clean">نضيف: كل حاجة ما عدا السيدات والشباب والاحتياطي والدرجات الأدنى</option>
-                <option value="all">الكل من غير أي فلترة</option></select></label>
-              <div class="sx-two">
-                <label>إخفاء بطولات (سطر لكل اسم، جزء من الاسم يكفي)<textarea id="sx-hide" dir="ltr" placeholder="Friendly&#10;Welsh"></textarea></label>
-                <label>تثبيت بطولات في الأول بالترتيب<textarea id="sx-pin" dir="ltr" placeholder="Egypt&#10;Champions League"></textarea></label>
-              </div>
-              <div class="ak-acts"><button class="btn primary" type="button" id="sx-fsave">حفظ الفلترة</button></div>
-              <p class="note">التغيير بيظهر في الموقع بعد دقايق (كاش).</p>
-            </div>
-          </div>
-
-          <div class="ds-pane" data-p="ai" hidden>
-            <div class="ds-help"><b>المساعد الذكي</b> بيشتغل بمفتاح Gemini. بيجاوب من بيانات الموقع (مباريات، ترتيب، هدافين)، ولأي سؤال عام أو حديث بيبحث على الويب ويذكر المصادر. لو فشل البحث الذكي بيرجع لعناوين أخبار جوجل وويكيبيديا.<ul><li>الاختبار هنا بيعمل طلب حقيقي لـ Gemini.</li><li>لو ظهر «آخر مشكلة» فيها <b>web:</b> يبقى بحث الويب هو اللي فيه مشكلة (غالبًا حصة البحث خلصت).</li></ul></div>
-            <div id="ak-ai" class="ak-list"></div>
-          </div>
+          <h2>مفاتيح API</h2>
+          <p class="note">المفاتيح بتتخزّن على السيرفر ومش بترجع للمتصفح أبدًا (بتشوف آخر 4 حروف بس). المصادر الرياضية المعتمدة: SportSRC و SportAPI.ai.</p>
+          <p class="note" id="ak-sql" hidden>⚠️ لازم تشغّل ملف <b>supabase-api-keys.sql</b> في Supabase الأول.</p>
+          <h3 class="admin-list-title">مصادر البيانات الرياضية</h3>
+          <div id="ak-list" class="ak-list"><p class="note">جارٍ التحميل…</p></div>
+          <h3 class="admin-list-title">الذكاء الاصطناعي</h3>
+          <div id="ak-ai" class="ak-list"></div>
           <p class="note" id="ak-msg" role="status"></p>
-          <p class="note" id="sx-msg" role="status"></p>
         </div>
       </section>
+
+      <!-- مصادر البيانات الرياضية -->
+      <section class="admin-pane" id="pane-sources" role="tabpanel" hidden>
+        <div class="cc-note"><b>SPORTS DATA SOURCES</b><span>مصدران فقط معتمدان: SportSRC و SportAPI.ai. الحالة هنا تظهر من اختبار فعلي، ولا تُعرض أي خدمة كأنها تعمل قبل اختبارها.</span></div>
+        <div class="cc-src-grid">
+          <article class="cc-card cc-src" id="cs-sportsrc">
+            <header><div><span class="cc-eyebrow">SOURCE 01</span><h2>SportSRC</h2></div><span class="cc-pill" id="cs-sr-pill" data-s="unk">لم يُفحص</span></header>
+            <dl class="cc-kv">
+              <div><dt>المفتاح</dt><dd id="cs-sr-key">—</dd></div>
+              <div><dt>التفعيل</dt><dd id="cs-sr-on">—</dd></div>
+              <div><dt>الحد اليومي المتبقي</dt><dd id="cs-sr-rem" dir="ltr">—</dd></div>
+              <div><dt>آخر فحص</dt><dd id="cs-sr-at">—</dd></div>
+            </dl>
+            <p class="cc-msg" id="cs-sr-msg" role="status"></p>
+            <div class="cc-acts"><button type="button" class="btn primary" id="cs-sr-test"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg> اختبار الاتصال</button><button type="button" class="btn outline" data-goto="keys">إدارة المفتاح</button></div>
+            <p class="note">يخدم حاليًا: قائمة المباريات الاحتياطية وروابط البث التلقائي.</p>
+          </article>
+          <article class="cc-card cc-src" id="cs-sportapi">
+            <header><div><span class="cc-eyebrow">SOURCE 02</span><h2>SportAPI.ai</h2></div><span class="cc-pill" data-s="off">غير مربوط</span></header>
+            <dl class="cc-kv">
+              <div><dt>المفتاح</dt><dd>—</dd></div>
+              <div><dt>التفعيل</dt><dd>—</dd></div>
+              <div><dt>الحد اليومي المتبقي</dt><dd>—</dd></div>
+              <div><dt>آخر فحص</dt><dd>—</dd></div>
+            </dl>
+            <p class="cc-msg warn">لم يتم ربطه بعد: توثيق الـ API (sportapi.ai/docs) لم يكن متاحًا أثناء البناء، ولن نخمّن مسارات أو بيانات. يُربط فور توفّر التوثيق.</p>
+            <div class="cc-acts"><button type="button" class="btn primary" disabled>اختبار الاتصال</button></div>
+          </article>
+        </div>
+
+        <section class="cc-card">
+          <header><div><span class="cc-eyebrow">RESPONSIBLE SOURCE</span><h2>المصدر المسؤول لكل نوع بيانات</h2></div></header>
+          <p class="note">الاختيار متاح بين SportSRC و SportAPI.ai فقط. التبديل مقفل الآن لأن المصدر الثاني غير مربوط؛ العمود الأيمن يوضح المصدر الفعلي حاليًا بدون تجميل.</p>
+          <div class="cc-tbl" role="table">
+            <div class="cc-tr h" role="row"><span>نوع البيانات</span><span>المصدر المسؤول</span><span>المصدر الفعلي حاليًا</span></div>
+            <div class="cc-tr" role="row"><span>جدول المباريات</span><select disabled aria-label="مصدر جدول المباريات"><option>SportSRC</option><option>SportAPI.ai</option></select><span class="cc-mut">المصدر القديم (قيد الاستبدال) ثم SportSRC احتياطيًا</span></div>
+            <div class="cc-tr" role="row"><span>النتائج المباشرة</span><select disabled aria-label="مصدر النتائج المباشرة"><option>SportSRC</option><option>SportAPI.ai</option></select><span class="cc-mut">المصدر القديم (قيد الاستبدال)</span></div>
+            <div class="cc-tr" role="row"><span>روابط البث</span><select disabled aria-label="مصدر البث"><option>SportSRC</option><option>SportAPI.ai</option></select><span>SportSRC + روابطك اليدوية</span></div>
+            <div class="cc-tr" role="row"><span>التشكيلات والأحداث</span><select disabled aria-label="مصدر التشكيلات"><option>SportSRC</option><option>SportAPI.ai</option></select><span class="cc-mut">المصدر القديم (قيد الاستبدال)</span></div>
+            <div class="cc-tr" role="row"><span>الترتيب والهدافون</span><select disabled aria-label="مصدر الترتيب"><option>SportSRC</option><option>SportAPI.ai</option></select><span class="cc-mut">المصدر القديم (قيد الاستبدال)</span></div>
+          </div>
+        </section>
+
+        <div class="panel admin-section" id="src-admin">
+          <div class="admin-section-heading">
+            <div><span class="tag">SportSRC</span><h2>التفعيل وأدوات الاختبار</h2></div>
+            <p class="note">لما تفعّله، أي مباراة ليها بث عند سبورت سورس بيظهر لها زر المشاهدة تلقائيًا (للمباريات اللي لسه ما خلصتش). روابطك من المصدر الأول بتيجي دايمًا قبله.</p>
+          </div>
+          <div class="form-stack admin-form">
+            <label class="switch-row"><span><strong>تفعيل سبورت سورس</strong><small id="src-status">جارٍ التحقق…</small></span><input type="checkbox" id="src-on" role="switch"><i class="switch" aria-hidden="true"></i></label>
+            <details class="adv"><summary>أدوات الاختبار</summary>
+              <div class="row-actions"><button class="btn ghost" type="button" id="src-test-a">حالة الحساب والحد اليومي</button><button class="btn ghost" type="button" id="src-test-m">مباريات اليوم</button><button class="btn ghost" type="button" id="src-test-d">جرّب بث مباراة</button>
+              <button type="button" id="src-test-f" class="btn ghost">جرّب المصدر الاحتياطي (قائمة اليوم)</button></div>
+              <div class="src-tm"><b>اختبار مطابقة مباراة معيّنة</b><p class="note">اكتب اسم الفريقين زي ما بيظهروا في الموقع (بالإنجليزي) والتاريخ — هيوريك هل سبورت سورس لقاها وفيها بث.</p><div class="src-tm-row"><input id="src-th" placeholder="الفريق الأول مثال: Al Ahly" dir="ltr"><input id="src-ta" placeholder="الفريق الثاني مثال: Pyramids" dir="ltr"><input id="src-td" type="date"></div><button type="button" id="src-test-x" class="btn ghost">اختبر المطابقة</button></div>
+              <div id="src-srcs" class="pv-list"></div>
+              <div class="pv" id="pv-src" hidden></div>
+              <pre id="src-out" dir="ltr" hidden></pre>
+            </details>
+          </div>
+        </div>
+
+        <section class="cc-card">
+          <header><div><span class="cc-eyebrow">FILTER</span><h2>فلترة المباريات القادمة من المصدر الاحتياطي</h2></div></header>
+          <div class="sx-filter">
+            <label>الوضع<select id="sx-mode">
+              <option value="major">الكبار بس (الافتراضي): الدوريات والكؤوس المعروفة + مباريات الفرق المشهورة</option>
+              <option value="clean">نضيف: كل حاجة ما عدا السيدات والشباب والاحتياطي والدرجات الأدنى</option>
+              <option value="all">الكل من غير أي فلترة</option></select></label>
+            <div class="sx-two">
+              <label>إخفاء بطولات (سطر لكل اسم)<textarea id="sx-hide" dir="ltr" placeholder="Friendly&#10;Welsh"></textarea></label>
+              <label>تثبيت بطولات في الأول بالترتيب<textarea id="sx-pin" dir="ltr" placeholder="Egypt&#10;Champions League"></textarea></label>
+            </div>
+            <div class="ak-acts"><button class="btn primary" type="button" id="sx-fsave">حفظ الفلترة</button></div>
+            <p class="note" id="sx-msg" role="status">التغيير بيظهر في الموقع بعد دقايق (كاش).</p>
+          </div>
+        </section>
+      </section>
+
       <section class="admin-pane" id="pane-ticker" role="tabpanel" hidden>
         <div class="panel tk-admin">
           <h2>الشريط العاجل</h2>
@@ -800,7 +805,7 @@
         <div class="panel admin-section">
           <div class="admin-section-heading">
             <div><span class="tag">الأخبار</span><h2>أخبار تكتبها بنفسك</h2></div>
-            <p class="note">تظهر في أعلى صفحة الأخبار قبل أخبار GNews.</p>
+            <p class="note">تظهر في أعلى صفحة الأخبار قبل الأخبار التلقائية.</p>
           </div>
           <form id="news-form" class="form-stack admin-form">
             <input id="news-edit-id" type="hidden">
@@ -908,6 +913,7 @@
   <script src="supabase-config.js"></script>
   <script src="supabase-client.js"></script>
   <script src="names-ar.js"></script>
+  <script src="admin-cc.js?v=119"></script>
   <script src="richtext.js"></script>
   <script src="supabase-admin.js"></script>
   <script src="admin-movies.js"></script>
