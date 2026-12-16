@@ -1,6 +1,6 @@
 'use strict';
 /* يلا رياضة — أدوات مشتركة لدوال الـSEO (تشتغل على Vercel Serverless).
-   كل البيانات حقيقية من نفس مصادر الموقع (دالة Supabase football-matches وجدول news). مفيش بيانات مخترعة. */
+   كل البيانات حقيقية من نفس مصادر الموقع (دالة Supabase sports-data وجدول news). مفيش بيانات مخترعة. */
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -81,7 +81,7 @@ const tn = (n) => names().team(String(n || ''));
 const ln = (n) => names().league(String(n || ''));
 
 /* ---------- المباريات ---------- */
-const fixturesOf = (date) => cached('fx:' + date, 5 * 60e3, async () => { const j = await fnCall('football-matches', { action: 'fixtures', sport: 'football', date }); return Array.isArray(j.fixtures) ? j.fixtures : []; });
+const fixturesOf = (date) => cached('fx:' + date, 5 * 60e3, async () => { const j = await fnCall('sports-data', { action: 'fixtures', sport: 'football', date }); return Array.isArray(j.fixtures) ? j.fixtures : []; });
 
 const findFixture = async (id, dayHint) => {
   const days = [...new Set([Number.isFinite(dayHint) ? dayHint : 0, 0, -1, 1])];
