@@ -415,7 +415,7 @@
     const lineups = res.lineups || [];
     const home = lineups.find((l) => l.team_id === m.home_id);
     const away = lineups.find((l) => l.team_id === m.away_id);
-    if (!home || !away || !home.start.length || !away.start.length) return emptyMsg('التشكيلة لم تُعلن بعد، وتظهر عادةً قبل المباراة بحوالي ساعة.');
+    if (!home || !away || !home.start.length || !away.start.length) return emptyMsg(m.status === 'finished' ? 'التشكيلة غير متوفرة لهذه المباراة في المصدر.' : 'التشكيلة لم تُعلن بعد، وتظهر عادةً قبل المباراة بحوالي ساعة.');
     const gridOk = [...home.start, ...away.start].every((p) => /^\d+:\d+$/.test(String(p.grid || '')));
     const H = tn(m.home_team); const A = tn(m.away_team);
     const pitch = gridOk
