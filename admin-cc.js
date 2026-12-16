@@ -50,8 +50,10 @@
     Promise.resolve((jobs[t] || loadDashboard)(true)).finally(() => b && b.classList.remove('spin'));
   }
 
-  /* ---------- جلب المباريات (المصدر المعتمد حاليًا للقائمة) ---------- */
+  /* ---------- جلب المباريات: sports-data (المصدر المسؤول) ثم المصدر القديم الانتقالي إن لم تُنشر الدالة أو لا يوجد مفتاح ---------- */
+  let sdErr = '';
   async function fixtures(date) {
+    try { const r = await tmo(fn('sports-data', { action: 'fixtures', date })); if (r && Array.isArray(r.data)) return { list: r.data, from: r.source || 'sports-data', via: 'sports-data' }; } catch (e) { if (!/غير منشورة|مفتاح المصدر|not.*found/i.test(e.message)) sdErr = e.message; }
     let first = null; let err = null;
     try { first = await tmo(fn('football-matches', { action: 'fixtures', sport: 'football', date })); } catch (e) { err = e; }
     if (first && Array.isArray(first.fixtures) && first.fixtures.length) return { list: first.fixtures, from: 'legacy' };
@@ -93,7 +95,7 @@
     const ob = $('orders-badge'); if (ob) { ob.hidden = !orders; ob.textContent = orders || ''; }
     ops.innerHTML = [
       tile('مباريات مباشرة الآن', fx.error ? '—' : nf.format(live.length), fx.error ? 'تعذّر جلب المباريات' : (live.length ? 'جارية حاليًا' : 'لا توجد مباراة جارية'), live.length ? 'live' : ''),
-      tile('مباريات اليوم', fx.error ? '—' : nf.format(list.length), 'من المصدر المعتمد'),
+      tile('مباريات اليوم', fx.error ? '—' : nf.format(list.length), fx.via === 'sports-data' ? 'من المصدر المسؤول' : 'من المصدر الانتقالي'),
       tile('بطولات اليوم', fx.error ? '—' : nf.format(leagues), 'بطولة بها مباريات'),
       tile('الأخبار المنشورة', v(news), 'إجمالي الأخبار'),
       tile('طلبات جديدة', v(orders), orders ? 'بانتظار المراجعة' : 'لا توجد طلبات جديدة', orders ? 'warn' : ''),
@@ -153,7 +155,11 @@
         else add('bad', 'SportSRC', `رد المصدر برمز ${acc.status}`);
       }
     } catch (e) { add('bad', 'SportSRC', e.message); }
-    add('unk', 'SportAPI.ai', 'غير مربوط — لم يُختبر.');
+    try {
+      const sa = await tmo(fn('sports-data', { action: 'test', source: 'sportapi' }), 12000);
+      if (sa.ok) add('ok', 'SportAPI.ai', `نجح الاختبار — ${nf.format(sa.count ?? 0)} مباراة اليوم — المتبقي: ${sa.remaining ?? '—'} من ${sa.limit ?? '—'}`);
+      else add(/غير مضاف/.test(sa.error || '') ? 'unk' : 'bad', 'SportAPI.ai', sa.error || 'فشل الاختبار');
+    } catch (e) { add('unk', 'SportAPI.ai', /غير منشورة/.test(e.message) ? 'دالة sports-data غير منشورة بعد — لم يُختبر.' : e.message); }
     // مصدر المباريات الحالي
     if (fx) { if (fx.error) add('bad', 'مصدر جدول المباريات الحالي (انتقالي)', fx.error); else add(fx.list.length ? 'ok' : 'warn', 'مصدر جدول المباريات الحالي (انتقالي)', fx.list.length ? `${nf.format(fx.list.length)} مباراة اليوم${fx.from === 'sportsrc' ? ' (من SportSRC)' : ''}` : 'رد فارغ لليوم.'); }
     // نسخة احتياطية
@@ -168,7 +174,7 @@
   async function loadLive() {
     const host = $('lv-list'); if (!host) return; host.innerHTML = '<p class="note">جارٍ التحميل…</p>';
     const off = Number($('lv-day').value) || 0; const r = await fixtures(cairo(off));
-    lv.list = r.list; lv.from = r.from; lv.err = r.error; paintLive();
+    lv.list = r.list; lv.from = r.from; lv.via = r.via; lv.err = r.error; paintLive();
   }
   function paintLive() {
     const host = $('lv-list'); const q = ($('lv-q').value || '').trim().toLowerCase();
@@ -176,7 +182,7 @@
     const pick = { live: (x) => x.status === 'live', up: (x) => x.status === 'scheduled', fin: (x) => x.status === 'finished', all: () => true }[lv.f];
     const rows = lv.list.filter(pick).filter((x) => { if (!q) return true; const n = names(x); return `${n.h} ${n.a} ${lg(x)} ${x.home_team} ${x.away_team}`.toLowerCase().includes(q); });
     host.innerHTML = rows.length ? rows.map(row).join('') : `<p class="cc-empty">${lv.f === 'live' ? 'لا توجد مباريات جارية الآن.' : 'لا توجد مباريات مطابقة.'}</p>`;
-    $('lv-note').textContent = lv.from === 'sportsrc' ? 'المصدر: SportSRC (قائمة احتياطية).' : lv.from ? 'المصدر: مصدر المباريات الحالي (انتقالي لحين ربط المصدر الجديد). قد تتأخر النتائج دقائق بسبب الكاش.' : '';
+    $('lv-note').textContent = lv.via === 'sports-data' ? `المصدر المسؤول: ${lv.from === 'sportapi' ? 'SportAPI.ai' : 'SportSRC'}. الكاش 30 ثانية للمباريات المباشرة.` : lv.from === 'sportsrc' ? 'المصدر: SportSRC (قائمة احتياطية).' : lv.from ? 'المصدر: المصدر القديم (انتقالي): دالة sports-data غير منشورة أو لا يوجد مفتاح.' : '';
   }
   document.addEventListener('click', (e) => { const b = e.target.closest('#lv-seg [data-f]'); if (!b) return; lv.f = b.dataset.f; document.querySelectorAll('#lv-seg [data-f]').forEach((x) => x.classList.toggle('on', x === b)); paintLive(); });
   document.addEventListener('input', (e) => { if (e.target.id === 'lv-q') paintLive(); });
@@ -198,8 +204,42 @@
       else { pill('cs-sr-pill', 'bad', 'فشل'); set('cs-sr-msg', `رد المصدر برمز ${acc.status}.`); }
     } catch (e) { pill('cs-sr-pill', 'bad', 'فشل'); set('cs-sr-msg', e.message); set('cs-sr-at', at); }
   }
-  document.addEventListener('click', (e) => { if (e.target.closest('#cs-sr-test')) testSportsrc(); });
-  async function loadSources() { if (window.__srcLoad) window.__srcLoad(); if (window.yrSourcesFilter) window.yrSourcesFilter.load(); return testSportsrc(); }
+  async function testSportapi() {
+    const set = (k, v) => { const e = $(k); if (e) e.textContent = v; };
+    pill('cs-sa-pill', 'unk', 'جارٍ الفحص…'); set('cs-sa-msg', '');
+    const at = new Date().toLocaleTimeString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' });
+    try {
+      const r = await tmo(fn('sports-data', { action: 'test', source: 'sportapi' }), 15000); set('cs-sa-at', at);
+      if (r.ok) { set('cs-sa-key', 'مضاف'); set('cs-sa-n', String(r.count ?? 0)); set('cs-sa-rem', `${r.remaining ?? '—'} / ${r.limit ?? '—'}`); pill('cs-sa-pill', 'ok', 'متصل'); set('cs-sa-msg', 'نجح الاختبار الفعلي (جلب مباريات اليوم).'); }
+      else { set('cs-sa-key', /غير مضاف/.test(r.error || '') ? 'غير مضاف' : 'مضاف'); pill('cs-sa-pill', 'bad', 'فشل'); set('cs-sa-msg', r.error || 'فشل الاختبار'); }
+    } catch (e) { pill('cs-sa-pill', 'bad', 'فشل'); set('cs-sa-msg', /غير منشورة/.test(e.message) ? 'دالة sports-data غير منشورة في Supabase بعد.' : e.message); set('cs-sa-at', at); }
+  }
+  let cfg = null;
+  async function loadCfg() {
+    const msg = $('cs-cfg-msg');
+    try {
+      cfg = await tmo(fn('sports-data', { action: 'config_get' }));
+      document.querySelectorAll('#cs-matrix select[data-kind]').forEach((sel) => {
+        const k = sel.dataset.kind;
+        [...sel.options].forEach((o) => { o.disabled = !cfg.caps[o.value].includes(k) || !cfg.keys[o.value]; o.textContent = (o.value === 'sportapi' ? 'SportAPI.ai' : 'SportSRC') + (!cfg.keys[o.value] ? ' (بلا مفتاح)' : cfg.premium[o.value].includes(k) ? ' (خطة مدفوعة)' : ''); });
+        sel.value = cfg.config[k]; sel.disabled = false; sel.style.opacity = 1;
+      });
+      msg.textContent = ''; $('cs-save').disabled = false;
+    } catch (e) {
+      document.querySelectorAll('#cs-matrix select[data-kind]').forEach((s) => { s.disabled = true; s.style.opacity = .6; });
+      $('cs-save').disabled = true; msg.textContent = /غير منشورة/.test(e.message) ? 'دالة sports-data غير منشورة في Supabase بعد، لذلك الاختيار مقفول.' : e.message;
+    }
+  }
+  document.addEventListener('click', async (e) => {
+    if (e.target.closest('#cs-sr-test')) testSportsrc();
+    if (e.target.closest('#cs-sa-test')) testSportapi();
+    const sv = e.target.closest('#cs-save'); if (!sv) return;
+    const body = {}; document.querySelectorAll('#cs-matrix select[data-kind]').forEach((s) => { body[s.dataset.kind] = s.value; });
+    sv.disabled = true; const msg = $('cs-cfg-msg');
+    try { await fn('sports-data', { action: 'config_set', config: body }); msg.textContent = 'تم الحفظ ✓'; } catch (err) { msg.textContent = err.message; }
+    sv.disabled = false;
+  });
+  async function loadSources() { if (window.__srcLoad) window.__srcLoad(); if (window.yrSourcesFilter) window.yrSourcesFilter.load(); loadCfg(); testSportapi(); return testSportsrc(); }
 
   window.yrCC = { loadDashboard, loadLive, loadSources };
 })();

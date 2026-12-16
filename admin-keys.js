@@ -30,7 +30,7 @@
       const d = await call({ action: 'list' });
       $('ak-sql').hidden = d.ready !== false;
       const SPORT = (x) => /sportsrc|sportapi/i.test(x.slot) || /sportsrc|sportapi/i.test(x.label || '');
-      $('ak-list').innerHTML = (d.slots.filter(SPORT).map(card).join('') || '<p class="note">لا يوجد مفتاح لمصدر معتمد مضاف هنا. مفتاح SportSRC بيتقرأ من Supabase Secrets (SPORTSRC_KEY). مفتاح SportAPI.ai بعد ربطه.</p>') + '<p class="note">المصادر القديمة (مصدر المباريات وغيره) مخفية من اللوحة؛ لم تُحذف مفاتيحها من قاعدة البيانات بعد لأن الموقع ما زال يعتمد عليها لحين ربط البديل.</p>';
+      $('ak-list').innerHTML = (d.slots.filter(SPORT).map(card).join('') || '<p class="note">لا يوجد مفتاح لمصدر معتمد مضاف هنا. مفتاح SportSRC بيتقرأ من Supabase Secrets (SPORTSRC_KEY). مفتاح SportAPI.ai بيتقرأ من السر SPORTAPI_KEY.</p>') + '<p class="note">المصادر القديمة (مصدر المباريات وغيره) مخفية من اللوحة؛ لم تُحذف مفاتيحها من قاعدة البيانات بعد لأن الموقع ما زال يعتمد عليها لحين ربط البديل.</p>';
       if ($('ak-ai')) $('ak-ai').innerHTML = d.slots.filter((x) => x.slot === 'gemini').map(card).join('') || '<p class="note">مفتاح Gemini مش متاح في القايمة. شغّل supabase-ai.sql ونشّر admin-api-keys.</p>';
       window.yrKeysAdmin.slots = d.slots; document.dispatchEvent(new CustomEvent('yr-keys-loaded'));
     } catch (e) { $('ak-list').innerHTML = `<p class="note">تعذّر التحميل: ${esc(e.message)}</p>`; }

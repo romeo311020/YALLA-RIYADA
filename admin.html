@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="admin-coverage.css">
   <link rel="stylesheet" href="admin-picker.css">
 <link rel="stylesheet" href="brand.css?v=117">
-<link rel="stylesheet" href="admin-cc.css?v=119">
+<link rel="stylesheet" href="admin-cc.css?v=120">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="يلا رياضة"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="robots" content="noindex,nofollow"></head>
 <body class="adm">
   <div id="shared-header"></div>
@@ -683,28 +683,31 @@
             <p class="note">يخدم حاليًا: قائمة المباريات الاحتياطية وروابط البث التلقائي.</p>
           </article>
           <article class="cc-card cc-src" id="cs-sportapi">
-            <header><div><span class="cc-eyebrow">SOURCE 02</span><h2>SportAPI.ai</h2></div><span class="cc-pill" data-s="off">غير مربوط</span></header>
+            <header><div><span class="cc-eyebrow">SOURCE 02</span><h2>SportAPI.ai</h2></div><span class="cc-pill" id="cs-sa-pill" data-s="unk">لم يُفحص</span></header>
             <dl class="cc-kv">
-              <div><dt>المفتاح</dt><dd>—</dd></div>
-              <div><dt>التفعيل</dt><dd>—</dd></div>
-              <div><dt>الحد اليومي المتبقي</dt><dd>—</dd></div>
-              <div><dt>آخر فحص</dt><dd>—</dd></div>
+              <div><dt>المفتاح</dt><dd id="cs-sa-key">—</dd></div>
+              <div><dt>عدد مباريات اليوم (اختبار)</dt><dd id="cs-sa-n" dir="ltr">—</dd></div>
+              <div><dt>الحد اليومي المتبقي</dt><dd id="cs-sa-rem" dir="ltr">—</dd></div>
+              <div><dt>آخر فحص</dt><dd id="cs-sa-at">—</dd></div>
             </dl>
-            <p class="cc-msg warn">لم يتم ربطه بعد: توثيق الـ API (sportapi.ai/docs) لم يكن متاحًا أثناء البناء، ولن نخمّن مسارات أو بيانات. يُربط فور توفّر التوثيق.</p>
-            <div class="cc-acts"><button type="button" class="btn primary" disabled>اختبار الاتصال</button></div>
+            <p class="cc-msg" id="cs-sa-msg" role="status"></p>
+            <div class="cc-acts"><button type="button" class="btn primary" id="cs-sa-test"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg> اختبار الاتصال</button></div>
+            <p class="note">المفتاح يُضاف كسر <b dir="ltr">SPORTAPI_KEY</b> في Supabase (Edge Functions → Secrets). يخدم: الجدول والنتائج والأحداث والتشكيلات والترتيب والهدافين.</p>
           </article>
         </div>
 
-        <section class="cc-card">
-          <header><div><span class="cc-eyebrow">RESPONSIBLE SOURCE</span><h2>المصدر المسؤول لكل نوع بيانات</h2></div></header>
-          <p class="note">الاختيار متاح بين SportSRC و SportAPI.ai فقط. التبديل مقفل الآن لأن المصدر الثاني غير مربوط؛ العمود الأيمن يوضح المصدر الفعلي حاليًا بدون تجميل.</p>
+        <section class="cc-card" id="cs-matrix">
+          <header><div><span class="cc-eyebrow">RESPONSIBLE SOURCE</span><h2>المصدر المسؤول لكل نوع بيانات</h2></div><button type="button" class="btn primary" id="cs-save">حفظ الاختيار</button></header>
+          <p class="note">يُختار بين SportSRC و SportAPI.ai فقط، ويُرفض أي اختيار لمصدر لا يوفّر النوع. المصدر المسؤول يُستخدم في دالة <b dir="ltr">sports-data</b>؛ صفحات الموقع العامة ما زالت تقرأ من المصدر القديم إلى أن يتم ترحيلها (الخطوة التالية).</p>
+          <p class="cc-msg" id="cs-cfg-msg" role="status"></p>
           <div class="cc-tbl" role="table">
-            <div class="cc-tr h" role="row"><span>نوع البيانات</span><span>المصدر المسؤول</span><span>المصدر الفعلي حاليًا</span></div>
-            <div class="cc-tr" role="row"><span>جدول المباريات</span><select disabled aria-label="مصدر جدول المباريات"><option>SportSRC</option><option>SportAPI.ai</option></select><span class="cc-mut">المصدر القديم (قيد الاستبدال) ثم SportSRC احتياطيًا</span></div>
-            <div class="cc-tr" role="row"><span>النتائج المباشرة</span><select disabled aria-label="مصدر النتائج المباشرة"><option>SportSRC</option><option>SportAPI.ai</option></select><span class="cc-mut">المصدر القديم (قيد الاستبدال)</span></div>
-            <div class="cc-tr" role="row"><span>روابط البث</span><select disabled aria-label="مصدر البث"><option>SportSRC</option><option>SportAPI.ai</option></select><span>SportSRC + روابطك اليدوية</span></div>
-            <div class="cc-tr" role="row"><span>التشكيلات والأحداث</span><select disabled aria-label="مصدر التشكيلات"><option>SportSRC</option><option>SportAPI.ai</option></select><span class="cc-mut">المصدر القديم (قيد الاستبدال)</span></div>
-            <div class="cc-tr" role="row"><span>الترتيب والهدافون</span><select disabled aria-label="مصدر الترتيب"><option>SportSRC</option><option>SportAPI.ai</option></select><span class="cc-mut">المصدر القديم (قيد الاستبدال)</span></div>
+            <div class="cc-tr h" role="row"><span>نوع البيانات</span><span>المصدر المسؤول</span><span>ملاحظات</span></div>
+            <div class="cc-tr" role="row"><span>الجدول والنتائج المباشرة</span><select data-kind="fixtures" aria-label="الجدول والنتائج المباشرة"><option value="sportapi">SportAPI.ai</option><option value="sportsrc">SportSRC</option></select><span class="cc-mut">SportSRC يعرض المباريات التي لها بث فقط؛ SportAPI.ai يعرض كل مباريات اليوم</span></div>
+            <div class="cc-tr" role="row"><span>أحداث المباراة</span><select data-kind="events" aria-label="أحداث المباراة"><option value="sportapi">SportAPI.ai</option><option value="sportsrc">SportSRC</option></select><span class="cc-mut">SportSRC: خطة مدفوعة</span></div>
+            <div class="cc-tr" role="row"><span>التشكيلات</span><select data-kind="lineups" aria-label="التشكيلات"><option value="sportapi">SportAPI.ai</option><option value="sportsrc">SportSRC</option></select><span class="cc-mut">SportSRC: خطة مدفوعة</span></div>
+            <div class="cc-tr" role="row"><span>ترتيب البطولات</span><select data-kind="standings" aria-label="ترتيب البطولات"><option value="sportapi">SportAPI.ai</option><option value="sportsrc">SportSRC</option></select><span class="cc-mut">SportSRC: خطة مدفوعة</span></div>
+            <div class="cc-tr" role="row"><span>الهدافون</span><select data-kind="scorers" aria-label="الهدافون"><option value="sportapi">SportAPI.ai</option><option value="sportsrc">SportSRC</option></select><span class="cc-mut">SportAPI.ai فقط</span></div>
+            <div class="cc-tr" role="row"><span>روابط البث</span><select disabled aria-label="مصدر البث"><option>SportSRC</option></select><span class="cc-mut">SportSRC فقط + روابطك اليدوية</span></div>
           </div>
         </section>
 
@@ -913,7 +916,7 @@
   <script src="supabase-config.js"></script>
   <script src="supabase-client.js"></script>
   <script src="names-ar.js"></script>
-  <script src="admin-cc.js?v=119"></script>
+  <script src="admin-cc.js?v=120"></script>
   <script src="richtext.js"></script>
   <script src="supabase-admin.js"></script>
   <script src="admin-movies.js"></script>
