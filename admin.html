@@ -700,6 +700,8 @@
           <header><div><span class="cc-eyebrow">DIAGNOSTICS</span><h2>عيّنات الاستجابة الحقيقية</h2></div><button type="button" class="btn outline" id="cs-samples-btn">تجميع العيّنات وتنزيلها</button></header>
           <p class="note">يجلب أمثلة خام من المصدرين (من غير أي مفتاح) ويحفظها في ملف JSON. أرسل الملف في الشات ليتم ضبط التحويل على الشكل الفعلي للبيانات.</p>
           <p class="cc-msg" id="cs-samples-msg" role="status"></p>
+          <div class="cc-filters"><input id="pf-id" type="text" inputmode="numeric" dir="ltr" placeholder="رقم المباراة من رابطها، مثال: 5000012345" aria-label="رقم المباراة"><button type="button" class="btn outline" id="pf-btn">فحص مباراة</button></div>
+          <textarea id="pf-out" dir="ltr" readonly hidden style="width:100%;min-height:220px;font-size:12px"></textarea>
         </section>
 
         <section class="cc-card" id="cs-matrix">
@@ -922,7 +924,7 @@
   <script src="supabase-config.js"></script>
   <script src="supabase-client.js"></script>
   <script src="names-ar.js"></script>
-  <script src="admin-cc.js?v=123"></script>
+  <script src="admin-cc.js?v=124"></script>
   <script src="richtext.js"></script>
   <script src="supabase-admin.js"></script>
   <script src="admin-movies.js"></script>

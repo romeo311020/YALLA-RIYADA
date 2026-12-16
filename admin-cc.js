@@ -227,6 +227,12 @@
   document.addEventListener('click', async (e) => {
     if (e.target.closest('#cs-sr-test')) testSportsrc();
     if (e.target.closest('#cs-sa-test')) testSportapi();
+    if (e.target.closest('#pf-btn')) {
+      const o = $('pf-out'); const id = ($('pf-id').value || '').replace(/\D/g, ''); if (!id) { o.hidden = false; o.value = 'اكتب رقم المباراة أولًا.'; return; }
+      o.hidden = false; o.value = 'جارٍ الفحص…';
+      try { const r = await tmo(fn('sports-data', { action: 'probe_fixture', fixtureId: Number(id) }), 30000); o.value = JSON.stringify(r, null, 2); o.select(); } catch (err) { o.value = err.message; }
+      return;
+    }
     if (e.target.closest('#cs-samples-btn')) {
       const b = $('cs-samples-btn'); const m = $('cs-samples-msg'); b.disabled = true; m.textContent = 'جارٍ الجمع… (قد يستغرق نصف دقيقة)';
       try { const r = await tmo(fn('sports-data', { action: 'samples' }), 60000); const blob = new Blob([JSON.stringify(r, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sports-samples.json'; document.body.appendChild(a); a.click(); a.remove(); m.textContent = 'تم تنزيل الملف sports-samples.json — أرسله في الشات.'; } catch (err) { m.textContent = err.message; }
