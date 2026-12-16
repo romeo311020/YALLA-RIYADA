@@ -199,7 +199,7 @@
       set('cs-sr-key', st.hasKey ? 'مضاف' : 'غير مضاف'); set('cs-sr-on', st.enabled ? 'مفعّل' : 'مقفول');
       if (!st.hasKey) { pill('cs-sr-pill', 'bad', 'لا يوجد مفتاح'); set('cs-sr-msg', 'أضف المفتاح كسر SPORTSRC_KEY في Supabase.'); set('cs-sr-at', at); return; }
       const acc = await tmo(fn('sportsrc', { action: 'test', type: 'account' }));
-      set('cs-sr-rem', `${acc.remaining ?? '—'} / ${acc.limit ?? '—'}`); set('cs-sr-at', at);
+      let rem = acc.remaining; let lim = acc.limit; if (rem == null) { try { const d = JSON.parse(String(acc.body).replace(/^\/\/.*\n/, '')); const x = d.data ?? d; rem = x.remaining; lim = x.limit_daily; } catch { /* */ } } set('cs-sr-rem', `${rem ?? '—'} / ${lim ?? '—'}`); set('cs-sr-at', at);
       if (acc.status >= 200 && acc.status < 300) { pill('cs-sr-pill', st.enabled ? 'ok' : 'warn', st.enabled ? 'متصل' : 'متصل (مقفول)'); set('cs-sr-msg', 'نجح الاختبار الفعلي لحساب المصدر.'); }
       else { pill('cs-sr-pill', 'bad', 'فشل'); set('cs-sr-msg', `رد المصدر برمز ${acc.status}.`); }
     } catch (e) { pill('cs-sr-pill', 'bad', 'فشل'); set('cs-sr-msg', e.message); set('cs-sr-at', at); }
@@ -233,6 +233,11 @@
   document.addEventListener('click', async (e) => {
     if (e.target.closest('#cs-sr-test')) testSportsrc();
     if (e.target.closest('#cs-sa-test')) testSportapi();
+    if (e.target.closest('#cs-samples-btn')) {
+      const b = $('cs-samples-btn'); const m = $('cs-samples-msg'); b.disabled = true; m.textContent = 'جارٍ الجمع… (قد يستغرق نصف دقيقة)';
+      try { const r = await tmo(fn('sports-data', { action: 'samples' }), 60000); const blob = new Blob([JSON.stringify(r, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sports-samples.json'; document.body.appendChild(a); a.click(); a.remove(); m.textContent = 'تم تنزيل الملف sports-samples.json — أرسله في الشات.'; } catch (err) { m.textContent = err.message; }
+      b.disabled = false; return;
+    }
     const sv = e.target.closest('#cs-save'); if (!sv) return;
     const body = {}; document.querySelectorAll('#cs-matrix select[data-kind]').forEach((s) => { body[s.dataset.kind] = s.value; });
     sv.disabled = true; const msg = $('cs-cfg-msg');

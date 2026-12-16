@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="admin-coverage.css">
   <link rel="stylesheet" href="admin-picker.css">
 <link rel="stylesheet" href="brand.css?v=117">
-<link rel="stylesheet" href="admin-cc.css?v=120">
+<link rel="stylesheet" href="admin-cc.css?v=121">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="يلا رياضة"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="robots" content="noindex,nofollow"></head>
 <body class="adm">
   <div id="shared-header"></div>
@@ -696,6 +696,12 @@
           </article>
         </div>
 
+        <section class="cc-card" id="cs-samples">
+          <header><div><span class="cc-eyebrow">DIAGNOSTICS</span><h2>عيّنات الاستجابة الحقيقية</h2></div><button type="button" class="btn outline" id="cs-samples-btn">تجميع العيّنات وتنزيلها</button></header>
+          <p class="note">يجلب أمثلة خام من المصدرين (من غير أي مفتاح) ويحفظها في ملف JSON. أرسل الملف في الشات ليتم ضبط التحويل على الشكل الفعلي للبيانات.</p>
+          <p class="cc-msg" id="cs-samples-msg" role="status"></p>
+        </section>
+
         <section class="cc-card" id="cs-matrix">
           <header><div><span class="cc-eyebrow">RESPONSIBLE SOURCE</span><h2>المصدر المسؤول لكل نوع بيانات</h2></div><button type="button" class="btn primary" id="cs-save">حفظ الاختيار</button></header>
           <p class="note">يُختار بين SportSRC و SportAPI.ai فقط، ويُرفض أي اختيار لمصدر لا يوفّر النوع. المصدر المسؤول يُستخدم في دالة <b dir="ltr">sports-data</b>؛ صفحات الموقع العامة ما زالت تقرأ من المصدر القديم إلى أن يتم ترحيلها (الخطوة التالية).</p>
@@ -916,7 +922,7 @@
   <script src="supabase-config.js"></script>
   <script src="supabase-client.js"></script>
   <script src="names-ar.js"></script>
-  <script src="admin-cc.js?v=120"></script>
+  <script src="admin-cc.js?v=121"></script>
   <script src="richtext.js"></script>
   <script src="supabase-admin.js"></script>
   <script src="admin-movies.js"></script>

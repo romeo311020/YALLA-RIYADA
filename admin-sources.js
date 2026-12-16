@@ -14,7 +14,7 @@
   }
   async function load() {
     try {
-      const st = await call({ action: 'src_list' }); const f = st.filter || {};
+      const st = await call({ action: 'filter_get' }); const f = st.filter || {};
       $('sx-mode').value = f.mode || 'major'; $('sx-hide').value = (f.hide || []).join('\n'); $('sx-pin').value = (f.pin || []).join('\n');
     } catch (e) { say('تعذّر تحميل إعدادات الفلترة: ' + e.message, true); }
   }

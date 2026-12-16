@@ -92,12 +92,6 @@
     paint();
     const want = new URLSearchParams(location.search).get('n');
     if (want) { location.replace(artUrl(want)); return; }
-    try {
-      const feed = await Promise.race([db.functions.invoke('sports-news', { body: {} }), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 9000))]);
-      if (feed.error || feed.data?.error) throw (feed.error || new Error(feed.data.error));
-      const articles = (Array.isArray(feed.data?.articles) ? feed.data.articles : []).map((a) => ({ ...a, safeUrl: safeHttpsUrl(a.url), safeImage: safeHttpsUrl(a.image) })).filter((a) => a.safeUrl);
-      if (articles.length) { apiHtml = `<h2 class="news-section-title">من الصحافة الرياضية</h2><div class="news-grid">${articles.map(apiCard).join('')}</div>`; paint(); }
-    } catch (err) { console.error('Could not load sports news:', err); }
   }
   host.addEventListener('click', (e) => { const c = e.target.closest('[data-cat]'); if (c) { cat = c.dataset.cat; paint(); } });
   host.addEventListener('click', (e) => {
