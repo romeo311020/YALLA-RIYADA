@@ -51,15 +51,9 @@
   }
 
   /* ---------- جلب المباريات: sports-data (المصدر المسؤول) ثم المصدر القديم الانتقالي إن لم تُنشر الدالة أو لا يوجد مفتاح ---------- */
-  let sdErr = '';
+  
   async function fixtures(date) {
-    try { const r = await tmo(fn('sports-data', { action: 'fixtures', date })); if (r && Array.isArray(r.data)) return { list: r.data, from: r.source || 'sports-data', via: 'sports-data' }; } catch (e) { if (!/غير منشورة|مفتاح المصدر|not.*found/i.test(e.message)) sdErr = e.message; }
-    let first = null; let err = null;
-    try { first = await tmo(fn('football-matches', { action: 'fixtures', sport: 'football', date })); } catch (e) { err = e; }
-    if (first && Array.isArray(first.fixtures) && first.fixtures.length) return { list: first.fixtures, from: 'legacy' };
-    try { const r = await tmo(fn('sportsrc', { action: 'fixtures', date })); if (r && Array.isArray(r.fixtures) && r.fixtures.length) return { list: r.fixtures, from: 'sportsrc' }; } catch { /* */ }
-    if (err && !first) return { list: [], from: null, error: err.message };
-    return { list: first?.fixtures || [], from: 'legacy' };
+    try { const r = await tmo(fn('sports-data', { action: 'fixtures', date })); if (r && Array.isArray(r.data)) return { list: r.data, from: r.source || 'sports-data', via: 'sports-data' }; return { list: [], from: null, error: 'رد غير متوقع من sports-data' }; } catch (e) { return { list: [], from: null, error: e.message }; }
   }
   const ST = { live: ['مباشر', 'live'], scheduled: ['لم تبدأ', 'up'], finished: ['انتهت', 'fin'], postponed: ['مؤجلة', 'off'], cancelled: ['ملغاة', 'off'] };
   const names = (x) => (window.YR_NAMES ? { h: window.YR_NAMES.team(x.home_team), a: window.YR_NAMES.team(x.away_team) } : { h: x.home_team, a: x.away_team });
@@ -95,7 +89,7 @@
     const ob = $('orders-badge'); if (ob) { ob.hidden = !orders; ob.textContent = orders || ''; }
     ops.innerHTML = [
       tile('مباريات مباشرة الآن', fx.error ? '—' : nf.format(live.length), fx.error ? 'تعذّر جلب المباريات' : (live.length ? 'جارية حاليًا' : 'لا توجد مباراة جارية'), live.length ? 'live' : ''),
-      tile('مباريات اليوم', fx.error ? '—' : nf.format(list.length), fx.via === 'sports-data' ? 'من المصدر المسؤول' : 'من المصدر الانتقالي'),
+      tile('مباريات اليوم', fx.error ? '—' : nf.format(list.length), 'من المصدر المسؤول'),
       tile('بطولات اليوم', fx.error ? '—' : nf.format(leagues), 'بطولة بها مباريات'),
       tile('الأخبار المنشورة', v(news), 'إجمالي الأخبار'),
       tile('طلبات جديدة', v(orders), orders ? 'بانتظار المراجعة' : 'لا توجد طلبات جديدة', orders ? 'warn' : ''),
@@ -161,7 +155,7 @@
       else add(/غير مضاف/.test(sa.error || '') ? 'unk' : 'bad', 'SportAPI.ai', sa.error || 'فشل الاختبار');
     } catch (e) { add('unk', 'SportAPI.ai', /غير منشورة/.test(e.message) ? 'دالة sports-data غير منشورة بعد — لم يُختبر.' : e.message); }
     // مصدر المباريات الحالي
-    if (fx) { if (fx.error) add('bad', 'مصدر جدول المباريات الحالي (انتقالي)', fx.error); else add(fx.list.length ? 'ok' : 'warn', 'مصدر جدول المباريات الحالي (انتقالي)', fx.list.length ? `${nf.format(fx.list.length)} مباراة اليوم${fx.from === 'sportsrc' ? ' (من SportSRC)' : ''}` : 'رد فارغ لليوم.'); }
+    if (fx) { if (fx.error) add('bad', 'جدول المباريات (المصدر المسؤول)', fx.error); else add(fx.list.length ? 'ok' : 'warn', 'جدول المباريات (المصدر المسؤول)', fx.list.length ? `${nf.format(fx.list.length)} مباراة اليوم${fx.from === 'sportsrc' ? ' (من SportSRC)' : fx.from === 'sportapi' ? ' (من SportAPI.ai)' : ''}` : 'رد فارغ لليوم.'); }
     // نسخة احتياطية
     const snap = await db.from('fixture_overrides').select('fixture_id', { count: 'exact', head: true }).not('snapshot', 'is', null);
     snap.error ? add('warn', 'المباريات المحفوظة', 'غير متاحة (شغّل supabase-snapshot.sql)') : add(snap.count ? 'ok' : 'warn', 'المباريات المحفوظة', `${nf.format(snap.count || 0)} مباراة محفوظة كنسخة احتياطية`);
@@ -182,7 +176,7 @@
     const pick = { live: (x) => x.status === 'live', up: (x) => x.status === 'scheduled', fin: (x) => x.status === 'finished', all: () => true }[lv.f];
     const rows = lv.list.filter(pick).filter((x) => { if (!q) return true; const n = names(x); return `${n.h} ${n.a} ${lg(x)} ${x.home_team} ${x.away_team}`.toLowerCase().includes(q); });
     host.innerHTML = rows.length ? rows.map(row).join('') : `<p class="cc-empty">${lv.f === 'live' ? 'لا توجد مباريات جارية الآن.' : 'لا توجد مباريات مطابقة.'}</p>`;
-    $('lv-note').textContent = lv.via === 'sports-data' ? `المصدر المسؤول: ${lv.from === 'sportapi' ? 'SportAPI.ai' : 'SportSRC'}. الكاش 30 ثانية للمباريات المباشرة.` : lv.from === 'sportsrc' ? 'المصدر: SportSRC (قائمة احتياطية).' : lv.from ? 'المصدر: المصدر القديم (انتقالي): دالة sports-data غير منشورة أو لا يوجد مفتاح.' : '';
+    $('lv-note').textContent = lv.from ? `المصدر المسؤول: ${lv.from === 'sportapi' ? 'SportAPI.ai' : 'SportSRC'}. الكاش 30 ثانية للمباريات المباشرة.` : '';
   }
   document.addEventListener('click', (e) => { const b = e.target.closest('#lv-seg [data-f]'); if (!b) return; lv.f = b.dataset.f; document.querySelectorAll('#lv-seg [data-f]').forEach((x) => x.classList.toggle('on', x === b)); paintLive(); });
   document.addEventListener('input', (e) => { if (e.target.id === 'lv-q') paintLive(); });
@@ -209,7 +203,7 @@
     pill('cs-sa-pill', 'unk', 'جارٍ الفحص…'); set('cs-sa-msg', '');
     const at = new Date().toLocaleTimeString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' });
     try {
-      const r = await tmo(fn('sports-data', { action: 'test', source: 'sportapi' }), 15000); set('cs-sa-at', at);
+      const r = await tmo(fn('sports-data', { action: 'test', source: 'sportapi', force: true }), 15000); set('cs-sa-at', at);
       if (r.ok) { set('cs-sa-key', 'مضاف'); set('cs-sa-n', String(r.count ?? 0)); set('cs-sa-rem', `${r.remaining ?? '—'} / ${r.limit ?? '—'}`); pill('cs-sa-pill', 'ok', 'متصل'); set('cs-sa-msg', 'نجح الاختبار الفعلي (جلب مباريات اليوم).'); }
       else { set('cs-sa-key', /غير مضاف/.test(r.error || '') ? 'غير مضاف' : 'مضاف'); pill('cs-sa-pill', 'bad', 'فشل'); set('cs-sa-msg', r.error || 'فشل الاختبار'); }
     } catch (e) { pill('cs-sa-pill', 'bad', 'فشل'); set('cs-sa-msg', /غير منشورة/.test(e.message) ? 'دالة sports-data غير منشورة في Supabase بعد.' : e.message); set('cs-sa-at', at); }
@@ -221,7 +215,7 @@
       cfg = await tmo(fn('sports-data', { action: 'config_get' }));
       document.querySelectorAll('#cs-matrix select[data-kind]').forEach((sel) => {
         const k = sel.dataset.kind;
-        [...sel.options].forEach((o) => { o.disabled = !cfg.caps[o.value].includes(k) || !cfg.keys[o.value]; o.textContent = (o.value === 'sportapi' ? 'SportAPI.ai' : 'SportSRC') + (!cfg.keys[o.value] ? ' (بلا مفتاح)' : cfg.premium[o.value].includes(k) ? ' (خطة مدفوعة)' : ''); });
+        [...sel.options].forEach((o) => { o.disabled = !cfg.caps[o.value].includes(k) || !cfg.keys[o.value]; o.textContent = (o.value === 'sportapi' ? 'SportAPI.ai' : 'SportSRC') + (!cfg.keys[o.value] ? ' (بلا مفتاح)' : cfg.premium[o.value].includes(k) ? ' (يحتاج خطة SportSRC مدفوعة)' : ''); });
         sel.value = cfg.config[k]; sel.disabled = false; sel.style.opacity = 1;
       });
       msg.textContent = ''; $('cs-save').disabled = false;

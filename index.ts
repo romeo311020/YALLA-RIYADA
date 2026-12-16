@@ -90,7 +90,7 @@ async function findMatches(admin: Any, url: string, sk: string, args: Any): Prom
     const hit = fxCache.get(date); if (hit && hit.exp > Date.now()) return hit.v;
     let got: { fixtures: Any[]; leagues: Any[]; src: string } | null = null;
     try {
-      const v = await callFn(url, sk, 'football-matches', { action: 'fixtures', sport: 'football', date });
+      const v = await callFn(url, sk, 'sports-data', { action: 'fixtures', sport: 'football', date });
       if (Array.isArray(v?.fixtures) && v.fixtures.length) got = { fixtures: v.fixtures, leagues: Array.isArray(v.leagues) ? v.leagues : [], src: 'api' };
     } catch (e) { console.error('ai fixtures api:', e); }
     if (!got) {
@@ -173,7 +173,7 @@ async function callFn(url: string, sk: string, fn: string, body: Any) {
 }
 async function getStandings(url: string, sk: string, args: Any, links: Link[]): Promise<Any> {
   const L = LEAGUES[String(args?.league ?? '')]; if (!L) return { error: 'بطولة غير مدعومة. المدعوم: ' + Object.keys(LEAGUES).join(', ') };
-  const d = await callFn(url, sk, L.id === 233 ? 'egypt-standings' : 'football-matches', { action: 'standings', leagueId: L.id });
+  const d = await callFn(url, sk, 'sports-data', { action: 'standings', leagueId: L.id });
   if (!d || d.error || !Array.isArray(d.groups)) return { error: (d?.error || 'الترتيب مش متاح دلوقتي.') + ' — جرّب web_search للمعلومة.' };
   links.push({ title: `ترتيب ${L.ar}`, desc: 'الجدول الكامل على الموقع', url: `league.html?id=${L.id}` });
   let left = 40;
@@ -186,7 +186,7 @@ async function getStandings(url: string, sk: string, args: Any, links: Link[]): 
 async function getScorers(url: string, sk: string, args: Any, links: Link[]): Promise<Any> {
   const L = LEAGUES[String(args?.league ?? '')]; if (!L) return { error: 'بطولة غير مدعومة.' };
   if (L.id === 233) return { error: 'الهدافين مش متاحين للدوري المصري في الموقع — جرّب web_search.' };
-  const d = await callFn(url, sk, 'football-matches', { action: 'scorers', leagueId: L.id });
+  const d = await callFn(url, sk, 'sports-data', { action: 'scorers', leagueId: L.id });
   if (!d || d.error || !Array.isArray(d.players)) return { error: (d?.error || 'الهدافين مش متاحين دلوقتي.') + ' — جرّب web_search للمعلومة.' };
   links.push({ title: `هدافو ${L.ar}`, desc: 'القائمة الكاملة على الموقع', url: `league.html?id=${L.id}` });
   return { league: L.ar, players: (d.players as Any[]).slice(0, 10).map((p, i) => ({ rank: i + 1, name: p.name, team: p.team?.name, goals: p.goals, assists: p.assists })) };

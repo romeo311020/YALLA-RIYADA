@@ -1,5 +1,5 @@
 // يلا رياضة — صفحات المباريات (الرئيسية، مركز المباريات، تفاصيل المباراة).
-// البيانات الحقيقية تأتي من دالة Supabase `football-matches` (المفتاح السري يبقى هناك).
+// البيانات الحقيقية تأتي من دالة Supabase `sports-data` (المفتاح السري يبقى هناك).
 (() => {
   'use strict';
 
@@ -50,11 +50,11 @@
     if (hit && ttl && Date.now() - hit.t < ttl) { try { await window.YR_NAMES?.ready; } catch { /* اختياري */ } return hit.v; }
     if (inflight.has(key)) return inflight.get(key);
     const job = (async () => {
-      const { data, error } = await (window.yrBar ? window.yrBar.wrap(db.functions.invoke('football-matches', { body })) : db.functions.invoke('football-matches', { body }));
+      const { data, error } = await (window.yrBar ? window.yrBar.wrap(db.functions.invoke('sports-data', { body })) : db.functions.invoke('sports-data', { body }));
       if (error || data?.error) {
         if (hit) return hit.v; // خدمة مشغولة أو الحد اليومي خلص: نعرض آخر نسخة بدل الخطأ
         if (error) {
-          if (/failed to send a request to the edge function/i.test(error.message || '')) { console.error('football-matches function unreachable:', error); throw new Error('الخدمة غير متاحة حاليًا. حاول لاحقًا.'); }
+          if (/failed to send a request to the edge function/i.test(error.message || '')) { console.error('sports-data function unreachable:', error); throw new Error('الخدمة غير متاحة حاليًا. حاول لاحقًا.'); }
           throw error;
         }
         throw new Error(data.error);

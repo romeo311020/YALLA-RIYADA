@@ -43,7 +43,7 @@
   // قائمة المباريات: مصدر المباريات أولًا، ولو وقف أو رجّع فاضي نجيب من سبورت سورس (لو مفعّل)
   async function fxList(date) {
     let first = null; let err = null;
-    try { first = await callFn('football-matches', { action: 'fixtures', sport: 'football', date }); } catch (e) { err = e; }
+    try { first = await callFn('sports-data', { action: 'fixtures', sport: 'football', date }); } catch (e) { err = e; }
     if (first && Array.isArray(first.fixtures) && first.fixtures.length) return first;
     try { const r = await callFn('sportsrc', { action: 'fixtures', date }); if (r && Array.isArray(r.fixtures) && r.fixtures.length) return r; } catch { /* نكمل */ }
     if (err) throw err;
@@ -961,7 +961,7 @@
     : `تشكيلة ${(s.lineups || []).length ? '✓' : '✗'} · أحداث ${(s.events || []).length ? `✓ (${s.events.length})` : '✗'} · إحصائيات ${Object.keys(s.stats || {}).length ? '✓' : '✗'} · معلومات ${s.info && Object.keys(s.info).length ? '✓' : '✗'}${s.saved_at ? ` · آخر تحديث ${new Date(s.saved_at).toLocaleString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', dateStyle: 'short', timeStyle: 'short' })}` : ''}`;
   const paintSnap = () => { $('match-snap-status').textContent = snapSummary(snap); $('match-snap-refresh').hidden = !snap?.fixture_id; };
   async function pullSnapshot(fid) {
-    const res = await callFn('football-matches', { action: 'fixture', sport: 'football', fixtureId: Number(fid) });
+    const res = await callFn('sports-data', { action: 'fixture', sport: 'football', fixtureId: Number(fid) });
     const f = res?.fixture || {};
     let manual = null;
     try { const { data } = await client.from('fixture_manual').select('lineups,info').eq('fixture_id', Number(fid)).maybeSingle(); manual = data || null; } catch { /* اختياري */ }
