@@ -96,7 +96,9 @@
     ticker: () => window.yrTickerAdmin && window.yrTickerAdmin.load(),
     keys: () => window.yrKeysAdmin && window.yrKeysAdmin.load(),
     coverage: () => window.yrCoverageAdmin && window.yrCoverageAdmin.load(),
-    overview: () => loadOverview(),
+    overview: () => window.yrCC && window.yrCC.loadDashboard(),
+    live: () => window.yrCC && window.yrCC.loadLive(),
+    sources: () => window.yrCC && window.yrCC.loadSources(),
     stats: () => loadStats(),
     matches: () => loadMatches(),
     apimatches: () => ovRefreshList(),
@@ -179,7 +181,9 @@
     if (!e.target.closest('.admin-search')) box.hidden = true;
   });
   const PAGE_META = {
-    overview: ['نظرة عامة', 'ملخص سريع لحالة الموقع واختصارات للمهام اليومية.'],
+    overview: ['الرئيسية', 'غرفة التحكم: المباريات الجارية وصحة النظام وآخر العمليات.'],
+    live: ['المباريات المباشرة', 'متابعة مباريات اليوم والجارية الآن حسب المصدر المعتمد.'],
+    sources: ['مصادر البيانات الرياضية', 'SportSRC و SportAPI.ai: الحالة والاختبار والمصدر المسؤول لكل نوع بيانات.'],
     apimatches: ['تعديل مباراة من المصدر', 'تأجيل أو إلغاء أو تغيير النتيجة والموعد لأي مباراة قادمة من المصدر.'],
     saved: ['تعديل المباريات المحفوظة', 'عدّل الاسم والنتيجة والموعد والحالة لأي مباراة محفوظة.'],
     matches: ['المباريات اليدوية', 'أضف مباراة بنفسك وعدّل بياناتها ومشغّلها.'],
@@ -201,7 +205,7 @@
     audit: ['السجل', 'آخر عمليات المسؤولين.'],
     ticker: ['الشريط العاجل', 'أخبار عاجلة بتتكتب أعلى الموقع.'],
     coverage: ['تغطية المباريات', 'الأندية والمنتخبات اللي بتظهر مبارياتها في الموقع.'],
-    keys: ['مفاتيح المصادر', 'مفتاح أساسي واحتياطي لـ مصدر المباريات ومفتاح البث — محفوظين بأمان على السيرفر.'],
+    keys: ['مفاتيح API', 'مفاتيح مصادر البيانات والذكاء الاصطناعي — محفوظة بأمان على السيرفر ولا تظهر في المتصفح.'],
     movies: ['الأفلام', 'إضافة فيلم وكود المشغّل (للمسجّلين فقط).'],
   };
   function openTab(name) {
@@ -301,91 +305,7 @@
     return error ? null : n;
   }
 
-  /* ======================== صحة المصادر ======================== */
-  const hlTimeout = (p, ms = 9000) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('انتهت المهلة — مفيش رد')), ms))]);
-  const hlRow = (lv, title, detail) => `<li class="hl hl-${lv}"><i aria-hidden="true"></i><div><b>${esc(title)}</b><small>${esc(detail)}</small></div></li>`;
-  const hlMsg = (e) => (/non-2xx|failed to send/i.test(e?.message || '') ? 'الدالة بترجّع خطأ (غالبًا المصدر واقف أو الحصة خلصت)' : (e?.message || 'خطأ غير معروف'));
-  async function loadHealth() {
-    const list = $('hl-list'); if (!list) return; list.innerHTML = hlRow('', 'جارٍ الفحص…', '');
-    const out = [];
-    const [api, sr, saved, srcs, bud] = await Promise.allSettled([
-      hlTimeout(callFn('football-matches', { action: 'fixtures', sport: 'football', date: cairoDate(0) })),
-      hlTimeout((async () => { const st = await callFn('sportsrc', { action: 'status' }); let acc = null; if (st.hasKey) { try { acc = await callFn('sportsrc', { action: 'test', type: 'account' }); } catch (e) { acc = { error: e.message }; } } return { st, acc }; })()),
-      client.from('fixture_overrides').select('fixture_id,snapshot').not('snapshot', 'is', null).limit(500),
-      client.from('match_sources').select('*', { count: 'exact', head: true }).eq('active', true),
-      hlTimeout(callFn('football-matches', { action: 'budget' })),
-    ]);
-    // 1) مصدر المباريات الأساسي
-    if (api.status === 'fulfilled') { const n = (api.value?.fixtures || []).length; out.push(n ? hlRow('ok', 'مصدر المباريات', `شغّال — ${n} مباراة مهمة النهارده (ممكن تكون من الكاش).`) : hlRow('warn', 'مصدر المباريات', 'رد فاضي — مفيش مباريات مهمة النهارده، أو الحصة خلصت.')); }
-    else out.push(hlRow('bad', 'مصدر المباريات', hlMsg(api.reason)));
-    if (bud.status === 'fulfilled' && bud.value && bud.value.limit) { const u = Number(bud.value.used) || 0; const l = Number(bud.value.limit); const lv = u >= l * 0.9 ? 'bad' : u >= l * 0.6 ? 'warn' : 'ok'; out.push(hlRow(lv, 'استهلاك حصة المصدر النهارده', `${u} من ${l} طلب${bud.value.followed != null ? ` — الفرق المتابَعة: ${bud.value.followed}` : ''}. ${lv === 'ok' ? 'كويس — الكاش شغّال.' : lv === 'warn' ? 'الاستهلاك عالي: الموقع بيطوّل مدة الكاش تلقائيًا.' : 'قاربت تخلص: الموقع هيعرض المحفوظ ثم سبورت سورس.'}`)); }
-    // 2) سبورت سورس
-    if (sr.status === 'fulfilled') {
-      const { st, acc } = sr.value;
-      if (!st.hasKey) out.push(hlRow('bad', 'سبورت سورس (البث والقائمة الاحتياطية)', 'السر SPORTSRC_KEY غير مضاف في Supabase.'));
-      else {
-        const rem = acc && acc.remaining != null ? `المتبقي النهارده ${acc.remaining}${acc.limit ? ' من ' + acc.limit : ''}` : (acc?.error ? 'تعذّر فحص الحساب: ' + acc.error : '');
-        const low = acc && acc.remaining != null && Number(acc.remaining) < 100;
-        out.push(st.enabled ? hlRow(low ? 'warn' : 'ok', 'سبورت سورس (البث والقائمة الاحتياطية)', `مفعّل. ${rem}`) : hlRow('warn', 'سبورت سورس (البث والقائمة الاحتياطية)', `مقفول — مش هيشتغل كبديل. ${rem}`));
-      }
-    } else out.push(hlRow('bad', 'سبورت سورس (البث والقائمة الاحتياطية)', /غير|الدالة|non-2xx|failed/i.test(sr.reason?.message || '') ? 'الدالة sportsrc غير منشورة أو بترجّع خطأ.' : hlMsg(sr.reason)));
-    // 3) المباريات المحفوظة
-    if (saved.status === 'fulfilled' && !saved.value.error) {
-      const rows = saved.value.data || []; const now = Date.now(); const up = rows.filter((o) => Date.parse(o.snapshot?.kickoff) > now).length;
-      out.push(rows.length ? hlRow('ok', 'المباريات المحفوظة (نسخة احتياطية)', `${rows.length} محفوظة، منها ${up} قادمة. بتظهر للزوار لو المصدر وقف.`) : hlRow('warn', 'المباريات المحفوظة (نسخة احتياطية)', 'مفيش مباريات محفوظة لسه — هتتحفظ تلقائيًا لما المصدر يشتغل، أو احفظها من «المباريات المهمة».'));
-    } else out.push(hlRow('warn', 'المباريات المحفوظة (نسخة احتياطية)', 'شغّل ملف supabase-snapshot.sql في Supabase.'));
-    // 4) روابط البث
-    if (srcs.status === 'fulfilled' && !srcs.value.error) out.push(hlRow(srcs.value.count ? 'ok' : 'warn', 'روابط البث (المصدر 1)', srcs.value.count ? `${srcs.value.count} رابط فعّال.` : 'مفيش روابط مضافة لسه.'));
-    list.innerHTML = out.join('');
-  }
-  document.addEventListener('click', (e) => { if (e.target.closest('#hl-refresh')) loadHealth(); });
-  // كتالوج البطولات والفرق: خطوة البطولات ثم فريق كل بطولة (مع انتظار لو الحد في الدقيقة اتملى)
-  let catBusy = false;
-  document.addEventListener('click', async (e) => {
-    const btn = e.target.closest('#cat-sync'); if (!btn || catBusy) return;
-    catBusy = true; btn.disabled = true; const msg = $('cat-msg'); const say = (t) => { if (msg) msg.textContent = t; };
-    const step = async (body) => { for (let i = 0; i < 8; i++) { const r = await callFn('football-matches', { action: 'catalog', sport: 'football', ...body }); if (!r || !r.wait) return r; await new Promise((ok) => setTimeout(ok, 8000)); } throw new Error('الحد في الدقيقة لسه ممتلي، جرّب بعد شوية.'); };
-    try {
-      say('جارٍ جلب البطولات…'); const L = await step({ step: 'leagues' });
-      let total = 0; const list = L.leagues || [];
-      const tl = list.filter((x) => x.t); for (let i = 0; i < tl.length; i++) { say(`فرق ${tl[i].ar} (${i + 1}/${tl.length})…`); const r = await step({ step: 'teams', leagueId: tl[i].id }); total += r.teams || 0; }
-      await step({ step: 'prune', ids: tl.map((x) => x.id) });
-      say(`تمام ✓ ${list.length} بطولة و${total} فريق من الدوريات الكبرى.` + ((L.missing || []).length ? ` مش متاحة حاليًا من المزوّد: ${L.missing.join('، ')}.` : ''));
-    } catch (err) { say('فشل: ' + (err.message || err)); }
-    catBusy = false; btn.disabled = false;
-  });
-
-  async function loadOverview() {
-    const host = $('overview-cards');
-    host.innerHTML = '<p class="note">جارٍ التحميل…</p>';
-    loadHealth();
-    const [matches, streams, products, news, newOrders, storeRow, usersRes] = await Promise.all([
-      count('matches'), count('fixture_streams'), count('products'), count('news'), client.from('orders').select('*', { count: 'exact', head: true }).eq('status', 'new'),
-      client.from('site_settings').select('value').eq('key', 'store_enabled').maybeSingle(),
-      callFn('admin-users', { action: 'list', perPage: 200 }).catch((e) => ({ error: e.message })),
-    ]);
-    const users = usersRes.users || [];
-    const week = Date.now() - 7 * 864e5;
-    const cards = [
-      ['المستخدمون', usersRes.error ? '—' : (usersRes.total ?? users.length), usersRes.error ? '' : `${users.filter((u) => new Date(u.created_at).getTime() > week).length} جديد هذا الأسبوع`],
-      ['المحظورون', usersRes.error ? '—' : users.filter((u) => u.banned).length, 'حسابات موقوفة'],
-      ['مباريات يدوية', matches ?? '—', ''],
-      ['مشغّلات', streams ?? '—', 'مباريات عليها زر شاهد'],
-      ['منتجات', products ?? '—', ''],
-      ['طلبات جديدة', newOrders.error ? '—' : (newOrders.count ?? 0), newOrders.error ? 'شغّل supabase-orders.sql' : 'بانتظار التأكيد'],
-      ['أخبار', news ?? '—', 'كتبتها بنفسك'],
-    ];
-    host.innerHTML = cards.map(([t, n, s]) => `<div class="stat-card"><span>${esc(t)}</span><b>${esc(n)}</b><small>${esc(s)}</small></div>`).join('');
-    const storeOn = storeRow.data?.value === true;
-    const checks = [
-      [!usersRes.error, usersRes.error ? `دالة المستخدمين لا تعمل: ${usersRes.error}` : 'دالة إدارة المستخدمين تعمل'],
-      [storeRow.error ? null : true, storeRow.error ? 'جدول الإعدادات غير موجود — شغّل ملف supabase-admin-upgrade.sql' : 'جدول الإعدادات موجود'],
-      [storeOn ? true : null, storeOn ? 'المتجر مفتوح للزوار' : 'المتجر مغلق حاليًا (يظهر «قريبًا») — فعّله من تبويب المتجر'],
-      [matches !== null && streams !== null, matches === null || streams === null ? 'بعض الجداول ناقصة — شغّل supabase-admin-upgrade.sql' : 'جداول المباريات والمشغّلات موجودة'],
-    ];
-    $('overview-status').innerHTML = checks.map(([ok, text]) => `<li class="${ok === true ? 'ok' : ok === false ? 'bad' : 'warn'}"><span aria-hidden="true">${ok === true ? '✓' : ok === false ? '✕' : '!'}</span>${esc(text)}</li>`).join('');
-  }
-
+  /* لوحة الرئيسية والصحة والمراقبة: في admin-cc.js */
   /* ======================== الإحصائيات والتقارير ======================== */
   const nAr = (n) => Number(n || 0).toLocaleString('ar-EG-u-nu-latn');
   const dayKey = (d) => { const x = new Date(d); return new Date(x.getTime() + 2 * 3600e3).toISOString().slice(0, 10); }; // بتوقيت القاهرة تقريبًا
@@ -1671,11 +1591,6 @@
   /* ======================== واجهة اللوحة: قائمة جانبية / مظهر / محرر الأخبار ======================== */
   $('adm-burger').addEventListener('click', () => document.body.classList.toggle('adm-open'));
   $('adm-scrim').addEventListener('click', () => document.body.classList.remove('adm-open'));
-  $('adm-theme').addEventListener('click', () => {
-    const dark = document.documentElement.getAttribute('data-theme') !== 'light';
-    if (dark) document.documentElement.setAttribute('data-theme', 'light'); else document.documentElement.removeAttribute('data-theme');
-    try { localStorage.setItem('yr-theme', dark ? 'light' : 'dark'); } catch { /* اختياري */ }
-  });
   const body = $('news-body');
   let prevTimer; let lastPrev = null;
   const paintPrev = () => {
