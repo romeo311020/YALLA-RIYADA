@@ -65,76 +65,6 @@ const finalize = (raw: Raw[], f: Filt) => {
   return { fixtures, leagues: [...lg].sort((a, b) => (rank.get(a[0]) ?? 9999) - (rank.get(b[0]) ?? 9999)).map(([k, l]) => ({ key: k, label: l })), dropped };
 };
 const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) % 900000000; };
-// ===== محوّل عام: أي API بإعدادات (رابط + مكان المفتاح + مسارات الحقول) بدل كود لكل مصدر =====
-type Cfg = { url: string; auth?: { in?: string; name?: string; prefix?: string }; headers?: Record<string, string>; list: string; group?: string; map: Record<string, string>; page?: { offset_param?: string; limit_param?: string; limit?: number; total?: string } };
-const HLMAP = { id: 'id', home: 'homeTeam.name', away: 'awayTeam.name', home_logo: 'homeTeam.logo', away_logo: 'awayTeam.logo', league: 'league.name', country: 'league.country.name', league_logo: 'league.logo', kickoff: 'date', status: 'state.description', minute: 'state.clock', score: 'state.score.current' };
-const PRESETS: Record<string, Cfg> = {
-  highlightly: { url: 'https://soccer.highlightly.net/matches?date={date}&timezone=Africa/Cairo', auth: { in: 'header', name: 'x-rapidapi-key' }, list: 'data', map: HLMAP, page: { offset_param: 'offset', limit_param: 'limit', limit: 100, total: 'pagination.total' } },
-  highlightly_rapid: { url: 'https://football-highlights-api.p.rapidapi.com/matches?date={date}&timezone=Africa/Cairo', auth: { in: 'header', name: 'x-rapidapi-key' }, headers: { 'x-rapidapi-host': 'football-highlights-api.p.rapidapi.com' }, list: 'data', map: HLMAP, page: { offset_param: 'offset', limit_param: 'limit', limit: 100, total: 'pagination.total' } },
-};
-const getPath = (o: Any, path: string): Any => {
-  for (const alt of String(path || '').split('|')) {
-    let cur = o; for (const k of alt.trim().split('.')) { if (cur == null || k === '') { cur = undefined; break; } cur = cur[k]; }
-    if (cur != null && cur !== '') return cur;
-  }
-  return undefined;
-};
-const SHORT_LIVE = new Set(['1h', '2h', 'ht', 'et', 'bt', 'p', 'live', 'int', 'susp', 'in_play', 'paused', 'inprogress', 'in progress']);
-const SHORT_DONE = new Set(['ft', 'aet', 'pen', 'finished', 'ended', 'full time', 'after extra time', 'after penalties', 'awarded']);
-const SHORT_SCHED = new Set(['ns', 'tbd', 'timed', 'scheduled', 'not started', 'upcoming', 'notstarted']);
-const mapStatus = (raw: Any): string => {
-  const s = String(raw ?? '').trim().toLowerCase(); if (!s) return 'scheduled';
-  if (SHORT_SCHED.has(s)) return 'scheduled'; if (SHORT_DONE.has(s)) return 'finished'; if (SHORT_LIVE.has(s)) return 'live';
-  if (['pst', 'postponed', 'suspended'].includes(s) || /postpon/.test(s)) return 'postponed';
-  if (['canc', 'abd', 'awd', 'wo', 'cancelled', 'canceled'].includes(s) || /cancel|abandon|walkover/.test(s)) return 'cancelled';
-  if (/not started|scheduled|upcoming|to be|tbd/.test(s)) return 'scheduled';
-  if (/finish|ended|full.?time|after/.test(s)) return 'finished';
-  if (/half|live|progress|extra|penalt|break|first|second|^\d/.test(s)) return 'live';
-  return 'scheduled';
-};
-const toIso = (v: Any): string | null => {
-  if (v == null || v === '') return null; let n = Number(v);
-  if (Number.isFinite(n) && String(v).trim() !== '') { if (n < 1e11) n *= 1000; const d = new Date(n); return Number.isNaN(d.getTime()) ? null : d.toISOString(); }
-  const d = new Date(String(v)); return Number.isNaN(d.getTime()) ? null : d.toISOString();
-};
-const toScore = (v: Any): [number | null, number | null] => { if (v && typeof v === 'object') { const h = Number(v.home), a = Number(v.away); return Number.isFinite(h) && Number.isFinite(a) ? [h, a] : [null, null]; } const m = /(\d+)\s*[-:]\s*(\d+)/.exec(String(v ?? '')); return m ? [Number(m[1]), Number(m[2])] : [null, null]; };
-const numOrNull = (v: Any): number | null => (v == null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
-const safeUrl = (raw: string): URL => {
-  let u: URL; try { u = new URL(raw); } catch { throw new Error('الرابط مش صحيح'); }
-  const h = u.hostname.toLowerCase();
-  if (u.protocol !== 'https:') throw new Error('الرابط لازم يبدأ بـ https://');
-  if (!h.includes('.') || /^\d+\.\d+\.\d+\.\d+$/.test(h) || h.includes(':') || /(^|\.)(localhost|local|internal|lan|home|corp)$/.test(h) || h.endsWith('.supabase.co') || h.endsWith('.supabase.in')) throw new Error('الرابط ده غير مسموح');
-  return u;
-};
-const cleanCfg = (c: Any): Cfg => {
-  if (!c || typeof c !== 'object') throw new Error('الإعدادات ناقصة');
-  const str = (x: Any, n = 300) => String(x ?? '').trim().slice(0, n);
-  const url = str(c.url, 600); safeUrl(url.replace(/\{(date|date_compact|key)\}/g, '1'));
-  const map: Record<string, string> = {}; for (const k of ['id', 'home', 'away', 'home_logo', 'away_logo', 'league', 'country', 'league_logo', 'kickoff', 'status', 'minute', 'home_score', 'away_score', 'score']) { const v = str(c.map?.[k], 120); if (v) map[k] = v; }
-  if (!map.home || !map.away) throw new Error('لازم تحدد مسار اسم الفريقين (home / away)');
-  if (!c.list || !str(c.list, 120)) throw new Error('لازم تحدد مسار قائمة المباريات (list)');
-  const headers: Record<string, string> = {}; for (const [k, v] of Object.entries(c.headers ?? {}).slice(0, 8)) { const kk = String(k).trim(), vv = String(v ?? '').trim(); if (/^[\w-]{1,60}$/.test(kk) && vv.length <= 200 && !/[\r\n]/.test(vv)) headers[kk] = vv; }
-  const auth = { in: c.auth?.in === 'query' ? 'query' : 'header', name: str(c.auth?.name, 60) || 'x-api-key', prefix: str(c.auth?.prefix, 20) };
-  if (!/^[\w-]{1,60}$/.test(auth.name)) throw new Error('اسم حقل المفتاح غلط');
-  const page = c.page?.limit_param || c.page?.offset_param ? { offset_param: str(c.page.offset_param, 30), limit_param: str(c.page.limit_param, 30), limit: Math.max(10, Math.min(500, Number(c.page.limit) || 100)), total: str(c.page.total, 60) } : undefined;
-  return { url, auth, headers, list: str(c.list, 120), group: str(c.group, 120) || undefined, map, page };
-};
-const providerCfg = (p: Any): Cfg => (p.kind === 'custom' ? cleanCfg(p.config) : PRESETS[p.kind]);
-// تحويل ردّ أي مصدر لنفس شكل الموقع
-const normalizeItem = (m: Any, g: Any, M: Record<string, string>, pid: string): Raw | null => {
-  const get = (k: string) => { const path = M[k]; if (!path) return undefined; return path.startsWith('$g.') ? getPath(g, path.slice(3)) : getPath(m, path); };
-  const home = String(get('home') ?? '').trim(), away = String(get('away') ?? '').trim(); if (!home || !away) return null;
-  const kick = toIso(get('kickoff')); const st = mapStatus(get('status'));
-  let [hs, as] = toScore(get('score')); const h2 = numOrNull(get('home_score')), a2 = numOrNull(get('away_score')); if (h2 != null && a2 != null) { hs = h2; as = a2; }
-  const clock = Number(String(get('minute') ?? '').replace(/\D/g, ''));
-  const rid = String(get('id') ?? '') || `${home}|${away}|${kick ?? ''}`;
-  return { name: String(get('league') ?? 'كرة القدم'), country: String(get('country') ?? ''), logo: (get('league_logo') as string) ?? null, fx: {
-    fixture_id: 3000000000 + hash(pid + ':' + rid), sr_id: '', sport: 'football', kickoff: kick, status: st, status_note: st === 'postponed' ? 'مؤجلة' : '',
-    minute: st === 'live' && clock ? clock : null, home_team: home, away_team: away, home_id: null, away_id: null,
-    home_logo: (get('home_logo') as string) ?? null, away_logo: (get('away_logo') as string) ?? null,
-    home_score: st === 'scheduled' ? null : hs, away_score: st === 'scheduled' ? null : as, source: 'custom' } };
-};
-
 const cairoDay = (iso: string) => { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date(iso)); } catch { return ''; } };
 
 Deno.serve(async (req) => {
@@ -180,44 +110,6 @@ Deno.serve(async (req) => {
       return { mode: ['clean', 'major', 'all'].includes(v.mode) ? v.mode : 'major', hide: arr(v.hide), pin: arr(v.pin) };
     } catch { return { mode: 'major', hide: [], pin: [] }; }
   };
-  const loadProviders = async (): Promise<Any[]> => { try { const r = await admin.from('match_providers').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true }); return r.error ? [] : (r.data ?? []); } catch { return []; } };
-  const recordProv = async (id: string, patch: Any) => { try { await admin.from('match_providers').update(patch).eq('id', id); } catch { /* اختياري */ } };
-  const rawProvider = async (p: Any, date: string, probe?: { sample?: string }): Promise<Raw[]> => {
-    const cfg = providerCfg(p); if (!cfg) throw new Error('نوع مصدر غير معروف');
-    const out: Raw[] = []; const seen = new Set<string>(); let offset = 0;
-    const pages = cfg.page ? 4 : 1;
-    for (let page = 0; page < pages; page++) {
-      if (!(await take('hl:' + p.id, Math.max(5, Number(p.daily_limit) || 90), 20))) throw new Error('وصلنا للحد اليومي اللي حددته للمصدر');
-      const compact = date.replace(/-/g, '');
-      const key = String(p.secret);
-      let raw = cfg.url.replace(/\{date\}/g, date).replace(/\{date_compact\}/g, compact).replace(/\{key\}/g, encodeURIComponent(key));
-      const u = safeUrl(raw);
-      if (cfg.page?.limit_param) u.searchParams.set(cfg.page.limit_param, String(cfg.page.limit ?? 100));
-      if (cfg.page?.offset_param) u.searchParams.set(cfg.page.offset_param, String(offset));
-      const headers: Record<string, string> = { Accept: 'application/json', ...(cfg.headers ?? {}) };
-      const a = cfg.auth ?? { in: 'header', name: 'x-api-key' };
-      if (a.in === 'query') u.searchParams.set(a.name ?? 'apikey', (a.prefix ?? '') + key); else headers[a.name ?? 'x-api-key'] = (a.prefix ?? '') + key;
-      const r = await fetch(u, { headers, redirect: 'manual', signal: AbortSignal.timeout(12000) });
-      if (r.status >= 300 && r.status < 400) throw new Error('المصدر بيحوّل لرابط تاني (HTTP ' + r.status + ') — اتأكد من الرابط');
-      if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'المفتاح مرفوض (HTTP ' + r.status + ')' : r.status === 429 ? 'تعدّيت حد الطلبات (429)' : r.status === 404 ? 'الرابط غير موجود (404) — راجع الرابط' : 'HTTP ' + r.status);
-      const txt = await r.text(); if (txt.length > 6_000_000) throw new Error('الرد كبير جدًا');
-      let j: Any; try { j = JSON.parse(txt); } catch { throw new Error('الرد مش JSON — راجع الرابط'); }
-      const arr: Any[] = (() => { const v = cfg.list === '$' ? j : getPath(j, cfg.list); return Array.isArray(v) ? v : []; })();
-      if (probe && !probe.sample && arr.length) probe.sample = JSON.stringify(arr[0]).slice(0, 900);
-      if (!arr.length && page === 0 && j && typeof j === 'object' && Object.keys(j).length && cfg.list !== '$' && getPath(j, cfg.list) === undefined) throw new Error(`مسار القائمة «${cfg.list}» مش موجود في الرد (الحقول الموجودة: ${Object.keys(j).slice(0, 8).join(', ')})`);
-      let added = 0;
-      for (const g of arr) {
-        const items: Any[] = cfg.group ? (Array.isArray(getPath(g, cfg.group)) ? getPath(g, cfg.group) : []) : [g];
-        for (const m of items) { const n = normalizeItem(m, g, cfg.map, String(p.id)); if (!n || seen.has(String(n.fx.fixture_id))) continue; seen.add(String(n.fx.fixture_id)); out.push(n); added++; }
-      }
-      offset += arr.length; const tot = Number(cfg.page?.total ? getPath(j, cfg.page.total) : 0) || 0;
-      if (!cfg.page || !arr.length || (tot && offset >= tot) || (!tot && arr.length < (cfg.page.limit ?? 100))) break;
-      if (!added) break;
-    }
-    // نبقي بس مباريات اليوم المطلوب بتوقيت القاهرة (لو التوقيت اتجاهل من المصدر)
-    const same = out.filter((x) => !x.fx.kickoff || cairoDay(x.fx.kickoff) === date);
-    return same.length ? same : out;
-  };
   const rawSportsrc = async (date: string): Promise<Raw[]> => {
     const r = await upstream(`${BASE}?${new URLSearchParams({ type: 'matches', sport: 'football', date })}`, key);
     if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -242,59 +134,21 @@ Deno.serve(async (req) => {
   if (action === 'fixtures') {
     const date = /^\d{4}-\d{2}-\d{2}$/.test(String(body.date ?? '')) ? String(body.date) : cairo();
     if (!dateOk(date)) return json({ fixtures: [], leagues: [], error: 'تاريخ خارج النطاق.' });
-    const provs = (await loadProviders()).filter((p: Any) => p.enabled && p.secret);
     const srOn = (await getOn()) && Boolean(key);
-    if (!provs.length && !srOn) return json({ fixtures: [], leagues: [], enabled: false });
+    if (!srOn) return json({ fixtures: [], leagues: [], enabled: false });
     const filt = await getFilter();
-    const ck = `fx2:${date}:${filt.mode}:${hash(JSON.stringify([filt.hide, filt.pin, provs.map((p: Any) => p.id + p.sort_order), srOn]))}`;
+    const ck = `fx3:${date}:${filt.mode}:${hash(JSON.stringify([filt.hide, filt.pin]))}`;
     const got = await admin.from('api_cache').select('payload,expires_at').eq('key', ck).maybeSingle();
     if (got.data && new Date(got.data.expires_at).getTime() > Date.now()) return json(got.data.payload);
-    const errs: string[] = []; let res: Any = null; let src = '';
-    for (const p of provs) {
-      try {
-        const raw = await rawProvider(p, date);
-        await recordProv(p.id, { last_ok_at: new Date().toISOString(), last_count: raw.length, last_error: null });
-        if (raw.length) { const f = finalize(raw, filt); if (f.fixtures.length) { res = f; src = p.name; break; } }
-      } catch (e) { const m = String((e as Error).message || e); errs.push(`${p.name}: ${m}`); await recordProv(p.id, { last_error: m.slice(0, 200), last_error_at: new Date().toISOString() }); }
-    }
-    if (!res && srOn) {
-      try { const f = finalize(await rawSportsrc(date), filt); if (f.fixtures.length) { res = f; src = 'sportsrc'; } } catch (e) { errs.push('SportSRC: ' + String((e as Error).message || e)); }
-    }
-    if (!res) return json({ fixtures: [], leagues: [], error: errs.join(' | ') || undefined });
-    const out = { fixtures: res.fixtures, leagues: res.leagues, source: src };
-    await admin.from('api_cache').upsert({ key: ck, payload: out, expires_at: new Date(Date.now() + (date === cairo() ? 10 : 60) * 60000).toISOString(), updated_at: new Date().toISOString() });
+    let res: Any = null; let err = '';
+    try { const f = finalize(await rawSportsrc(date), filt); if (f.fixtures.length) res = f; } catch (e) { err = 'SportSRC: ' + String((e as Error).message || e); }
+    if (!res) return json({ fixtures: [], leagues: [], error: err || undefined });
+    const out = { fixtures: res.fixtures, leagues: res.leagues, source: 'sportsrc' };
+    await admin.from('api_cache').upsert({ key: ck, payload: out, expires_at: new Date(Date.now() + (date === cairo() ? 10 : 60) * 60000).toISOString(), updated_at: new Date().toISOString() }, { onConflict: 'key' });
     return json(out);
   }
 
-  /* ---------- إدارة المصادر (أدمن فقط): قايمة / حفظ / حذف / اختبار + إعدادات الفلترة ---------- */
-  if (action === 'src_list') {
-    const rows = await loadProviders();
-    return json({ providers: rows.map((p: Any) => ({ id: p.id, name: p.name, kind: p.kind, config: p.config ?? null, enabled: p.enabled, sort_order: p.sort_order, daily_limit: p.daily_limit, last4: String(p.secret ?? '').slice(-4), last_error: p.last_error, last_error_at: p.last_error_at, last_ok_at: p.last_ok_at, last_count: p.last_count })), filter: await getFilter(), sportsrc: { enabled: await getOn(), hasKey: Boolean(key) } });
-  }
-  if (action === 'src_save') {
-    const name = String(body.name ?? '').trim().slice(0, 60); const kind = String(body.kind ?? '');
-    if (!name || !(kind === 'custom' || PRESETS[kind])) return json({ error: 'اكتب اسم المصدر واختار نوعه.' }, 400);
-    let config: Cfg | null = null; if (kind === 'custom') { try { config = cleanCfg(body.config); } catch (e) { return json({ error: String((e as Error).message) }, 400); } }
-    const secret = String(body.secret ?? '').trim();
-    if (secret && (secret.length < 8 || secret.length > 200 || /\s/.test(secret))) return json({ error: 'المفتاح شكله غلط (من غير مسافات، 8–200 حرف).' }, 400);
-    const row: Any = { name, kind, config, enabled: body.enabled === true, sort_order: Math.max(0, Math.min(999, Number(body.sort_order) || 10)), daily_limit: Math.max(5, Math.min(100000, Number(body.daily_limit) || 90)) };
-    if (secret) row.secret = secret;
-    if (body.id) { const r = await admin.from('match_providers').update(row).eq('id', String(body.id)); if (r.error) return json({ error: r.error.message }, 500); return json({ ok: true }); }
-    if (!secret) return json({ error: 'الصق مفتاح الـ API.' }, 400);
-    const r = await admin.from('match_providers').insert(row); if (r.error) return json({ error: /relation .* does not exist|schema cache/i.test(r.error.message) ? 'شغّل ملف sql/supabase-sources.sql في Supabase الأول.' : r.error.message }, 500);
-    return json({ ok: true });
-  }
-  if (action === 'src_delete') { const r = await admin.from('match_providers').delete().eq('id', String(body.id ?? '')); return r.error ? json({ error: r.error.message }, 500) : json({ ok: true }); }
-  if (action === 'src_test') {
-    const p = (await loadProviders()).find((x: Any) => x.id === String(body.id ?? '')); if (!p) return json({ error: 'المصدر مش موجود.' }, 404);
-    try {
-      const date = /^\d{4}-\d{2}-\d{2}$/.test(String(body.date ?? '')) ? String(body.date) : cairo(); const probe: { sample?: string } = {};
-      const raw = await rawProvider(p, date, probe); const filt = await getFilter(); const f = finalize(raw, filt);
-      await recordProv(p.id, { last_ok_at: new Date().toISOString(), last_count: raw.length, last_error: null });
-      const hint = !raw.length ? 'الرد وصل بس مفيش مباريات اتقرت. لو في مباريات النهارده فعلًا، راجع مسارات الحقول (لازم home و away و list صح).' : '';
-      return json({ raw: raw.length, kept: f.fixtures.length, dropped: f.dropped, hint, raw_sample: probe.sample ?? '', sample: f.fixtures.slice(0, 10).map((x: Any) => `${x.home_team} × ${x.away_team} — ${x.league_label}`) });
-    } catch (e) { const m = String((e as Error).message || e); await recordProv(p.id, { last_error: m.slice(0, 200), last_error_at: new Date().toISOString() }); return json({ error: m }, 502); }
-  }
+  if (action === 'filter_get') return json({ filter: await getFilter() });
   if (action === 'filter_set') {
     const mode = ['clean', 'major', 'all'].includes(String(body.mode)) ? String(body.mode) : 'major';
     const arr = (x: Any) => (Array.isArray(x) ? x.map((y: Any) => String(y).trim().slice(0, 60)).filter(Boolean).slice(0, 60) : []);

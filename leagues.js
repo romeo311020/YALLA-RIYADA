@@ -1,4 +1,4 @@
-/* الدوريات: قائمة البطولات + صفحة الدوري (الترتيب والهدافين) — البيانات من دالة football-matches بكاش طويل */
+/* الدوريات: قائمة البطولات + صفحة الدوري (الترتيب والهدافين) — البيانات من دالة sports-data (SportAPI.ai) بكاش طويل */
 (() => {
   'use strict';
   const db = window.yrSupabase; const page = location.pathname.split('/').pop();
@@ -11,7 +11,7 @@
     ['europe', 'أوروبا', [[39, 'الدوري الإنجليزي الممتاز', 'إنجلترا'], [140, 'الدوري الإسباني', 'إسبانيا'], [135, 'الدوري الإيطالي', 'إيطاليا'], [78, 'الدوري الألماني', 'ألمانيا'], [61, 'الدوري الفرنسي', 'فرنسا'], [2, 'دوري أبطال أوروبا', 'أوروبا'], [3, 'الدوري الأوروبي', 'أوروبا'], [848, 'دوري المؤتمر الأوروبي', 'أوروبا']]],
     ['arab', 'العالم العربي وأفريقيا', [[233, 'الدوري المصري الممتاز', 'مصر'], [307, 'دوري روشن السعودي', 'السعودية'], [305, 'دوري نجوم قطر', 'قطر'], [301, 'دوري المحترفين الإماراتي', 'الإمارات'], [200, 'الدوري المغربي', 'المغرب'], [202, 'الدوري التونسي', 'تونس'], [186, 'الدوري الجزائري', 'الجزائر'], [12, 'دوري أبطال أفريقيا', 'أفريقيا']]],
   ];
-  const OK = new Set([39, 140, 135, 78, 61, 2, 1, 4, 233]); // المدعومة بالموسم الحالي (football-data.org) + الدوري المصري (مزوّد منفصل: دالة egypt-standings)
+  const OK = new Set([39, 140, 135, 78, 61, 2, 1, 4, 233]); // المدعومة بالموسم الحالي (SportAPI.ai)
   const EGY = 233; // ترتيب الدوري المصري من TheStatsAPI عبر دالة منفصلة
   for (const g of L) g[2] = g[2].filter((x) => OK.has(x[0]));
   for (let i = L.length - 1; i >= 0; i--) if (!L[i][2].length) L.splice(i, 1);
@@ -22,13 +22,12 @@
   const get = async (body, ttlMin) => {
     const key = 'yr-lg:' + JSON.stringify(body);
     try { const c = JSON.parse(localStorage.getItem(key) || 'null'); if (c && Date.now() - c.t < ttlMin * 60000) return c.v; } catch { /* اختياري */ }
-    const { data, error } = await db.functions.invoke(body.leagueId === EGY && body.action === 'standings' ? 'egypt-standings' : 'football-matches', { body });
+    const { data, error } = await db.functions.invoke('sports-data', { body });
     if (error || data?.error || !(data?.groups || data?.players)) {
       try { const c = JSON.parse(localStorage.getItem(key) || 'null'); if (c) return c.v; } catch { /* اختياري */ }
       let msg = data?.error || '';
       if (!msg && error?.context?.json) { try { msg = (await error.context.json())?.error || ''; } catch { /* اختياري */ } }
-      if (!msg && !error && data) msg = 'الدالة لسه على نسخة قديمة — لازم تنشر football-matches الجديدة.';
-      if (!msg && error && body.leagueId === EGY) msg = 'دالة egypt-standings مش منشورة لسه في Supabase.';
+      if (!msg && error) msg = 'دالة sports-data غير منشورة أو غير متاحة.';
       throw new Error(msg || 'الخدمة غير متاحة حاليًا. حاول بعد قليل.');
     }
     try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), v: data })); } catch { /* اختياري */ }

@@ -99,7 +99,7 @@
     // 2) لو القاعدة فيها أقل من 6 مباريات: طلب واحد بس (اليوم) من الدالة (كاش مشترك). لو لسه فاضي: غدًا وبعده
     if (fresh() < 6) {
       for (const d of [cairoDay(0), ...(fresh() ? [] : [cairoDay(1), cairoDay(2)])]) {
-        try { const { data } = await db.functions.invoke('football-matches', { body: { action: 'fixtures', sport: 'football', date: d } }); (data?.fixtures || []).forEach((f) => all.push(f)); } catch { /* يوم فاشل ما يوقفش الباقي */ }
+        try { const { data } = await db.functions.invoke('sports-data', { body: { action: 'fixtures', sport: 'football', date: d } }); (data?.fixtures || []).forEach((f) => all.push(f)); } catch { /* يوم فاشل ما يوقفش الباقي */ }
       }
     }
     if (!fresh()) { // 3) SportSRC (نتيجتها بتتحسب من قائمتها بعد النهاية)
@@ -133,7 +133,7 @@
     let last = 0; try { last = Number(localStorage.getItem('yr-settle') || 0); } catch { /* ok */ }
     if (stale && Date.now() - last > 3 * 60000) {
       try { localStorage.setItem('yr-settle', String(Date.now())); } catch { /* ok */ }
-      try { await db.functions.invoke('football-matches', { body: { action: 'settle' } }); rows = await loadMine(); paintStats(); } catch { /* هيتحسب المرة الجاية */ }
+      try { await db.functions.invoke('sports-data', { body: { action: 'settle' } }); rows = await loadMine(); paintStats(); } catch { /* هيتحسب المرة الجاية */ }
     }
     if (!rows.length) { root.innerHTML = window.yrEmpty ? window.yrEmpty('trophy', 'لسه ما توقعتش أي مباراة', 'افتح تبويب «توقّع» واختار مباراة وابدأ تجمع النقاط.') : '<div class="pq-empty"><b>لسه ما توقعتش أي مباراة</b></div>'; return; }
     const settled = rows.filter((r) => r.settled && !r.void); const ok = settled.filter((r) => r.points > 0);
