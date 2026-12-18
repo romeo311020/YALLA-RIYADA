@@ -38,7 +38,7 @@
     const gset = [...new Set(data.flatMap((m) => genres(m.genre)))].slice(0, 12);
     root.innerHTML = `<header class="mv-top"><span class="mv-kick">يلا رياضة</span><h1>الأفلام</h1><p>أفلام حصرية للأعضاء المسجّلين${sessionOn ? '' : ' — سجّل دخولك عشان تشاهد'}.</p></header>
       <div id="mv-feat">${feat(f)}</div>
-      <div class="mv-tools"><label class="mv-search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="mv-q" type="search" placeholder="ابحث عن فيلم…" autocomplete="off" aria-label="بحث في الأفلام"></label>
+      <div class="mv-library-tools"><label class="mv-search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="mv-q" type="search" placeholder="ابحث عن فيلم…" autocomplete="off" aria-label="بحث في الأفلام"></label>
       ${gset.length ? `<div class="mv-gen" id="mv-gen" role="group" aria-label="التصنيفات"><button type="button" class="on" data-g="">الكل</button>${gset.map((g) => `<button type="button" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>` : ''}</div>
       <h2 class="mv-sec" id="mv-sec">كل الأفلام <span class="mv-cnt" id="mv-cnt"></span></h2><div class="mv-grid" id="mv-grid"></div>`;
     let gSel = '', qSel = '';
