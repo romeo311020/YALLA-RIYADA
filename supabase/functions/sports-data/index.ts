@@ -240,7 +240,7 @@ Deno.serve(async (req) => {
   const admin = make(url, sk, { auth: { persistSession: false, autoRefreshToken: false } });
   let body: Any; try { body = await req.json(); } catch { return json({ error: 'صيغة الطلب غير صالحة.' }, 400); }
   const action = String(body?.action ?? '');
-  const LEGACY = body?.sport !== undefined || body?.fixtureId !== undefined || body?.leagueId !== undefined || ['fixture', 'team', 'player', 'settle', 'predicted', 'catalog'].includes(action);
+  const LEGACY = action !== 'probe_fixture' && (body?.sport !== undefined || body?.fixtureId !== undefined || body?.leagueId !== undefined || ['fixture', 'team', 'player', 'settle', 'predicted', 'catalog'].includes(action));
   const PUBLIC = LEGACY || (KINDS as readonly string[]).includes(action);
   if (!PUBLIC) { // الحالة والاختبار والإعدادات: للمسؤولين فقط
     const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '').trim();
@@ -302,13 +302,13 @@ Deno.serve(async (req) => {
       }
       if (action === 'fixture') {
         const fid = Number(body.fixtureId); const cfg = await getCfg(); let fx: Any = null; let src: Src | null = null; let rawId = '';
-        if (fid >= 5000000000) { src = 'sportapi'; rawId = String(fid - 5000000000); const a = await adapterFor('sportapi'); if (!a) throw new HttpErr(503, 'مفتاح SportAPI.ai غير مضاف.'); fx = await cached(`fx1:${rawId}`, (v: Any) => detTtl(v?.status ?? ''), () => a.fixture(rawId)); }
-        else if (fid >= 3000000000) {
-          src = 'sportsrc'; const days = [String(body.date ?? ''), cairo(), cairo(-1), cairo(1)].filter((d, i, ar) => /^\d{4}-\d{2}-\d{2}$/.test(d) && ar.indexOf(d) === i);
-          for (const d of days) { try { const l = await fixturesCached('sportsrc', d); fx = l.find((x: Any) => x.fixture_id === fid) ?? null; if (fx) break; } catch { /* */ } }
-          rawId = fx?.sr_id ?? '';
-        }
-        if (!fx) return lj({ fixture: null });
+        // الدالة الأحادية /fixtures/{id} غير موجودة في SportAPI.ai (ترجع 404)، فنبحث عن المباراة في قوائم الأيام (مخزّنة مؤقتًا)
+        const days = [String(body.date ?? ''), cairo(), cairo(-1), cairo(1), cairo(-2), cairo(-3)].filter((d, i, ar) => /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= cairo(-3) && d <= cairo(8) && ar.indexOf(d) === i);
+        if (fid >= 5000000000) { src = 'sportapi'; rawId = String(fid - 5000000000); }
+        else if (fid >= 3000000000) src = 'sportsrc';
+        if (src) { for (const d of days) { try { const l = await fixturesCached(src, d); fx = l.find((x: Any) => x.fixture_id === fid) ?? null; if (fx) break; } catch { /* */ } } }
+        if (src === 'sportsrc') rawId = fx?.sr_id ?? '';
+        if (!fx || !src) return lj({ fixture: null });
         const A = src ? await adapterFor(src) : null; const part = async (f: () => Promise<Any>) => { try { return await f(); } catch { return null; } };
         const tt = detTtl(fx.status); const ck = (n: string) => `${n}:${src}:${rawId}`;
         const [ev, lu, st] = await Promise.all([part(() => cached(ck('ev'), tt, () => A!.events(rawId))), part(() => cached(ck('lu'), fx.status === 'finished' ? tt : 20 * 60e3, () => A!.lineups(rawId))), src === 'sportapi' ? part(() => cached(ck('st'), tt, () => A!.stats(rawId))) : Promise.resolve(null)]);
@@ -328,8 +328,14 @@ Deno.serve(async (req) => {
       if (action === 'settle') {
         const a = await adapterFor('sportapi'); if (!a) return lj({ settled: 0, note: 'SportAPI.ai غير مربوط' });
         const r = await admin.from('predictions').select('fixture_id,kickoff').eq('settled', false).gte('fixture_id', 5000000000).lt('kickoff', new Date(Date.now() - 110 * 60000).toISOString()).limit(200);
-        const ids = [...new Set((r.data ?? []).map((x: Any) => Number(x.fixture_id)))].slice(0, 25); let n = 0;
-        for (const id of ids) { try { const f = await a.fixture(String(id - 5000000000)); if (f && f.status === 'finished' && f.home_score != null && f.away_score != null) { const q = await admin.rpc('settle_fixture', { p_fixture: id, p_home: f.home_score, p_away: f.away_score, p_kickoff: f.kickoff }); if (!q.error) n += Number(q.data) || 0; } } catch { /* المرة الجاية */ } }
+        const rows: Any[] = r.data ?? []; const byId = new Map<number, string>(); for (const x of rows) byId.set(Number(x.fixture_id), String(x.kickoff)); let n = 0;
+        for (const [id, ko] of [...byId].slice(0, 25)) {
+          try {
+            const d = new Date(new Date(ko).getTime() + 2 * 3600e3).toISOString().slice(0, 10);
+            const f = (await fixturesCached('sportapi', d)).find((x: Any) => x.fixture_id === id);
+            if (f && f.status === 'finished' && f.home_score != null && f.away_score != null) { const q = await admin.rpc('settle_fixture', { p_fixture: id, p_home: f.home_score, p_away: f.away_score, p_kickoff: f.kickoff ?? ko }); if (!q.error) n += Number(q.data) || 0; }
+          } catch { /* المرة الجاية */ }
+        }
         return lj({ settled: n });
       }
       return lj({ error: 'هذه الصفحة غير متاحة حاليًا من المصادر المعتمدة (SportAPI.ai و SportSRC).' }, 501);
@@ -351,6 +357,24 @@ Deno.serve(async (req) => {
       try { const r = body.force === true ? await a.test() : await cached(`test:${s}`, 10 * 60e3, () => a.test()); return json({ source: s, ...r }); } catch (e) { const he = e as HttpErr; return json({ source: s, ok: false, status: he.status ?? null, error: String(he.message) }); }
     }
 
+
+    if (action === 'probe_fixture') { // للأدمن: الرد الخام لمباراة محددة (تفاصيل/أحداث/تشكيلات/إحصائيات) لتشخيص ما يظهر في صفحة المباراة
+      const sak = await keyFor('sportapi'); if (!sak) return json({ error: 'مفتاح SportAPI.ai غير مضاف.' }, 400);
+      let id = Number(body.fixtureId); if (!Number.isFinite(id) || id <= 0) return json({ error: 'رقم المباراة غير صالح.' }, 400); if (id >= 5000000000) id -= 5000000000;
+      const out: Any = { sportapi_id: id };
+      const g = async (name: string, path: string) => { try { const r = await fetch(SA + path, { headers: { 'X-Api-Key': sak, Accept: 'application/json' } }); const t = await r.text(); out[name] = { status: r.status, body: t.length > 9000 ? t.slice(0, 9000) + '…[مقتطع]' : t }; } catch (e) { out[name] = { error: String((e as Error).message) }; } };
+      // عنصر المباراة كما يظهر في قائمة الأيام (الشكل الخام) لمعرفة أسماء الحقول ومعرّف المباراة الصحيح
+      for (const d of [String(body.date ?? ''), cairo(), cairo(-1), cairo(1)].filter((x, i, ar) => /^\d{4}-\d{2}-\d{2}$/.test(x) && ar.indexOf(x) === i)) {
+        try { const r = await fetch(`${SA}/fixtures/date/${d}`, { headers: { 'X-Api-Key': sak, Accept: 'application/json' } }); const j: Any = await r.json(); const arr: Any[] = Array.isArray(j?.data) ? j.data : j?.data && typeof j.data === 'object' ? Object.values(j.data).flatMap((x: Any) => (Array.isArray(x) ? x : [])) : [];
+          const hit = arr.find((m) => Number(m.id) === id || String(m.id) === String(id));
+          out.list_checked = (out.list_checked ?? []).concat([{ date: d, status: r.status, count: arr.length }]);
+          if (!out.list_first) out.list_first = arr[0] ?? null;
+          if (hit) { out.list_item = hit; break; }
+        } catch (e) { out.list_checked = (out.list_checked ?? []).concat([{ date: d, error: String((e as Error).message) }]); }
+      }
+      await Promise.all([g('fixture', `/fixtures/${id}`), g('events', `/fixtures/${id}/events`), g('lineups', `/fixtures/${id}/lineups`), g('stats', `/fixtures/${id}/stats`)]);
+      return json(out);
+    }
     if (action === 'samples') { // للأدمن: عيّنات خام من استجابات المصدرين لبناء المحوّلات على شكل البيانات الحقيقي (بدون المفاتيح)
       const out: Any = { at: new Date().toISOString(), sportapi: {}, sportsrc: {} };
       const cut = (v: Any, n = 5000) => { const t = JSON.stringify(v); return t && t.length > n ? t.slice(0, n) + '…[مقتطع]' : v; };
