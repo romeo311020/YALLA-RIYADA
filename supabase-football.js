@@ -545,7 +545,7 @@
       st: 'all',
     };
     let data = { fixtures: [], leagues: [], manual: [], error: '' };
-    let token = 0; let moreOpen = false;
+    let token = 0; let moreOpen = false; let othersOpen = false;
     let closed = new Set(); try { closed = new Set(JSON.parse(localStorage.getItem('yr-lg-closed') || '[]')); } catch { /* اختياري */ }
     host.addEventListener('click', (e) => {
       const h = e.target.closest('.league-title[data-lg]'); if (!h) return;
@@ -598,7 +598,7 @@
       const sb = $('mb-search'); if (sb && state.q && sb.hidden) { sb.hidden = false; $('search-toggle')?.setAttribute('aria-expanded', 'true'); }
     };
 
-    const all = () => (state.sport === 'football' ? [...data.fixtures, ...data.manual] : data.fixtures);
+    const all = () => { const l = state.sport === 'football' ? [...data.fixtures, ...data.manual] : data.fixtures; return state.sport === 'football' && window.YR_INT ? window.YR_INT.dedupe(l) : l; }; // v131: منع تكرار نفس المباراة
     const leagueList = () => {
       const list = all();
       const rows = [{ key: 'all', label: 'كل البطولات', n: list.length, logo: '' }, ...[...data.leagues].sort((x, y) => { const f = (l) => { const i = (leagueOrder || []).findIndex((c) => String(c.k) === l.key || c.l === l.label); return i >= 0 ? i : 1000; }; return f(x) - f(y); }).map((l) => ({ key: l.key, label: lgn(l.label), n: list.filter((m) => m.league_key === l.key).length, logo: safeUrl(list.find((m) => m.league_key === l.key && m.league_logo)?.league_logo) }))];
@@ -657,16 +657,21 @@
       // تجميع حسب البطولة. أولًا «مباريات مهمة» (يحددها الأدمن)، ثم البطولات بالترتيب المحدد
       const custom = leagueOrder || [];
       const base = [...data.leagues.map((l) => l.key), 'manual'];
-      const pos = (k, label) => { const i = custom.findIndex((c) => String(c.k) === String(k) || (c.l && c.l === label)); return i >= 0 ? i : 1000 + ((base.indexOf(k) + 1) || 99); };
-      const groups = new Map();
-      rows.forEach((m) => { if (!groups.has(m.league_key)) groups.set(m.league_key, []); groups.get(m.league_key).push(m); });
+      const pos = (k, label) => { const i = custom.findIndex((c) => String(c.k) === String(k) || (c.l && c.l === label)); if (i >= 0) return i; if (useInt && gBest.has(k)) return 100 + gBest.get(k); return 1000 + ((base.indexOf(k) + 1) || 99); };
+      // v131: أولويات الجمهور المصري — الأساسي vs «مباريات أخرى» (مفيش حاجة بتتمسح؛ لو اخترت بطولة أو بحثت بتشوف الكل)
+      const INT = window.YR_INT; const useInt = !!(INT && INT.enabled() && state.sport === 'football');
+      const defaultView = useInt && state.league === 'all' && !q && !state.fav;
+      const PR0 = window.YR_PREFS;
+      const part = defaultView ? INT.partition(rows, (m) => !!(PR0 && PR0.favs().length && !m.manual && (PR0.isMine(m.home_team, m.league) || PR0.isMine(m.away_team, m.league)))) : { core: rows, others: [] };
+      const groups = new Map(); const gBest = new Map();
+      part.core.forEach((m) => { if (!groups.has(m.league_key)) groups.set(m.league_key, []); groups.get(m.league_key).push(m); if (useInt) gBest.set(m.league_key, Math.min(gBest.get(m.league_key) ?? 999, INT.rank(m))); });
       const rank = (m) => (m.status === 'live' ? 0 : 1);
-      const byTime = (a, b) => rank(a) - rank(b) || teamRank(a) - teamRank(b) || new Date(a.kickoff || 0) - new Date(b.kickoff || 0);
+      const byTime = (a, b) => rank(a) - rank(b) || (useInt ? INT.rank(a) - INT.rank(b) : teamRank(a) - teamRank(b)) || new Date(a.kickoff || 0) - new Date(b.kickoff || 0);
       const keys = [...groups.keys()].sort((a, b) => pos(a, groups.get(a)[0].league_label) - pos(b, groups.get(b)[0].league_label));
       const card = (m) => (m.manual ? manualCard(m) : fixtureCard(m, state));
       const PR = window.YR_PREFS; const mineRows = PR && PR.favs().length && state.sport === 'football' && !state.fav ? rows.filter((m) => !m.manual && (PR.isMine(m.home_team, m.league) || PR.isMine(m.away_team, m.league))) : [];
       const mineSet = new Set(mineRows);
-      const shutOf = (k) => !q && closed.has('g:' + k);
+      const shutOf = (k) => (k === 'others' ? (!othersOpen && !!part.core.length) : (!q && closed.has('g:' + k)));
       const CH = '<i class="lgx-chev" aria-hidden="true"></i>';
       const grp = (k, ico, title, items, cls) => { const shut = shutOf(k); return `<section class="lgx${cls ? ' ' + cls : ''}${shut ? ' closed' : ''}" aria-label="${escapeHtml(title)}"><button type="button" class="lgx-h" data-g="${escapeHtml(k)}" aria-expanded="${!shut}">${ico}<b>${escapeHtml(title)}</b><small>${items.length}</small>${CH}</button><div class="lgx-b">${items.map(card).join('')}</div></section>`; };
       const mineSec = mineRows.length ? grp('mine', '<span class="lgx-ic" aria-hidden="true">⭐</span>', 'مباريات فريقك', [...mineRows].sort(byTime), 'mine') : '';
@@ -675,8 +680,10 @@
         const items = groups.get(k).filter((m) => !mineSet.has(m)).sort(byTime); const logo = safeUrl(items.find((m) => m.league_logo)?.league_logo);
         return grp(k, logo ? `<img class="lgx-lg" src="${escapeHtml(logo)}" alt="" loading="lazy" decoding="async">` : '<span class="lgx-ic" aria-hidden="true">🏆</span>', lgn(items[0].league_label || items[0].league) || 'مباريات', items);
       }).join('');
-      host.innerHTML = sections;
-      if (count) count.textContent = `${rows.length} ${rows.length === 1 ? 'مباراة' : 'مباراة'}${q ? ' مطابقة للبحث' : ''}`;
+      const showOthers = part.others.length && (INT.othersMode() === 'collapsed' || !part.core.length);
+      const othersSec = showOthers ? grp('others', '<span class="lgx-ic" aria-hidden="true">🌍</span>', 'مباريات أخرى', [...part.others].sort(byTime), 'others') : '';
+      host.innerHTML = sections + othersSec;
+      if (count) count.textContent = `${part.core.length} مباراة${q ? ' مطابقة للبحث' : ''}${part.others.length && !q ? ` · +${part.others.length} في «مباريات أخرى»` : ''}`;
     };
 
     async function load() {
@@ -716,6 +723,8 @@
           hiddenN = data.fixtures.length - kept.length; data.fixtures = kept; data.leagues = (data.leagues || []).filter((l) => kept.some((f) => f.league_key === l.key));
         }
       }
+      try { if (window.YR_INT) await Promise.race([window.YR_INT.ready, new Promise((r) => setTimeout(r, 1500))]); } catch { /* اختياري */ }
+      if (my !== token) return;
       listedBanner(hiddenN);
       if (!host.dataset.learn) { host.dataset.learn = '1'; host.addEventListener('click', (e) => { try { const a = e.target.closest('a[href*="fixture="],a[href*="/match/"]'); if (!a || !window.YR_PREFS) return; const u = new URL(a.href, location.href); const id = u.searchParams.get('fixture') || (u.pathname.match(/\/match\/(\d+)/) || [])[1]; const m = (data.fixtures || []).find((x) => String(x.fixture_id) === String(id)); if (m) window.YR_PREFS.learn(m.home_team, m.away_team, m.league); } catch { /* */ } }); }
       if (window.YR_PREFS && state.sport === 'football' && !prefsBound) { prefsBound = true; window.YR_PREFS.mountBar(host); window.YR_PREFS.onChange(() => render()); }
@@ -786,7 +795,7 @@
       const f = e.target.closest('[data-fav]');
       if (f) { e.preventDefault(); const k = f.dataset.fav; const on = !favSet.has(k); if (on) favSet.add(k); else favSet.delete(k); saveFav(); if (state.fav) { render(); return; } f.classList.toggle('on', on); f.setAttribute('aria-pressed', String(on)); renderChips(); return; }
       const gh = e.target.closest('.lgx-h[data-g]');
-      if (gh) { const sec = gh.closest('.lgx'); const shut = !sec.classList.contains('closed'); sec.classList.toggle('closed', shut); gh.setAttribute('aria-expanded', String(!shut)); const gk = 'g:' + gh.dataset.g; if (shut) closed.add(gk); else closed.delete(gk); try { localStorage.setItem('yr-lg-closed', JSON.stringify([...closed].slice(-60))); } catch { /* اختياري */ } return; }
+      if (gh) { const sec = gh.closest('.lgx'); const shut = !sec.classList.contains('closed'); if (gh.dataset.g === 'others') othersOpen = !shut; sec.classList.toggle('closed', shut); gh.setAttribute('aria-expanded', String(!shut)); const gk = 'g:' + gh.dataset.g; if (shut) closed.add(gk); else closed.delete(gk); try { localStorage.setItem('yr-lg-closed', JSON.stringify([...closed].slice(-60))); } catch { /* اختياري */ } return; }
       const h = e.target.closest('.st-head[data-sec]'); if (!h) return;
       const sec = h.closest('.st-sec'); const k = h.dataset.sec; const shut = !sec.classList.contains('closed');
       sec.classList.toggle('closed', shut); h.setAttribute('aria-expanded', String(!shut));

@@ -170,3 +170,5 @@
 
 /* الهيدر بيعدّي مع السكرول، فالشريط يثبت في أعلى الشاشة نفسها */
 .mb{padding-top:calc(10px + env(safe-area-inset-top,0px))}
+/* v131: قسم «مباريات أخرى» */
+.lgx.others .lgx-h{opacity:.85}.lgx.others .lgx-h b{font-weight:800;color:var(--mx-mute,var(--muted))}
