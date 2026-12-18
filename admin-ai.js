@@ -3,7 +3,7 @@
   'use strict';
   const $ = (id) => document.getElementById(id);
   const h = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
-  const db = window.yrSupabase; let D = null; let tab = 'providers'; let busy = false;
+  const db = window.yrSupabase; let D = null; let tab = 'setup'; let paintSetup = null; let busy = false;
   const KIND_HELP = {
     gemini: 'مفتاح من Google AI Studio.', openrouter: 'مفتاح من openrouter.ai (فيه موديلات مجانية بوسم :free).', zai: 'مفتاح من Z.AI (endpoint: api.z.ai/api/paas/v4).',
     cloudflare: 'API Token (صلاحية Workers AI) + Account ID من لوحة Cloudflare.', sambanova: 'مفتاح من cloud.sambanova.ai.', nvidia: 'مفتاح من build.nvidia.com (NVIDIA NIM).',
@@ -29,18 +29,19 @@
     render();
   }
   function render() {
-    const T = [['providers', 'المزودون'], ['models', 'الموديلات'], ['usage', 'الاستخدام'], ['settings', 'الإعدادات'], ['logs', 'السجلات']];
+    const T = [['setup', 'الإعداد'], ['usage', 'الاستخدام'], ['settings', 'الإعدادات'], ['logs', 'السجلات'], ['advanced', 'متقدم']];
     const tabs = $('yai-tabs'); tabs.replaceChildren();
     T.forEach(([k, l]) => { const b = h('button', 'ya-t' + (k === tab ? ' on' : ''), l); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', k === tab ? 'true' : 'false'); b.addEventListener('click', () => { tab = k; render(); }); tabs.append(b); });
-    const body = $('yai-body'); body.replaceChildren(); ({ providers: vProviders, models: vModels, usage: vUsage, settings: vSettings, logs: vLogs })[tab](body);
+    const body = $('yai-body'); body.replaceChildren(); paintSetup = null; ({ setup: vSetup, usage: vUsage, settings: vSettings, logs: vLogs, advanced: vAdvanced })[tab](body);
+  }
+  function vAdvanced(root) {
+    root.append(h('p', 'note ya-warn', 'ده قسم للخبراء: كل إعدادات المزودين والموديلات بالتفصيل. للاستخدام العادي كفاية تبويب «الإعداد».'));
+    const a = h('div'); const b = h('div'); root.append(h('h3', 'ya-h', 'المزودون'), a, h('h3', 'ya-h', 'الموديلات'), b); vProviders(a); vModels(b);
   }
 
   /* ---------- المزودون ---------- */
   function vProviders(root) {
     root.append(h('p', 'note', 'المفاتيح بتتخزّن في جدول مقفول على السيرفر ومش بترجع للمتصفح أبدًا. تقدر برضو تستخدم Supabase Secrets (مثلًا OPENROUTER_API_KEY) بدل اللوحة.'));
-    const auto = h('div', 'ya-card ya-auto'); auto.append(h('b', '', '⚡ إعداد تلقائي'), h('p', 'note', 'بعد ما تحط مفتاح مزود: الزرار ده بيكتشف الموديلات المناسبة، يضيف أفضل كام موديل نصي، يختبرهم، يفعّل اللي نجح، ويحدد الافتراضي والاحتياطي وموديل الصور. مفيش حاجة بتتمسح، واللي فشل بيفضل معطّل.'));
-    const autoBtn = h('button', 'btn primary', 'ابدأ الإعداد التلقائي'); autoBtn.type = 'button'; const autoLog = h('ul', 'ya-log'); autoLog.id = 'yai-autolog';
-    autoBtn.addEventListener('click', () => act(autoBtn, () => autoSetup(autoLog))); auto.append(autoBtn, autoLog); root.append(auto);
     const grid = h('div', 'ya-grid');
     D.providers.forEach((p) => {
       const c = h('div', 'ya-card'); const top = h('div', 'ya-top'); top.append(h('b', '', p.name));
@@ -73,10 +74,64 @@
     const list = h('div', 'ya-dl'); const picks = [];
     r.models.forEach((m) => { const row = h('label', 'ya-c'); const i = h('input'); i.type = 'checkbox'; i.disabled = m.exists; row.append(i, h('span', '', `${m.label}${m.vision ? ' · صور' : ''}${m.tools ? ' · أدوات' : ''}${m.exists ? ' (مضاف)' : ''}`)); list.append(row); picks.push([i, m]); });
     const imp = h('button', 'btn primary', 'إضافة المحدد (معطّلة لحد ما تفعّلها)'); imp.type = 'button';
-    imp.addEventListener('click', () => act(imp, async () => { const sel = picks.filter(([i]) => i.checked).map(([, m]) => m); const x = await call({ action: 'admin_import', provider_id: p.id, models: sel }); msg(`اتضاف ${x.count} موديل. فعّلهم من تبويب «الموديلات» بعد الاختبار.`); tab = 'models'; await load(); }));
+    imp.addEventListener('click', () => act(imp, async () => { const sel = picks.filter(([i]) => i.checked).map(([, m]) => m); const x = await call({ action: 'admin_import', provider_id: p.id, models: sel }); msg(`اتضاف ${x.count} موديل. فعّلهم من تبويب «الموديلات» بعد الاختبار.`); await load(); }));
     slot.append(h('p', 'note', `${r.models.length} موديل متاح`), list, imp);
   }
 
+
+  /* ---------- الإعداد (الصفحة الرئيسية المبسّطة) ---------- */
+  function vSetup(root) {
+    const stat = h('div', 'ya-stat'), s1 = h('section', 'ya-step'), s2 = h('section', 'ya-step'), s3 = h('section', 'ya-step');
+    const provEl = h('div', 'ya-plist'), modEl = h('div', 'ya-mlist'), logEl = h('ul', 'ya-log');
+    s1.append(h('h3', 'ya-sh', '① المفتاح'), h('p', 'note', 'اختار مزود وحط مفتاحه. ابدأ بواحد بس (Gemini أو OpenRouter كفاية).'), provEl);
+    const autoBtn = h('button', 'btn primary ya-big', '⚡ اضبط الموديلات تلقائيًا'); autoBtn.type = 'button'; autoBtn.addEventListener('click', () => act(autoBtn, () => autoSetup(logEl)));
+    s2.append(h('h3', 'ya-sh', '② الموديلات'), h('p', 'note', 'الزرار بيجيب أحسن الموديلات ويختبرها ويفعّل الشغّال ويحدد الافتراضي. مفيش حاجة بتتمسح.'), autoBtn, logEl, modEl);
+    const open = h('a', 'btn outline', 'افتح YALLA AI وجرّبه'); open.href = 'ai.html'; open.target = '_blank'; open.rel = 'noopener';
+    s3.append(h('h3', 'ya-sh', '③ جرّب'), h('p', 'note', 'اكتب سؤال عن مباراة. لو في مشكلة بص في تبويب «السجلات».'), open);
+    root.append(stat, s1, s2, s3);
+    const dot = (ok) => h('span', 'ya-dot ' + (ok ? 'ok' : 'bad'));
+    function paint() {
+      const live = D.models.filter((m) => m.enabled && m.status === 'ok' && (D.providers.find((p) => p.id === m.provider_id) || {}).enabled && (D.providers.find((p) => p.id === m.provider_id) || {}).has_key);
+      const def = D.models.find((m) => m.is_default && m.enabled); const keyed = D.providers.some((p) => p.has_key && p.enabled);
+      const on = D.settings.enabled !== false; stat.replaceChildren(); stat.className = 'ya-stat ' + (live.length && on ? 'ok' : 'bad');
+      const t = h('div', 'ya-stat-t');
+      if (live.length && on) t.append(h('b', '', '✅ YALLA AI شغّال'), h('span', '', def ? `الموديل الأساسي: ${def.label} (${provName(def.provider_id)})` : 'مفيش موديل افتراضي — اضغط «اجعله الافتراضي» تحت.'));
+      else { t.append(h('b', '', on ? '⛔ YALLA AI لسه مش شغّال' : '⏸ YALLA AI موقوف من الإعدادات')); const todo = []; if (!keyed) todo.push('ضيف مفتاح مزود (خطوة ①)'); else if (!live.length) todo.push('اضغط «اضبط الموديلات تلقائيًا» (خطوة ②)'); if (!on) todo.push('شغّله من الزرار'); t.append(h('span', '', 'اللي ناقص: ' + (todo.join(' ثم ') || '—'))); }
+      const sw = h('button', 'btn outline', on ? 'إيقاف للمستخدمين' : 'تشغيل'); sw.type = 'button'; sw.addEventListener('click', () => act(sw, async () => { await call({ action: 'admin_settings_save', key: 'enabled', value: !on }); D = await call({ action: 'admin_load' }); paint(); }));
+      stat.append(t, sw);
+      provEl.replaceChildren();
+      D.providers.forEach((p) => {
+        const row = h('div', 'ya-prow'); const head = h('div', 'ya-prow-h'); head.append(dot(p.has_key && p.enabled), h('b', '', p.name), h('small', '', p.has_key ? (p.enabled ? 'مفتاح موجود' : 'مفتاح موجود (المزود موقوف)') : 'مفيش مفتاح'));
+        const b = h('button', 'btn outline', p.has_key ? 'تغيير المفتاح' : 'إضافة مفتاح'); b.type = 'button'; head.append(b); row.append(head);
+        const form = h('div', 'ya-pform'); form.hidden = true;
+        const key = inp('', { type: 'password', ph: 'الصق المفتاح هنا', dir: 'ltr' }); key.autocomplete = 'new-password';
+        const acct = p.kind === 'cloudflare' ? inp(p.account_id || '', { ph: 'Account ID (32 حرف)', dir: 'ltr' }) : null;
+        const go = h('button', 'btn primary', 'حفظ واختبار'); go.type = 'button';
+        go.addEventListener('click', () => act(go, async () => {
+          if (!key.value.trim() && !p.has_key) { msg('الصق المفتاح الأول.', true); return; }
+          const body = { action: 'admin_provider_save', id: p.id, enabled: true, base_url: p.base_url }; if (acct) body.account_id = acct.value.trim(); if (key.value.trim()) body.secret = key.value.trim();
+          await call(body); key.value = ''; const r = await call({ action: 'admin_provider_test', id: p.id });
+          msg(r.ok === false ? 'اتحفظ لكن الاتصال فشل: ' + r.message : 'اتحفظ والاتصال شغّال. دلوقتي اضغط «اضبط الموديلات تلقائيًا».', r.ok === false); D = await call({ action: 'admin_load' }); paint();
+        }));
+        form.append(h('p', 'note', KIND_HELP[p.kind] || ''), key); if (acct) form.append(acct); form.append(go); row.append(form);
+        b.addEventListener('click', () => { form.hidden = !form.hidden; if (!form.hidden) key.focus(); });
+        provEl.append(row);
+      });
+      modEl.replaceChildren(); const act2 = D.models.filter((m) => m.enabled);
+      if (!act2.length) { modEl.append(h('p', 'ya-empty', 'مفيش موديلات مفعّلة لسه.')); return; }
+      act2.forEach((m) => {
+        const row = h('div', 'ya-mrow'); const info = h('div', 'ya-mi'); info.append(h('b', '', m.label), h('small', 'ya-mono', m.model_id), h('small', '', provName(m.provider_id)));
+        const bs = h('div', 'ya-mb'); bs.append(badge(m.status === 'ok' ? 'شغّال' : 'مش متأكد', m.status === 'ok' ? 'ok' : 'bad')); if (m.is_default) bs.append(badge('افتراضي', 'ok')); if (m.is_fallback) bs.append(badge('احتياطي')); if (m.is_vision) bs.append(badge('للصور', 'ok')); if (m.vision) bs.append(badge('بيفهم صور'));
+        const ac = h('div', 'ya-acts'); const mk = (l, fn) => { const x = h('button', 'btn outline', l); x.type = 'button'; x.addEventListener('click', () => act(x, async () => { try { await fn(); } catch (e) { msg(e.message, true); } D = await call({ action: 'admin_load' }); paint(); })); ac.append(x); };
+        if (!m.is_default) mk('اجعله الافتراضي', () => call({ action: 'admin_model_flag', id: m.id, flag: 'default', on: true }));
+        if (!m.is_fallback && !m.is_default) mk('احتياطي', () => call({ action: 'admin_model_flag', id: m.id, flag: 'fallback', on: true }));
+        if (m.vision && !m.is_vision) mk('للصور', () => call({ action: 'admin_model_flag', id: m.id, flag: 'vision', on: true }));
+        mk('إيقاف', () => call({ action: 'admin_model_save', id: m.id, provider_id: m.provider_id, model_id: m.model_id, label: m.label, ctx: m.ctx || '', vision: m.vision, streaming: m.streaming, tools: m.tools, enabled: false }));
+        row.append(info, bs, ac); modEl.append(row);
+      });
+    }
+    paintSetup = paint; paint();
+  }
 
   /* ---------- الإعداد التلقائي (بيستخدم نفس أوامر الدالة: اكتشاف/استيراد/اختبار/تفعيل/أعلام) ---------- */
   const SKIP = /embed|image|imagen|veo|tts|audio|aqa|guard|moderat|whisper|rerank|robotics|live|transcri|speech|lyria|diffusion|flux|sora|dall/i;
@@ -108,12 +163,12 @@
     }
     D = await call({ action: 'admin_load' });
     const okEn = D.models.filter((m) => m.enabled && m.status === 'ok').sort((a, b) => score(b) - score(a));
-    if (!okEn.length) { say('⚠ ولا موديل نجح في الاختبار. الأسباب فوق. غالبًا حصة المزود (429) أو المفتاح — جرّب مفتاح/مزود تاني.', 'bad'); return; }
+    if (!okEn.length) { say('⚠ ولا موديل نجح في الاختبار. الأسباب فوق. غالبًا حصة المزود (429) أو المفتاح — جرّب مفتاح/مزود تاني.', 'bad'); if (paintSetup) paintSetup(); return; }
     const flag = async (m, f) => { try { await call({ action: 'admin_model_flag', id: m.id, flag: f, on: true }); return true; } catch { return false; } };
     let def = D.models.find((m) => m.is_default && m.enabled); if (!def) { def = okEn[0]; if (await flag(def, 'default')) say(`★ الافتراضي: ${def.label}`, 'ok'); }
     if (!D.models.some((m) => m.is_fallback && m.enabled)) { const fb = okEn.find((m) => m.id !== def.id && m.provider_id !== def.provider_id) || okEn.find((m) => m.id !== def.id); if (fb && await flag(fb, 'fallback')) say(`↺ الاحتياطي: ${fb.label}`, 'ok'); }
     if (!D.models.some((m) => m.is_vision && m.enabled)) { const vm = okEn.find((m) => m.vision); if (vm && await flag(vm, 'vision')) say(`🖼 موديل الصور: ${vm.label}`, 'ok'); else if (!vm) say('مفيش موديل ناجح بيدعم الصور — النص شغال والصور هتتفعّل لما تضيف موديل يدعمها.'); }
-    say('✅ خلص. افتح ai.html وجرّب. (علامة «أدوات» بتتاخد من بيانات المزود؛ راجعها من تبويب الموديلات لو محتاجها.)', 'ok');
+    say('✅ خلص. افتح ai.html وجرّب. (علامة «أدوات» بتتاخد من بيانات المزود؛ راجعها من تبويب «متقدم» لو محتاجها.)', 'ok'); if (paintSetup) paintSetup();
   }
 
   /* ---------- الموديلات ---------- */

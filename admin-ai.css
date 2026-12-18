@@ -32,3 +32,22 @@
 .ya-auto{display:grid;gap:10px;margin-bottom:14px;border-style:dashed}
 .ya-log{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:13.5px;max-height:320px;overflow:auto}
 .ya-log:empty{display:none}.ya-log li.ok{color:var(--ok,#22c55e);font-weight:800}.ya-log li.bad{color:var(--bad,#ef4444)}
+/* v130: صفحة الإعداد المبسّطة */
+#pane-yai .ya-stat{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:18px 20px;border-radius:18px;border:1px solid var(--line);background:var(--panel);margin-bottom:14px}
+#pane-yai .ya-stat.ok{border-color:color-mix(in srgb,var(--acc) 55%,var(--line));background:color-mix(in srgb,var(--acc) 9%,var(--panel))}
+#pane-yai .ya-stat.bad{border-color:#f59e0b88;background:#f59e0b12}
+#pane-yai .ya-stat-t{display:grid;gap:4px}#pane-yai .ya-stat-t b{font-size:19px}#pane-yai .ya-stat-t span{color:var(--muted);font-size:14px}
+#pane-yai .ya-step{border:1px solid var(--line);background:var(--panel);border-radius:18px;padding:16px 18px;margin-bottom:14px;display:grid;gap:10px}
+#pane-yai .ya-sh{margin:0;font-size:17px}#pane-yai .ya-step .note{margin:0}
+#pane-yai .ya-big{min-height:52px;font-size:16px;justify-self:start}
+#pane-yai .ya-plist,#pane-yai .ya-mlist{display:grid;gap:8px}
+#pane-yai .ya-prow{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--panel2);display:grid;gap:10px}
+#pane-yai .ya-prow-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#pane-yai .ya-prow-h small{color:var(--muted);flex:1}
+#pane-yai .ya-prow-h .btn{padding:6px 14px;font-size:13px}
+#pane-yai .ya-pform{display:grid;gap:8px}#pane-yai .ya-pform input{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit}
+#pane-yai .ya-dot{width:10px;height:10px;border-radius:50%;flex:none;background:#9ca3af}#pane-yai .ya-dot.ok{background:#22c55e;box-shadow:0 0 0 3px #22c55e33}#pane-yai .ya-dot.bad{background:#f59e0b}
+#pane-yai .ya-mrow{display:grid;gap:8px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--panel2)}
+#pane-yai .ya-mi{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}#pane-yai .ya-mi small{color:var(--muted)}#pane-yai .ya-mb{display:flex;gap:6px;flex-wrap:wrap}
+#pane-yai .ya-mrow .ya-acts .btn{padding:6px 12px;font-size:12.5px}
+#pane-yai .ya-h{margin:18px 0 8px;font-size:16px}#pane-yai .ya-warn{padding:10px 14px;border-radius:12px;background:#f59e0b14;border:1px solid #f59e0b55}
+:root[data-theme="light"] #pane-yai .ya-b.bad{color:#b91c1c}
