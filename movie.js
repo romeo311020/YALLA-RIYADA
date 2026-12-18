@@ -35,8 +35,24 @@
     }
     if (!data || !data.length) { root.innerHTML = '<div class="mv-empty"><span class="mv-empty-ic">🎬</span><b>لسه مفيش أفلام متاحة</b><p>تابعنا، هنضيف أفلام جديدة قريب.</p></div>'; return; }
     const f = data[0]; const rest = data.slice(1);
+    const gset = [...new Set(data.flatMap((m) => genres(m.genre)))].slice(0, 12);
     root.innerHTML = `<header class="mv-top"><span class="mv-kick">يلا رياضة</span><h1>الأفلام</h1><p>أفلام حصرية للأعضاء المسجّلين${sessionOn ? '' : ' — سجّل دخولك عشان تشاهد'}.</p></header>
-      ${feat(f)}${rest.length ? `<h2 class="mv-sec">كل الأفلام</h2><div class="mv-grid">${rest.map((m, i) => card(m, i)).join('')}</div>` : ''}`;
+      <div id="mv-feat">${feat(f)}</div>
+      <div class="mv-tools"><label class="mv-search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="mv-q" type="search" placeholder="ابحث عن فيلم…" autocomplete="off" aria-label="بحث في الأفلام"></label>
+      ${gset.length ? `<div class="mv-gen" id="mv-gen" role="group" aria-label="التصنيفات"><button type="button" class="on" data-g="">الكل</button>${gset.map((g) => `<button type="button" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>` : ''}</div>
+      <h2 class="mv-sec" id="mv-sec">كل الأفلام <span class="mv-cnt" id="mv-cnt"></span></h2><div class="mv-grid" id="mv-grid"></div>`;
+    let gSel = '', qSel = '';
+    const paint = () => {
+      const filtering = !!(gSel || qSel); const q = qSel.toLowerCase();
+      const pool = filtering ? data.filter((m) => (!gSel || genres(m.genre).includes(gSel)) && (!q || String(m.title).toLowerCase().includes(q))) : rest;
+      document.getElementById('mv-feat').hidden = filtering;
+      document.getElementById('mv-sec').hidden = !pool.length && !filtering;
+      document.getElementById('mv-cnt').textContent = filtering ? nAr(pool.length) : nAr(data.length);
+      document.getElementById('mv-grid').innerHTML = pool.length ? pool.map((m, i) => card(m, i)).join('') : '<div class="mv-empty" style="grid-column:1/-1"><span class="mv-empty-ic">🔎</span><b>مفيش نتيجة</b><p>جرّب كلمة تانية أو تصنيف تاني.</p></div>';
+    };
+    paint();
+    root.querySelector('#mv-q').addEventListener('input', (e) => { qSel = e.target.value.trim(); paint(); });
+    const gen = root.querySelector('#mv-gen'); if (gen) gen.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; gSel = b.dataset.g; gen.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); paint(); });
   }
   function feat(m) {
     const po = https(m.poster_url); const back = https(m.backdrop_url) || po; const g = genres(m.genre).slice(0, 3);

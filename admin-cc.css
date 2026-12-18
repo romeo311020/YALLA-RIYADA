@@ -190,3 +190,30 @@ body.adm .sx-filter{display:grid;gap:12px}.sx-two{display:grid;grid-template-col
 :root:root:root body.adm .tabbar,:root:root:root body.adm .fab,:root:root:root body.adm #shared-header,:root:root:root body.adm #shared-footer{display:none!important}
 :root:root:root body.adm .adm-pt h1{font-size:18px!important;line-height:1.3!important;margin:0!important}
 :root:root:root body.adm{padding-bottom:0!important}
+
+/* ===== v128: الوضع الفاتح للوحة الإدارة (القائمة الجانبية تفضل داكنة للتباين) ===== */
+:root[data-theme="light"]:root:root body.adm{
+  --bg:#F1F5F3;--bg2:#E8EFEC;--panel:#fff;--panel2:#EEF3F1;--card:#fff;--line:rgba(16,33,28,.13);--text:#10211C;--muted:#5D7069;--inv:#10211C;--on-inv:#F1F5F3;
+  --deep:#DDF0E6;--brand:#0C8F68;--acc:#0C8F68;--on-acc:#fff;--focus:#0C8F68;--lime:#0C8F68;--gold:#B7860B;--star:#B7860B;--live:#E03E52;
+  --soft:rgba(12,143,104,.12);--glow:rgba(12,143,104,.12);--shadow:0 10px 28px -22px rgba(11,60,30,.35);--ok:#15803d;--warn:#b45309;--bad:#dc2626;
+  color-scheme:light;background:#F1F5F3!important;color:#10211C}
+:root[data-theme="light"]:root:root body.adm .adm-root,:root[data-theme="light"]:root:root body.adm main{background:#F1F5F3!important}
+:root[data-theme="light"]:root:root body.adm .panel,:root[data-theme="light"]:root:root body.adm .admin-section,:root[data-theme="light"]:root:root body.adm .adm-login,:root[data-theme="light"]:root:root body.adm .ac-pane{background:#fff!important;box-shadow:var(--shadow)!important}
+/* القائمة الجانبية: داكنة بمتغيراتها الخاصة */
+:root[data-theme="light"]:root:root body.adm .adm-side{--text:#F5F7F6;--muted:#9fb0a7;--line:rgba(255,255,255,.09);--deep:#153E2D;--acc:#3E9B69;--on-acc:#04130C;background:#0E1513!important}
+:root[data-theme="light"]:root:root body.adm .adm-side .atab:hover,:root[data-theme="light"]:root:root body.adm .adm-lnk:hover{background:rgba(255,255,255,.07)!important}
+:root[data-theme="light"]:root:root body.adm .adm-side .atab.active{background:#153E2D!important;color:#F5F7F6}
+/* الأسطح الداخلية */
+:root[data-theme="light"] body.adm .gsearch,:root[data-theme="light"] body.adm .cc-tile,:root[data-theme="light"] body.adm .cc-card,:root[data-theme="light"] body.adm .cc-tr select{background:#fff}
+:root[data-theme="light"]:root:root body.adm .admin-search input,:root[data-theme="light"] body.adm .cc-sys,:root[data-theme="light"] body.adm .cc-ib,:root[data-theme="light"] body.adm .cc-me,:root[data-theme="light"] body.adm .cc-m,:root[data-theme="light"] body.adm .cc-h,:root[data-theme="light"] body.adm .cc-ch,:root[data-theme="light"] body.adm .cc-seg,:root[data-theme="light"] body.adm .cc-filters input,:root[data-theme="light"] body.adm .cc-filters select,:root[data-theme="light"] body.adm .cc-kv div,:root[data-theme="light"] body.adm .cc-tr{background:var(--panel2)!important}
+:root[data-theme="light"] body.adm .cc-m-t img,:root[data-theme="light"] body.adm .cc-m-t i,:root[data-theme="light"] body.adm .cc-m-st em,:root[data-theme="light"] body.adm .cc-h em,:root[data-theme="light"] body.adm .cc-pill,:root[data-theme="light"] body.adm .cc-pill[data-s=off]{background:#E3ECE8;color:var(--muted)}
+:root[data-theme="light"] body.adm .cc-tile[data-t=live]{background:linear-gradient(180deg,rgba(224,62,82,.1),#fff 70%)}
+:root[data-theme="light"] body.adm .cc-ch line{stroke:rgba(16,33,28,.12)}
+:root[data-theme="light"] body.adm .cc-seg button.on{background:var(--acc);color:#fff}
+:root[data-theme="light"]:root:root body.adm .btn.primary{color:#fff!important}
+:root[data-theme="light"]:root:root body.adm .btn.outline:hover,:root[data-theme="light"]:root:root body.adm .btn.ghost:hover{background:rgba(16,33,28,.06)!important}
+:root[data-theme="light"]:root:root body.adm input:not([type=checkbox]):not([type=radio]),:root[data-theme="light"]:root:root body.adm select,:root[data-theme="light"]:root:root body.adm textarea{background:#fff;border-color:var(--line);color:var(--text)}
+:root[data-theme="light"] body.adm .atab .badge,:root[data-theme="light"] body.adm .cc-ib b{color:#fff}
+:root[data-theme="light"]:root:root body.adm .adm-top{background:rgba(241,245,243,.92)!important}
+:root[data-theme="light"] body.adm .adm-pt h1,:root[data-theme="light"] body.adm .adm-pt p{color:var(--text)}
+:root[data-theme="light"] body.adm .adm-pt p{color:var(--muted)}

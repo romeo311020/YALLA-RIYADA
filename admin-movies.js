@@ -5,7 +5,7 @@
   const https = (u) => { try { const x = new URL(String(u || '')); return x.protocol === 'https:' ? x.href : ''; } catch { return ''; } };
   const say = (m, bad) => { const e = $('mv-msg'); e.textContent = m || ''; e.style.color = bad ? '#ef4444' : ''; };
   const srcOf = (raw) => { const s = String(raw || '').trim(); const m = s.match(/src\s*=\s*["']([^"']+)["']/i); return https(m ? m[1].replace(/&amp;/g, '&') : s); };
-  let rows = []; let slugTouched = false;
+  let rows = []; let slugTouched = false; let qAdm = '';
   const F = { title: 'mv-title', slug: 'mv-slug', tagline: 'mv-tagline', description: 'mv-desc', genre: 'mv-genre', age_rating: 'mv-age', poster_url: 'mv-poster', backdrop_url: 'mv-backdrop', download_url: 'mv-dl' };
   const slugify = (t) => { const x = String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50); return x.length >= 2 ? x : ''; };
 
@@ -37,9 +37,11 @@
     const { data, error } = await db.from('movies').select('*').order('created_at', { ascending: false });
     if (error) { $('mv-list').innerHTML = `<p class="note">تعذر تحميل الأفلام: ${esc(error.message)} — تأكد إنك شغّلت ملف <b>sql/supabase-movies.sql</b> في Supabase.</p>`; return; }
     rows = data || []; refresh();
-    $('mv-list').innerHTML = rows.length ? rows.map((r) => `<div class="mvA-row">${https(r.poster_url) ? `<img class="mvA-th" src="${esc(r.poster_url)}" alt="">` : '<div class="mvA-th"></div>'}
+    const shown = qAdm ? rows.filter((r) => (r.title + ' ' + r.slug).toLowerCase().includes(qAdm)) : rows;
+    const pubN = rows.filter((r) => r.is_published).length; const hd = $('mv-stats'); if (hd) hd.textContent = rows.length ? `${rows.length} فيلم · ${pubN} منشور · ${rows.length - pubN} مسودة` : '';
+    $('mv-list').innerHTML = shown.length ? shown.map((r) => `<div class="mvA-row">${https(r.poster_url) ? `<img class="mvA-th" src="${esc(r.poster_url)}" alt="">` : '<div class="mvA-th"></div>'}
       <div class="mvA-ri"><b>${esc(r.title)}</b><div class="mvA-tags"><span class="${r.is_published ? 'pub' : 'warn'}">${r.is_published ? 'منشور' : 'مسودة (مخفي)'}</span><span>${r.embed_html ? 'المشغّل جاهز' : 'بدون مشغّل'}</span></div><small>movie.html?m=${esc(r.slug)}</small></div>
-      <div class="mvA-acts"><button class="btn outline" type="button" data-mv-e="${esc(r.id)}">تعديل</button><a class="btn outline" href="movie.html?m=${encodeURIComponent(r.slug)}" target="_blank" rel="noopener">فتح</a><button class="btn outline" type="button" data-mv-t="${esc(r.id)}">${r.is_published ? 'إخفاء' : 'نشر'}</button><button class="btn outline danger" type="button" data-mv-d="${esc(r.id)}">حذف</button></div></div>`).join('') : '<p class="note">مفيش أفلام لسه. املأ الفورم فوق واضغط «حفظ ونشر».</p>';
+      <div class="mvA-acts"><button class="btn outline" type="button" data-mv-e="${esc(r.id)}">تعديل</button><a class="btn outline" href="movie.html?m=${encodeURIComponent(r.slug)}" target="_blank" rel="noopener">فتح</a><button class="btn outline" type="button" data-mv-t="${esc(r.id)}">${r.is_published ? 'إخفاء' : 'نشر'}</button><button class="btn outline danger" type="button" data-mv-d="${esc(r.id)}">حذف</button></div></div>`).join('') : rows.length ? '<p class="note">مفيش نتيجة للبحث ده.</p>' : '<p class="note">مفيش أفلام لسه. املأ الفورم فوق واضغط «حفظ ونشر».</p>';
   }
   $('mv-addsrv').addEventListener('click', () => { const box = $('mv-servers'); if (box.children.length >= 8) return; box.insertAdjacentHTML('beforeend', rowHtml('', '', box.children.length)); refresh(); });
   $('mv-servers').addEventListener('click', (e) => { const x = e.target.closest('[data-rm]'); if (!x) return; const box = $('mv-servers'); if (box.children.length > 1) x.closest('.mvA-srv').remove(); else { box.querySelector('.sv-code').value = ''; } refresh(); });
@@ -62,5 +64,7 @@
     if (b.dataset.mvT) { const r = rows.find((x) => x.id === b.dataset.mvT); if (r) { const { error } = await db.from('movies').update({ is_published: !r.is_published }).eq('id', r.id); if (error) say('تعذر التغيير: ' + error.message, true); load(); } }
     if (b.dataset.mvD) { const r = rows.find((x) => x.id === b.dataset.mvD); if (r && confirm(`حذف الفيلم «${r.title}» نهائيًا؟`)) { await db.from('movies').delete().eq('id', r.id); load(); } }
   });
+  const lst = $('mv-list'); if (lst && !$('mv-adm-q')) lst.insertAdjacentHTML('beforebegin', '<div class="mvA-tools"><input id="mv-adm-q" type="search" placeholder="ابحث في الأفلام…" autocomplete="off" aria-label="بحث"><span id="mv-stats" class="mvA-stats"></span></div>');
+  const aq = $('mv-adm-q'); if (aq) aq.addEventListener('input', () => { qAdm = aq.value.trim().toLowerCase(); load(); });
   window.yrMoviesAdmin = { load }; setServers([]); refresh();
 })();

@@ -40,3 +40,6 @@
 .mvA-srv-h{display:flex;align-items:center;justify-content:space-between}
 .mvA-x{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
 .mvA-x:hover{color:#ef4444;border-color:#ef4444}
+.mvA-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.mvA-tools input{flex:1;min-width:180px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-weight:600}
+.mvA-stats{color:var(--muted);font-size:13px;font-weight:800}

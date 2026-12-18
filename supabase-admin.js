@@ -65,29 +65,57 @@
     const { data: profile, error } = await client.from('profiles').select('role').eq('id', user.id).maybeSingle();
     if (error) { say('admin-auth-message', `تعذّر التحقق من صلاحيات الحساب: ${error.message}`); return; }
     if (profile?.role !== 'admin' && profile?.role !== 'editor') {
-      currentUser = null; workspace.hidden = true; loginPanel.hidden = false; logoutButton.hidden = false;
-      say('admin-auth-message', 'هذا الحساب ليس مسؤولًا. يجب أن يعيّن مسؤول المشروع role=admin لهذا الحساب.');
+      currentUser = null; workspace.hidden = true; loginPanel.hidden = false; logoutButton.hidden = true;
+      try { await client.auth.signOut(); } catch { /* مفيش مشكلة */ }
+      say('admin-auth-message', 'هذا الحساب ليس مسؤولًا، وتم تسجيل خروجه.');
       return;
     }
-    currentUser = user; myRole = profile.role; document.body.classList.toggle('adm-editor', myRole === 'editor');
+    currentUser = user; guardStart(); myRole = profile.role; document.body.classList.toggle('adm-editor', myRole === 'editor');
     loginPanel.hidden = true; workspace.hidden = false; logoutButton.hidden = false;
     say('admin-auth-message', '');
     if (myRole === 'admin') refreshOrdersBadge();
     openTab(myRole === 'editor' ? 'news' : (new URLSearchParams(location.search).get('tab') || 'overview'));
   }
 
+  /* ---- حماية الدخول: قفل مؤقت بعد محاولات فاشلة + خروج تلقائي بعد خمول + إعادة تحقق الدور ---- */
+  const LK = 'yr_adm_lock';
+  const lockInfo = () => { try { return JSON.parse(sessionStorage.getItem(LK)) || { n: 0, until: 0 }; } catch { return { n: 0, until: 0 }; } };
+  const lockSave = (o) => { try { sessionStorage.setItem(LK, JSON.stringify(o)); } catch { /* مفيش مشكلة */ } };
+  let idleT = null, roleT = null; const IDLE_MS = 30 * 60 * 1000;
+  async function forceLogout(msg) {
+    clearTimeout(idleT); clearInterval(roleT); idleT = roleT = null;
+    try { await client.auth.signOut(); } catch { /* مفيش مشكلة */ }
+    currentUser = null; workspace.hidden = true; loginPanel.hidden = false; logoutButton.hidden = true; say('admin-auth-message', msg);
+  }
+  function guardStart() {
+    const bump = () => { clearTimeout(idleT); idleT = setTimeout(() => forceLogout('اتسجّل خروجك تلقائيًا بعد 30 دقيقة من عدم النشاط.'), IDLE_MS); };
+    if (!guardStart.on) { guardStart.on = true; ['pointerdown', 'keydown', 'touchstart'].forEach((e) => window.addEventListener(e, () => { if (currentUser) bump(); }, { passive: true })); }
+    bump(); clearInterval(roleT);
+    roleT = setInterval(async () => {
+      if (!currentUser) return;
+      const { data: p, error } = await client.from('profiles').select('role').eq('id', currentUser.id).maybeSingle();
+      if (!error && (!p || (p.role !== 'admin' && p.role !== 'editor'))) forceLogout('صلاحية الحساب اتغيّرت — سجّل دخولك من جديد.');
+    }, 5 * 60 * 1000);
+  }
   $('admin-login-form').addEventListener('submit', async (event) => {
     event.preventDefault();
+    const L = lockInfo(), left = Math.ceil((L.until - Date.now()) / 1000);
+    if (left > 0) { $('admin-password').value = ''; say('admin-auth-message', `محاولات كتير غلط. استنى ${left} ثانية وجرّب تاني.`); return; }
     say('admin-auth-message', 'جارٍ التحقق...');
-    const { data, error } = await client.auth.signInWithPassword({ email: $('admin-email').value.trim(), password: $('admin-password').value });
-    if (error) { say('admin-auth-message', `تعذّر تسجيل الدخول: ${error.message}`); return; }
+    const pw = $('admin-password').value;
+    const { data, error } = await client.auth.signInWithPassword({ email: $('admin-email').value.trim(), password: pw });
+    $('admin-password').value = '';
+    if (error) {
+      const n = L.n + 1; const wait = n >= 5 ? Math.min(900, 30 * 2 ** (n - 5)) : 0; lockSave({ n, until: wait ? Date.now() + wait * 1000 : 0 });
+      say('admin-auth-message', wait ? `بيانات غلط. اتقفل الدخول ${wait} ثانية.` : 'البريد أو كلمة المرور غير صحيحة.'); return;
+    }
+    lockSave({ n: 0, until: 0 });
     await verifyAdmin(data.user);
   });
   logoutButton.addEventListener('click', async () => {
     const { error } = await client.auth.signOut();
     if (error) { say('admin-auth-message', `تعذّر تسجيل الخروج: ${error.message}`); return; }
-    currentUser = null; workspace.hidden = true; loginPanel.hidden = false; logoutButton.hidden = true;
-    say('admin-auth-message', 'تم تسجيل الخروج.');
+    await forceLogout('تم تسجيل الخروج.');
   });
 
   const loaded = new Set();
