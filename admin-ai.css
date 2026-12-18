@@ -29,3 +29,6 @@
 #pane-yai .ya-tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px;margin-top:12px}
 #pane-yai table{border-collapse:collapse;width:100%;font-size:12.5px}#pane-yai th,#pane-yai td{padding:8px 11px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap;max-width:320px;overflow:hidden;text-overflow:ellipsis}#pane-yai th{background:var(--panel2)}
 #pane-yai .ya-okc{color:var(--acc);font-weight:800}#pane-yai .ya-badc{color:#f87171;font-weight:800}
+.ya-auto{display:grid;gap:10px;margin-bottom:14px;border-style:dashed}
+.ya-log{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:13.5px;max-height:320px;overflow:auto}
+.ya-log:empty{display:none}.ya-log li.ok{color:var(--ok,#22c55e);font-weight:800}.ya-log li.bad{color:var(--bad,#ef4444)}

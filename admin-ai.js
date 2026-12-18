@@ -38,6 +38,9 @@
   /* ---------- المزودون ---------- */
   function vProviders(root) {
     root.append(h('p', 'note', 'المفاتيح بتتخزّن في جدول مقفول على السيرفر ومش بترجع للمتصفح أبدًا. تقدر برضو تستخدم Supabase Secrets (مثلًا OPENROUTER_API_KEY) بدل اللوحة.'));
+    const auto = h('div', 'ya-card ya-auto'); auto.append(h('b', '', '⚡ إعداد تلقائي'), h('p', 'note', 'بعد ما تحط مفتاح مزود: الزرار ده بيكتشف الموديلات المناسبة، يضيف أفضل كام موديل نصي، يختبرهم، يفعّل اللي نجح، ويحدد الافتراضي والاحتياطي وموديل الصور. مفيش حاجة بتتمسح، واللي فشل بيفضل معطّل.'));
+    const autoBtn = h('button', 'btn primary', 'ابدأ الإعداد التلقائي'); autoBtn.type = 'button'; const autoLog = h('ul', 'ya-log'); autoLog.id = 'yai-autolog';
+    autoBtn.addEventListener('click', () => act(autoBtn, () => autoSetup(autoLog))); auto.append(autoBtn, autoLog); root.append(auto);
     const grid = h('div', 'ya-grid');
     D.providers.forEach((p) => {
       const c = h('div', 'ya-card'); const top = h('div', 'ya-top'); top.append(h('b', '', p.name));
@@ -72,6 +75,45 @@
     const imp = h('button', 'btn primary', 'إضافة المحدد (معطّلة لحد ما تفعّلها)'); imp.type = 'button';
     imp.addEventListener('click', () => act(imp, async () => { const sel = picks.filter(([i]) => i.checked).map(([, m]) => m); const x = await call({ action: 'admin_import', provider_id: p.id, models: sel }); msg(`اتضاف ${x.count} موديل. فعّلهم من تبويب «الموديلات» بعد الاختبار.`); tab = 'models'; await load(); }));
     slot.append(h('p', 'note', `${r.models.length} موديل متاح`), list, imp);
+  }
+
+
+  /* ---------- الإعداد التلقائي (بيستخدم نفس أوامر الدالة: اكتشاف/استيراد/اختبار/تفعيل/أعلام) ---------- */
+  const SKIP = /embed|image|imagen|veo|tts|audio|aqa|guard|moderat|whisper|rerank|robotics|live|transcri|speech|lyria|diffusion|flux|sora|dall/i;
+  const score = (m) => { const t = (m.model_id + ' ' + (m.label || '')).toLowerCase(); let x = 0; if (/flash/.test(t)) x += 3; if (/lite|mini|small|nano|instruct|chat/.test(t)) x += 2; if (/:free|\(free\)/.test(t)) x += 2; if (/pro|opus|thinking|reason|deep|ultra|405b|120b/.test(t)) x -= 2; if (/preview|exp|beta/.test(t)) x -= 1; if (m.tools) x += 1; if (m.vision) x += 0.5; return x; };
+  async function autoSetup(logEl) {
+    const say = (t, k) => { const li = h('li', k || '', t); logEl.append(li); li.scrollIntoView({ block: 'nearest' }); };
+    logEl.replaceChildren(); D = await call({ action: 'admin_load' });
+    const provs = D.providers.filter((p) => p.has_key && p.enabled);
+    if (!provs.length) { say('مفيش مزود مفعّل وعليه مفتاح. الصق المفتاح في كارت المزود، فعّله، واضغط حفظ، وبعدها ارجع هنا.', 'bad'); return; }
+    const passed = [];
+    for (const p of provs) {
+      say(`▶ ${p.name}: جارٍ اكتشاف الموديلات…`);
+      let r; try { r = await call({ action: 'admin_discover', id: p.id }); } catch (e) { say(`✗ ${p.name}: ${e.message}`, 'bad'); continue; }
+      if (r.supported && r.models) {
+        const pick = r.models.filter((m) => !m.exists && !SKIP.test(m.model_id)).sort((a, b) => score(b) - score(a)).slice(0, 4);
+        if (pick.length) { try { await call({ action: 'admin_import', provider_id: p.id, models: pick }); say(`  اتضاف ${pick.length} موديل للاختبار.`); } catch (e) { say(`  تعذّر الإضافة: ${e.message}`, 'bad'); } }
+      } else say(`  ${p.name}: ${r.note || 'مفيش اكتشاف تلقائي — أضف موديل يدويًا من تبويب الموديلات ثم أعد المحاولة.'}`, 'bad');
+      D = await call({ action: 'admin_load' });
+      const mine = D.models.filter((m) => m.provider_id === p.id && !SKIP.test(m.model_id) && m.status !== 'ok').sort((a, b) => score(b) - score(a)).slice(0, 6);
+      const okAlready = D.models.filter((m) => m.provider_id === p.id && m.status === 'ok');
+      okAlready.forEach((m) => passed.push(m));
+      for (const m of mine) {
+        let t; try { t = await call({ action: 'admin_model_test', id: m.id }); } catch (e) { t = { ok: false, message: e.message }; }
+        if (t.ok) {
+          try { await call({ action: 'admin_model_save', id: m.id, provider_id: m.provider_id, model_id: m.model_id, label: m.label, ctx: m.ctx || '', vision: m.vision, streaming: m.streaming, tools: m.tools, enabled: true }); say(`✓ ${m.label} — اشتغل واتفعّل.`, 'ok'); passed.push({ ...m, enabled: true, status: 'ok' }); }
+          catch (e) { say(`✗ ${m.label}: ${e.message}`, 'bad'); }
+        } else say(`✗ ${m.label} — ${String(t.message || 'فشل').slice(0, 160)}`, 'bad');
+      }
+    }
+    D = await call({ action: 'admin_load' });
+    const okEn = D.models.filter((m) => m.enabled && m.status === 'ok').sort((a, b) => score(b) - score(a));
+    if (!okEn.length) { say('⚠ ولا موديل نجح في الاختبار. الأسباب فوق. غالبًا حصة المزود (429) أو المفتاح — جرّب مفتاح/مزود تاني.', 'bad'); return; }
+    const flag = async (m, f) => { try { await call({ action: 'admin_model_flag', id: m.id, flag: f, on: true }); return true; } catch { return false; } };
+    let def = D.models.find((m) => m.is_default && m.enabled); if (!def) { def = okEn[0]; if (await flag(def, 'default')) say(`★ الافتراضي: ${def.label}`, 'ok'); }
+    if (!D.models.some((m) => m.is_fallback && m.enabled)) { const fb = okEn.find((m) => m.id !== def.id && m.provider_id !== def.provider_id) || okEn.find((m) => m.id !== def.id); if (fb && await flag(fb, 'fallback')) say(`↺ الاحتياطي: ${fb.label}`, 'ok'); }
+    if (!D.models.some((m) => m.is_vision && m.enabled)) { const vm = okEn.find((m) => m.vision); if (vm && await flag(vm, 'vision')) say(`🖼 موديل الصور: ${vm.label}`, 'ok'); else if (!vm) say('مفيش موديل ناجح بيدعم الصور — النص شغال والصور هتتفعّل لما تضيف موديل يدعمها.'); }
+    say('✅ خلص. افتح ai.html وجرّب. (علامة «أدوات» بتتاخد من بيانات المزود؛ راجعها من تبويب الموديلات لو محتاجها.)', 'ok');
   }
 
   /* ---------- الموديلات ---------- */
