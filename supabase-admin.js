@@ -95,6 +95,7 @@
     movies: () => window.yrMoviesAdmin && window.yrMoviesAdmin.load(),
     ticker: () => window.yrTickerAdmin && window.yrTickerAdmin.load(),
     keys: () => window.yrKeysAdmin && window.yrKeysAdmin.load(),
+    yai: () => window.yrAiAdmin && window.yrAiAdmin.load(),
     coverage: () => window.yrCoverageAdmin && window.yrCoverageAdmin.load(),
     overview: () => window.yrCC && window.yrCC.loadDashboard(),
     live: () => window.yrCC && window.yrCC.loadLive(),
@@ -205,6 +206,7 @@
     audit: ['السجل', 'آخر عمليات المسؤولين.'],
     ticker: ['الشريط العاجل', 'أخبار عاجلة بتتكتب أعلى الموقع.'],
     coverage: ['تغطية المباريات', 'الأندية والمنتخبات اللي بتظهر مبارياتها في الموقع.'],
+    yai: ['YALLA AI', 'المزودون والموديلات والاستخدام والإعدادات والسجلات للمساعد الذكي.'],
     keys: ['مفاتيح API', 'مفاتيح مصادر البيانات والذكاء الاصطناعي — محفوظة بأمان على السيرفر ولا تظهر في المتصفح.'],
     movies: ['الأفلام', 'إضافة فيلم وكود المشغّل (للمسجّلين فقط).'],
   };

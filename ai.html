@@ -4,60 +4,88 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <meta name="theme-color" content="#000000">
-  <title>المساعد الذكي | يلا رياضة</title>
-  <meta name="description" content="اسأل المساعد الذكي عن مواعيد المباريات والترتيب والهدافين وإزاي تتفرج — مساعد كروي ذكي من يلا رياضة.">
+  <title>YALLA AI — مساعدك الذكي في عالم كرة القدم | يلا رياضة</title>
+  <meta name="description" content="YALLA AI: مساعدك الذكي في عالم كرة القدم. اسأل عن المباريات والترتيب والهدافين وحلّل الصور والإحصائيات.">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
   <meta property="og:site_name" content="يلا رياضة | YALLA RIYADA">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="المساعد الذكي | مساعد يلا رياضة">
+  <meta property="og:title" content="YALLA AI — مساعدك الذكي في عالم كرة القدم">
   <meta property="og:image" content="https://yalla-riyada-embd.vercel.app/og-image.png">
   <script>(function(){var d=document.documentElement,t="dark";try{if(localStorage.getItem("yr-theme")==="light")t="light"}catch(e){}if(t==="light")d.setAttribute("data-theme","light")})()</script>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="ux.css">
   <script src="ux.js"></script>
   <link rel="stylesheet" href="assistant.css">
-  <link rel="stylesheet" href="ai.css">
-<link rel="stylesheet" href="brand.css?v=117">
+  <link rel="stylesheet" href="ai.css?v=127">
+  <link rel="stylesheet" href="brand.css?v=117">
   <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="يلا رياضة">
 </head>
 <body class="page-ai">
   <div id="shared-header"></div>
-  <main class="yrai" id="yrai">
-    <div class="yrai-scrim" id="yrScrim"></div>
-    <aside class="yrai-side" id="yrSide" aria-label="المحادثات">
-      <div class="yrai-brand"><span class="yrai-mark">YR<i>AI</i></span><div><b>المساعد الذكي</b><small>مساعد يلا رياضة</small></div></div>
-      <button type="button" class="yrai-new" id="yrNew"><span>＋</span> محادثة جديدة</button>
-      <div class="yrai-lbl">المحادثات الأخيرة</div>
-      <div class="yrai-hist" id="yrHist"></div>
-      <button type="button" class="yrai-clearall" id="yrClearAll">مسح كل المحادثات</button>
-    </aside>
-    <section class="yrai-main">
-      <div class="yrai-scroll" id="yrScroll">
-        <div class="yrai-welcome" id="yrWelcome">
-          <div class="yrai-orb"><div class="yrai-core">YR<span>AI</span></div><i></i><i></i></div>
-          <span class="yrai-eyebrow">ذكاء لكل مشجع</span>
-          <h1>الكورة أوضح،<br><em>مع المساعد الذكي.</em></h1>
-          <p>اسأل عن المباريات والترتيب والهدافين وإزاي تتفرج، أو عن أي حاجة في كرة القدم. بجاوبك من بيانات الموقع الحقيقية وبفتحلك الصفحة بضغطة.</p>
-          <div class="yrai-sug" id="yrSug"></div>
-        </div>
-        <div class="yrai-msgs" id="yrMsgs" aria-live="polite"></div>
+  <main class="yai" id="yai">
+    <div class="yai-scrim" id="yScrim"></div>
+
+    <!-- قائمة المحادثات (Drawer من اليمين) -->
+    <aside class="yai-drawer" id="yDrawer" aria-label="المحادثات" aria-hidden="true">
+      <div class="yai-dh">
+        <b>المحادثات</b>
+        <button type="button" class="yai-ib" id="yClose" aria-label="إغلاق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button>
       </div>
-      <form class="yrai-comp" id="yrForm">
-        <div class="yrai-box">
-          <textarea id="yrQ" rows="1" maxlength="400" placeholder="اسأل المساعد الذكي عن مباراة، فريق أو لاعب…" aria-label="اكتب سؤالك" enterkeyhint="send"></textarea>
-          <button class="yrai-send" id="yrSend" type="submit" aria-label="إرسال"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5L21 3l-6.5 18-3-7.5z"/></svg></button>
+      <button type="button" class="yai-new" id="yNew"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>محادثة جديدة</button>
+      <label class="yai-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="yS" type="search" placeholder="ابحث في محادثاتك" autocomplete="off" aria-label="بحث في المحادثات"></label>
+      <div class="yai-list" id="yList" role="list"></div>
+      <div class="yai-guestbox" id="yGuest" hidden><b>سجّل دخولك لحفظ محادثاتك</b><p>المحادثات والمرفقات بتتحفظ على حسابك وتقدر ترجع لها من أي جهاز.</p><a class="btn primary" href="account.html">تسجيل الدخول</a></div>
+    </aside>
+
+    <section class="yai-main" id="yMain">
+      <div class="yai-bar">
+        <button type="button" class="yai-ib" id="yMenu" aria-label="المحادثات" aria-expanded="false" aria-controls="yDrawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button>
+        <div class="yai-title"><span class="yai-mark">YR<i>AI</i></span><div><b>YALLA AI</b><small id="yConvTitle">مساعدك الذكي في عالم كرة القدم</small></div></div>
+        <button type="button" class="yai-ib" id="yNew2" aria-label="محادثة جديدة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button>
+      </div>
+
+      <div class="yai-scroll" id="yScroll">
+        <div class="yai-more" id="yMore" hidden><button type="button" id="yMoreBtn">تحميل الرسائل الأقدم</button></div>
+        <div class="yai-welcome" id="yWelcome">
+          <div class="yai-orb"><span class="yai-mark big">YR<i>AI</i></span></div>
+          <h1 id="yHello" aria-live="polite">أهلًا بيك في YALLA AI</h1>
+          <p>مساعدك الذكي في عالم كرة القدم</p>
+          <div class="yai-sug" id="ySug"></div>
         </div>
-        <p class="yrai-meta">ردود الذكاء الاصطناعي ممكن تغلط — اتأكد من الموعد في صفحة المباراة.</p>
+        <div class="yai-thread" id="yThread" aria-live="polite"></div>
+      </div>
+
+      <form class="yai-comp" id="yForm" autocomplete="off">
+        <div class="yai-notice" id="yNotice" role="status" hidden></div>
+        <div class="yai-att" id="yAtt" hidden></div>
+        <div class="yai-box" id="yBox">
+          <button type="button" class="yai-ib" id="yPlus" aria-label="إضافة مرفق" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button>
+          <textarea id="yQ" rows="1" maxlength="4000" placeholder="اسأل YALLA AI عن مباراة أو لاعب أو بطولة…" aria-label="اكتب سؤالك" enterkeyhint="send"></textarea>
+          <button type="button" class="yai-chip" id="yModel" aria-haspopup="listbox" aria-expanded="false" aria-label="اختيار الموديل"><i class="dot" aria-hidden="true"></i><span id="yModelL" dir="auto">…</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
+          <button class="yai-send" id="ySend" type="submit" aria-label="إرسال"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5L21 3l-6.5 18-3-7.5z"/></svg></button>
+        </div>
+        <p class="yai-meta">YALLA AI ممكن يغلط — اتأكد من المواعيد والنتايج من صفحة المباراة.</p>
       </form>
     </section>
+
+    <div class="yai-pop" id="yPlusMenu" role="menu" hidden>
+      <button type="button" role="menuitem" data-pick="img"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="9" cy="10" r="1.6" fill="currentColor"/><path d="M4 17l5-4.5 4 3 3-2.5 4 3.5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>صورة من الجهاز</button>
+      <button type="button" role="menuitem" data-pick="cam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.2" stroke="currentColor" stroke-width="1.8" fill="none"/></svg>التقاط صورة بالكاميرا</button>
+      <button type="button" role="menuitem" data-pick="doc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4V20.5H7z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/><path d="M14 3.5v4h4M9.5 13h5M9.5 16.5h5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>ملف (TXT · CSV · MD · PDF)</button>
+    </div>
+    <div class="yai-pop yai-models" id="yModelMenu" role="listbox" aria-label="الموديلات" hidden></div>
+    <div class="yai-drop" id="yDrop" hidden>أفلت الصور أو الملفات هنا</div>
+    <input type="file" id="fImg" accept="image/jpeg,image/png,image/webp" multiple hidden>
+    <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
+    <input type="file" id="fDoc" accept=".txt,.csv,.md,.pdf,text/plain,text/csv,text/markdown,application/pdf" multiple hidden>
   </main>
   <script src="app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
   <script src="supabase-config.js"></script>
   <script src="supabase-client.js"></script>
   <script src="assistant-core.js"></script>
-  <script src="ai.js"></script>
+  <script src="ai.js?v=127"></script>
 <script src="install.js" defer></script></body>
 </html>
