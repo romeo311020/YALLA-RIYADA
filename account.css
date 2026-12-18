@@ -99,12 +99,12 @@
 }
 
 /* Account refresh */
-.ac{--account-hero-bg:#111E32;--account-hero-text:#EAF1FA;--account-hero-muted:#8FA3BD;--account-hero-line:#263B56;--account-hero-mark:#35C6B0;--account-hero-badge:#192B45;--account-hero-badge-text:#35C6B0;padding:24px 0 64px;min-height:70vh;background:linear-gradient(180deg,#0B1424,#0B1424 430px)}
+.ac{--account-hero-bg:var(--panel);--account-hero-text:var(--text);--account-hero-muted:var(--muted);--account-hero-line:var(--line);--account-hero-mark:var(--acc);--account-hero-badge:var(--panel2);--account-hero-badge-text:var(--acc);padding:24px 0 64px;min-height:70vh;background:linear-gradient(180deg,#0B1424,#0B1424 430px)}
 .ac-bg{height:560px;opacity:.5;background:repeating-linear-gradient(0deg,transparent 0 53px,color-mix(in srgb,var(--line) 36%,transparent) 54px 55px);mask-image:linear-gradient(#000 0%,transparent 90%);-webkit-mask-image:linear-gradient(#000 0%,transparent 90%)}
 .ac-bg::after{opacity:.12}
 .ac-wrap{max-width:1080px}
 .ac-auth{grid-template-columns:minmax(0,1.08fr) minmax(340px,.92fr);gap:clamp(24px,5vw,68px);align-items:stretch;padding-top:24px;min-height:0}
-.ac-pitch{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:center;min-height:560px;padding:clamp(28px,5vw,58px);border:1px solid var(--account-hero-line);border-radius:6px;background:var(--account-hero-bg);color:var(--account-hero-text)}
+.ac-pitch{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:center;min-height:560px;padding:clamp(28px,5vw,58px);border:1px solid var(--account-hero-line);border-radius:20px;background:var(--account-hero-bg);color:var(--account-hero-text)}
 .ac-pitch::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,transparent calc(50% - .5px),color-mix(in srgb,var(--account-hero-mark) 12%,transparent) 50%,transparent calc(50% + .5px)),radial-gradient(circle at 50% 50%,transparent 0 76px,color-mix(in srgb,var(--account-hero-mark) 12%,transparent) 77px 78px,transparent 79px);pointer-events:none}
 .ac-pitch::after{content:"";position:absolute;z-index:-1;inset:18px;border:1px solid color-mix(in srgb,var(--account-hero-mark) 14%,transparent);border-radius:2px;pointer-events:none}
 .ac-pitch .kicker{color:var(--account-hero-mark);font-size:10px;letter-spacing:2px}
@@ -136,7 +136,7 @@
 .ac .account-message{min-height:0;margin:12px 0 0}
 
 .ac-dash{max-width:900px;padding-top:24px}
-.ac-me{position:relative;overflow:hidden;gap:22px;padding:26px 30px;border:1px solid var(--account-hero-line);border-radius:6px;background:var(--account-hero-bg);color:var(--account-hero-text)}
+.ac-me{position:relative;overflow:hidden;gap:22px;padding:26px 30px;border:1px solid var(--account-hero-line);border-radius:20px;background:var(--account-hero-bg);color:var(--account-hero-text)}
 .ac-me::after{content:"";position:absolute;inset:0 0 0 auto;width:32%;opacity:.18;background:linear-gradient(90deg,transparent 49.7%,var(--account-hero-mark) 50%,transparent 50.3%),radial-gradient(circle at 50% 50%,transparent 0 48px,var(--account-hero-mark) 49px 50px,transparent 51px);pointer-events:none}
 .ac .ac-avatar{z-index:1;width:88px;height:88px;border:2px solid var(--account-hero-mark);box-shadow:none;background:var(--account-hero-badge);color:var(--account-hero-badge-text)}
 .ac-me-id{z-index:1}
@@ -224,141 +224,39 @@
 .password-input-wrap input{width:100%;padding-inline-end:72px}
 .password-toggle{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);min-width:58px;height:34px;border:0;border-radius:6px;background:color-mix(in srgb,var(--acc) 12%,var(--panel2));color:var(--acc);font:inherit;font-size:12px;font-weight:900;cursor:pointer}
 
-/* Navy premium account theme: keeps the original two-column composition unchanged. */
-.ac{
-  --account-navy:#0B1424;
-  --account-surface:#111E32;
-  --account-secondary:#192B45;
-  --account-card:#132238;
-  --account-border:#263B56;
-  --account-mint:#35C6B0;
-  --account-text:#EAF1FA;
-  --account-muted:#8FA3BD;
-  background:linear-gradient(180deg,var(--account-navy),var(--account-navy))!important;
-  color:var(--account-text);
-}
-.ac-bg{
-  background:radial-gradient(60% 80% at 78% 8%,rgba(53,198,176,.07),transparent 72%),linear-gradient(120deg,rgba(25,43,69,.35),transparent 65%)!important;
-  opacity:1;
-}
-.ac-bg::after{
-  opacity:.09;
-  filter:hue-rotate(145deg);
-}
-.ac-pitch{
-  background:var(--account-surface)!important;
-  color:var(--account-text)!important;
-  border-color:var(--account-border)!important;
-  box-shadow:0 28px 70px -42px rgba(3,9,20,.78);
-}
-.ac-pitch::before{
-  background:linear-gradient(90deg,transparent calc(50% - .5px),rgba(53,198,176,.11) 50%,transparent calc(50% + .5px)),radial-gradient(circle at 50% 50%,transparent 0 76px,rgba(53,198,176,.10) 77px 78px,transparent 79px)!important;
-}
-.ac-pitch::after{border-color:rgba(53,198,176,.11)!important}
-.ac-pitch .kicker,.ac-pitch h1 em,.ac-pitch h1 em{color:var(--account-mint)!important}
-.ac-pitch>p,.ac-perks span{color:var(--account-muted)!important}
-.ac-perks i{
-  border-color:rgba(53,198,176,.28)!important;
-  background:rgba(53,198,176,.08)!important;
-  color:var(--account-mint);
-}
-.ac-perks li{border-bottom-color:var(--account-border)!important}
-.ac-form-card{
-  background:var(--account-card)!important;
-  border-color:var(--account-border)!important;
-  box-shadow:0 24px 70px -38px rgba(2,8,18,.82)!important;
-}
-.ac .account-tabs{
-  background:var(--account-secondary)!important;
-  border-color:var(--account-border)!important;
-}
-.ac .account-tab{color:var(--account-muted)}
-.ac .account-tab.active{
-  background:var(--account-mint)!important;
-  color:#081420!important;
-  box-shadow:none;
-}
-.ac .account-heading,.ac .account-field{color:var(--account-text)!important}
-.ac .account-field input,
-.ac .form-stack input{
-  background:var(--account-secondary)!important;
-  border-color:var(--account-border)!important;
-  color:var(--account-text);
-}
-.ac .account-field input::placeholder{color:#7589A3}
-.ac .account-field input:focus,
-.ac .form-stack input:focus{
-  border-color:var(--account-mint)!important;
-  box-shadow:0 0 0 3px rgba(53,198,176,.12)!important;
-}
-.ac .account-submit{
-  background:var(--account-mint)!important;
-  border-color:var(--account-mint)!important;
-  color:#081420!important;
-  box-shadow:none;
-}
-.ac .account-submit:hover{background:#43D3BC!important;border-color:#43D3BC!important;transform:translateY(-1px)}
-.ac .account-link-button{color:var(--account-mint)!important}
-.ac .account-divider{color:var(--account-muted)}
-.ac .account-divider::before,.ac .account-divider::after{border-color:var(--account-border)!important}
-.ac .google-button{
-  background:var(--account-card)!important;
-  color:var(--account-text)!important;
-  border-color:var(--account-border)!important;
-}
-.ac .google-button:hover{
-  border-color:#9AA8B7!important;
-  background:#172943!important;
-  transform:translateY(-1px);
-}
-.ac .facebook-button{
-  background:var(--account-card)!important;
-  color:#1877F2!important;
-  border-color:var(--account-border)!important;
-}
-.ac .facebook-button:hover{background:#172943!important;border-color:#315A8D!important;transform:translateY(-1px)}
-.ac .password-toggle{
-  background:var(--account-secondary)!important;
-  color:var(--account-mint)!important;
-  border:1px solid var(--account-border);
-}
-.ac .remember-row,.ac .field-note{color:var(--account-muted)!important}
-.ac .remember-row input{accent-color:var(--account-mint)}
+/* Account colors inherit the shared appearance, including signed-in sheets. */
+.ac{background:var(--bg);color:var(--text)}
+.ac .ac-pitch{color:var(--text);background:var(--panel);border-color:var(--line);box-shadow:var(--sh-1)}
+.ac .account-tab.active{background:var(--acc);color:var(--on-acc)}
+.ac .account-heading,.ac .account-field{color:var(--text)}
+.ac .account-field input::placeholder{color:var(--muted);opacity:.8}
+.ac .account-link-button{color:var(--acc)}
+.ac .account-divider,.ac .remember-row,.ac .field-note{color:var(--muted)}
+.ac .account-divider::before,.ac .account-divider::after{border-color:var(--line)}
+.ac .remember-row input{accent-color:var(--acc)}
+.ac .field-note{display:block;margin-top:-2px;font-size:11.5px;font-weight:500;line-height:1.6}
+/* Official provider colors remain separate from the site's accent color. */
+.ac .google-button{background:#131314;color:#E3E3E3;border:1px solid #8E918F;font-size:14px;font-weight:500;line-height:20px;gap:10px;padding-inline:12px}
+:root[data-theme="light"] .ac .google-button{background:#FFFFFF;color:#1F1F1F;border-color:#747775}
+.ac .google-button svg{width:18px;height:18px;flex:none}
+.ac .facebook-button{background:var(--panel);color:#1877F2;border-color:var(--line)}
+.ac .facebook-button:hover{background:var(--panel2)}
 
-/* Logged-in account surfaces remain within the same Navy system. */
-.ac.signed-in{
-  --brand:var(--account-mint);
-  --acc:var(--account-mint);
-  --on-acc:#081420;
-  --panel:var(--account-card);
-  --panel2:var(--account-secondary);
-  --line:var(--account-border);
-  --text:var(--account-text);
-  --muted:var(--account-muted);
-  --bg:var(--account-navy);
-  --bg2:var(--account-surface);
+/* Mobile sign-in keeps its own presentation; provider buttons stay unchanged. */
+.ac .ac-form-card{box-shadow:var(--sh-2)}
+.ac .account-field input{background:var(--panel2);border-color:var(--line);color:var(--text)}
+@media(max-width:820px){
+  .ac{padding:14px 0 28px!important}
+  .ac .ac-auth{grid-template-columns:minmax(0,1fr);gap:18px;padding-top:4px}
+  .ac .ac-pitch{display:block}
+  .ac .ac-pitch h1{font-family:var(--font-display);font-size:28px!important;line-height:1.4!important;margin:6px 0 8px}
+  .ac .ac-pitch>p{font-size:14px;line-height:1.7;margin:0}
+  .ac .ac-perks{display:none}
+  .ac .ac-bg{opacity:.12}
+  .ac .ac-form-card{padding:20px 16px;border-radius:20px;min-width:0;width:100%}
+  .ac .account-tabs{margin-bottom:18px;background:var(--panel2)}
+  .ac .account-heading{font-size:18px;margin:0 0 16px}
+  .ac .account-field{gap:7px;font-size:14px}
+  .ac .account-field input{min-height:50px;border-radius:12px}
+  .ac .account-submit{min-height:50px}
 }
-.ac.signed-in .ac-me,
-.ac.signed-in .ac-pane.sheet,
-.ac.signed-in .sheet-bar,
-.ac.signed-in .tile,
-.ac.signed-in .ac-row,
-.ac.signed-in .ac-strip .pts{
-  background:var(--account-card)!important;
-  border-color:var(--account-border)!important;
-  color:var(--account-text)!important;
-}
-.ac.signed-in .ac-me{
-  background:var(--account-surface)!important;
-  box-shadow:0 24px 60px -40px rgba(2,8,18,.9);
-}
-.ac.signed-in .ac-me::before{filter:hue-rotate(145deg)}
-.ac.signed-in .t-world{
-  background:linear-gradient(140deg,var(--account-secondary),var(--account-card))!important;
-  border-color:var(--account-border)!important;
-}
-.ac.signed-in .t-world::before{filter:hue-rotate(145deg)}
-.ac.signed-in .sheet-bar{background:rgba(17,30,50,.96)!important}
-.ac.signed-in .sheet-back,
-.ac.signed-in .ac-card{background:var(--account-card)!important;border-color:var(--account-border)!important}
-.ac .field-note{display:block;margin-top:-2px;color:var(--muted);font-size:11.5px;font-weight:500;line-height:1.6}
