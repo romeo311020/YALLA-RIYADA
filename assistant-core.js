@@ -19,19 +19,20 @@
 
   /* تشكيلة على ملعب جوه رد الشات (بيانات حقيقية من مصادر الموقع بس). بتتبني بـ textContent فقط. */
   function lineupCard(L) {
-    const ok = L && L.home && L.away && Array.isArray(L.home.start) && Array.isArray(L.away.start) && L.home.start.length && L.away.start.length;
+    const has = (t) => t && Array.isArray(t.start) && t.start.length; const ok = L && (has(L.home) || has(L.away));
     if (!ok) return null;
     const card = el('section', 'ai-lu'); const pred = L.status === 'predicted';
+    const sides = [['home', L.home], ['away', L.away]].filter(([, t]) => has(t)); const wraps = {}; const first = sides[0][0];
     const ban = el('div', 'ai-lu-ban ' + (pred ? 'pred' : 'off'));
     const bt = el('div'); const web = L.src === 'web';
-    bt.append(el('b', '', (web ? 'من الويب · ' : '') + (pred ? 'تشكيلة متوقعة — غير رسمية' : 'التشكيلة الرسمية')), el('small', '', web ? 'مش من مصادر الموقع. تأكد منها من المصادر تحت لأنها ممكن تتغيّر.' : pred ? 'بتتغيّر أول ما تتعلن التشكيلة الرسمية.' : 'تم الإعلان عنها رسميًا.'));
+    bt.append(el('b', '', (web ? 'من الويب · ' : '') + (pred ? 'تشكيلة متوقعة — غير رسمية' : 'التشكيلة الرسمية')), el('small', '', web ? (sides.length < 2 ? 'تشكيلة فريق واحد بس لقيناها. ' : '') + 'مش من مصادر الموقع. تأكد منها من المصادر تحت لأنها ممكن تتغيّر.' : pred ? 'بتتغيّر أول ما تتعلن التشكيلة الرسمية.' : 'تم الإعلان عنها رسميًا.'));
     ban.append(el('i'), bt);
     const head = el('div', 'ai-lu-head');
     const sw = el('div', 'ai-lu-sw'); sw.setAttribute('role', 'tablist');
-    const sides = [['home', L.home], ['away', L.away]]; const wraps = {};
+    
     const stage = el('div', 'ai-lu-stage');
     const build = (key, t) => {
-      const w = el('div', 'ai-lu-side'); w.hidden = key !== 'home'; wraps[key] = w;
+      const w = el('div', 'ai-lu-side'); w.hidden = key !== first; wraps[key] = w;
       const grid = t.start.every((p) => /^\d+:\d+$/.test(String(p.grid || '')));
       if (grid) {
         const pitch = el('div', 'ai-pitch'); pitch.dir = 'ltr';
@@ -59,7 +60,7 @@
       stage.append(w);
     };
     sides.forEach(([key, t]) => {
-      const b = el('button', 'ai-lu-tab' + (key === 'home' ? ' on' : '')); b.type = 'button'; b.dataset.k = key;
+      const b = el('button', 'ai-lu-tab' + (key === first ? ' on' : '')); b.type = 'button'; b.dataset.k = key;
       b.append(el('span', '', t.name || (key === 'home' ? 'الفريق الأول' : 'الفريق الثاني')), el('em', '', t.formation || '')); sw.append(b); build(key, t);
     });
     sw.addEventListener('click', (e) => {
@@ -68,7 +69,7 @@
       Object.keys(wraps).forEach((k2) => { wraps[k2].hidden = k2 !== b.dataset.k; });
       const side = wraps[b.dataset.k]; side.classList.remove('re'); void side.offsetWidth; side.classList.add('re');
     });
-    head.append(sw);
+    if (sides.length > 1) head.append(sw);
     card.append(ban, head, stage);
     if (L.url && /^match\.html\?[a-z0-9=&_.-]+$/i.test(L.url)) { const a = el('a', 'ai-lu-go', 'افتح صفحة المباراة ←'); a.href = L.url; card.append(a); }
     return card;
