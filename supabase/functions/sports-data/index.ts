@@ -425,13 +425,13 @@ const finishEvents = (raw: SEv[], hid: number, aid: number): Any[] => {
 const mapPitchEvents = (rows: Any[], mp: { home_ext: string; away_ext: string }, hid: number, aid: number) => {
   const raw: SEv[] = []; const unmapped: Record<string, number> = {};
   for (const e of rows) {
-    const t = String(e.event_type ?? '').toLowerCase(); let type = ''; let detail = '';
+    const t = String(e.event_type ?? '').toLowerCase().replace(/[\s-]+/g, '_'); let type = ''; let detail = '';
     if (t === 'goal') { type = 'goal'; detail = e.is_own_goal ? 'Own Goal' : e.is_penalty ? 'Penalty' : ''; }
     else if (t === 'own_goal') { type = 'goal'; detail = 'Own Goal'; }
     else if (t === 'penalty') { type = 'penalty'; detail = 'Penalty'; }
-    else if (t === 'yellow_card') { type = 'card'; detail = 'Yellow Card'; }
-    else if (t === 'red_card') { type = 'card'; detail = 'Red Card'; }
-    else if (t === 'second_yellow') { type = 'card'; detail = 'Second Yellow'; }
+    else if (t === 'yellow_card' || t === 'yellowcard') { type = 'card'; detail = 'Yellow Card'; }
+    else if (t === 'red_card' || t === 'redcard') { type = 'card'; detail = 'Red Card'; }
+    else if (t === 'second_yellow' || t === 'secondyellow') { type = 'card'; detail = 'Second Yellow'; }
     else if (t === 'substitution') { type = 'subst'; }
     else if (/disallow|cancel|var/.test(t)) { type = 'var'; detail = /disallow|cancel/.test(t) ? 'Goal Disallowed' : 'VAR'; }
     else if (periodLabel(t)) { type = 'period'; detail = periodLabel(t); }
