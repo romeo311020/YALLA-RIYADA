@@ -204,3 +204,21 @@
   .mb .dq-b{padding-inline:6px;font-size:11.5px}
 }
 @media(prefers-reduced-motion:reduce){.mb .days{scroll-behavior:auto}.mb-dl-chev,.mb-nav{transition:none}}
+
+/* v139: الشريط مش بيتثبّت مع السكرول، كروت أصغر شويه، وزر «بث مباشر / الملخص / شاهد» نصي من غير أيقونة فيديو (بيظهر بس لو المباراة عليها مصدر مضاف) */
+.mb{position:static!important;top:auto!important}
+#matches-list{gap:18px}
+.lgx-b{gap:8px}
+#matches-list .match.mx{min-height:68px;border-radius:16px}
+#matches-list .mx-link{grid-template-columns:minmax(0,1fr);padding:10px 12px 9px;gap:6px}
+#matches-list .mx .team,#matches-list .mx .teams>.team:first-child{gap:5px;font-size:13px;line-height:1.25}
+#matches-list .mx .team .crest{width:40px;height:40px}
+#matches-list .mx .teams{grid-template-columns:minmax(0,1fr) 80px minmax(0,1fr);gap:8px}
+#matches-list .mx .kick,#matches-list .mx .score{padding:5px 11px;font-size:13.5px}
+#matches-list .mx .score{font-size:16.5px}
+#matches-list .mx-head{padding:4px 6px;gap:2px}
+#matches-list .mx-fav,#matches-list .mx-bell{width:28px;height:28px}
+#matches-list .mx-foot{justify-content:center;margin:2px 0 0!important}
+#matches-list .mx-foot .mx-watch{flex:none;width:auto;height:auto;min-height:26px;padding:0 16px;font-size:12.5px;font-weight:800;line-height:1;border-radius:999px;gap:0}
+@media(max-width:380px){#matches-list .mx .team .crest{width:36px;height:36px}#matches-list .mx .teams{grid-template-columns:minmax(0,1fr) 72px minmax(0,1fr)}#matches-list .mx .team{font-size:12.5px}}
+#matches-list .match.mx{padding:0!important}

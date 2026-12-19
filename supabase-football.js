@@ -127,7 +127,7 @@
   const mxCard = (m, href, watch) => { const k = favKey(m); const on = favSet.has(k); return `<article class="match mx${m.status === 'live' ? ' is-live' : ''}${isFollowed(m) ? ' is-followed' : ''}" data-fk="${escapeHtml(k)}">
       <div class="mx-head"><button type="button" class="mx-fav${on ? ' on' : ''}" data-fav="${escapeHtml(k)}" aria-pressed="${on}" aria-label="${on ? 'إزالة من المفضلة' : 'إضافة للمفضلة'}">${STAR}</button>${bellBtn(m)}<span class="mx-lg">${escapeHtml(lgn(lgn(m.league_label || m.league) || ''))}${m.round ? ` • ${escapeHtml(m.round)}` : ''}</span>${isFollowed(m) ? '<span class="mx-fol">من فرقك</span>' : ''}${pill(m)}</div>
       <a class="mx-link" href="${href}"><div class="teams">${teamMarkup(m.home_team, m.home_logo, m.sport)}<div class="mx-mid">${centerMarkup(m)}${stLine(m)}</div>${teamMarkup(m.away_team, m.away_logo, m.sport)}</div>
-      <div class="mx-foot"><span class="mx-more">التفاصيل <i aria-hidden="true"></i></span>${watch ? `<b class="mx-watch"><i class="mx-pl" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6.5v11l9-5.5z"/></svg></i>${m.status === 'live' ? 'شاهد البث' : m.status === 'finished' ? 'شاهد الملخص' : 'شاهد'}</b>` : ''}</div></a>
+      <div class="mx-foot"><span class="mx-more">التفاصيل <i aria-hidden="true"></i></span>${watch ? `<b class="mx-watch">${m.status === 'live' ? 'بث مباشر' : m.status === 'finished' ? 'الملخص' : 'شاهد'}</b>` : ''}</div></a>
     </article>`; };
   const fixtureCard = (m, ctx) => mxCard(m, `/match/${encodeURIComponent(m.fixture_id)}?sport=${encodeURIComponent(m.sport || 'football')}&day=${encodeURIComponent(ctx.day)}`, m.has_stream);
   const manualCard = (m) => mxCard(m, `match.html?id=${encodeURIComponent(m.id)}`, m.has_stream);
