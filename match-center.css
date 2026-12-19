@@ -71,3 +71,20 @@ body.page-match .ts-btn{color:var(--text)}
 body.page-match .ts-btn.active{color:var(--on-acc)}
 body.page-match .pitch .pt-team{top:10px;bottom:auto;inset-inline-start:12px;inset-inline-end:auto}
 @media(max-width:600px){body.page-match #match-body .mc-nav{padding:4px;gap:2px}body.page-match #match-body .mc-nav .tab{flex:1 1 0;min-height:42px;padding:8px 6px;font-size:12.5px;gap:4px}body.page-match #match-body .mc-nav .tab svg{display:none}body.page-match #match-body .mc-nav .tab::after{display:none}body.page-match #match-body .mc-nav .tab.active{background:var(--acc);color:var(--on-acc)}}
+
+/* ===== أزرار «اسأل YALLA AI» ===== */
+.mc-ai{position:relative;margin:12px 0;padding:14px;border-radius:20px;background:linear-gradient(135deg,color-mix(in srgb,var(--acc,#2dd4a7) 14%,var(--panel,#10202f)),var(--panel,#10202f) 60%);border:1px solid color-mix(in srgb,var(--acc,#2dd4a7) 38%,transparent);overflow:hidden;animation:mcAiIn .5s cubic-bezier(.2,.8,.2,1) both}
+.mc-ai::before{content:'';position:absolute;inset:-40% -20% auto auto;width:60%;aspect-ratio:1;background:radial-gradient(circle,color-mix(in srgb,var(--acc,#2dd4a7) 30%,transparent),transparent 70%);animation:mcAiGlow 4s ease-in-out infinite;pointer-events:none}
+@keyframes mcAiIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes mcAiGlow{50%{transform:translate(-12%,14%) scale(1.2);opacity:.6}}
+.mc-ai-h{position:relative;display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.mc-ai-h b{display:block;font-size:14px;font-weight:800}.mc-ai-h small{display:block;font-size:11.5px;opacity:.72;margin-top:1px}
+.mc-ai-ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--acc,#2dd4a7);color:var(--on-acc,#06241c)}
+.mc-ai-ic svg{width:19px;height:19px;animation:mcAiSpin 6s linear infinite}
+@keyframes mcAiSpin{50%{transform:rotate(25deg) scale(1.15)}}
+.mc-ai-bs{position:relative;display:flex;flex-wrap:wrap;gap:8px}
+.mc-ai-b{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--acc,#2dd4a7) 45%,transparent);background:color-mix(in srgb,var(--acc,#2dd4a7) 10%,transparent);color:var(--text,#fff);font-size:12.5px;font-weight:700;text-decoration:none;transition:transform .15s,background .2s}
+.mc-ai-b svg{width:14px;height:14px;color:var(--acc,#2dd4a7)}.mc-ai-b:active{transform:scale(.96)}.mc-ai-b:hover{background:color-mix(in srgb,var(--acc,#2dd4a7) 20%,transparent)}
+.mc-ai-b.hero{background:var(--acc,#2dd4a7);color:var(--on-acc,#06241c);border-color:transparent;min-height:44px;padding:0 20px;font-size:13.5px;font-weight:800;box-shadow:0 10px 24px -12px var(--acc,#2dd4a7)}.mc-ai-b.hero svg{color:inherit}
+.mc-empty .mc-ai{margin:16px auto 0;text-align:start;max-width:420px}
+@media(prefers-reduced-motion:reduce){.mc-ai,.mc-ai::before,.mc-ai-ic svg{animation:none}}

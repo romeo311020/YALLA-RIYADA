@@ -117,7 +117,7 @@
     const mark = el('span', 'yai-mark sm'); mark.innerHTML = 'YR<i>AI</i>';
     const c = el('div', 'yai-bc'); const t = el('div', 'yai-t'); if (m.err) t.textContent = m.content; else t.innerHTML = md(m.content); c.append(t);
     if (!m.err) {
-      const meta = m.meta || {}; if (window.yrAI) c.append(window.yrAI.extras({ matches: meta.matches || [], links: meta.links || [], sources: meta.sources || [] }));
+      const meta = m.meta || {}; if (window.yrAI) c.append(window.yrAI.extras({ matches: meta.matches || [], links: meta.links || [], sources: meta.sources || [], lineup: meta.lineup || null }));
       const acts = el('div', 'yai-acts');
       acts.append(actionBtn(IC.copy, 'نسخ الإجابة', async (b) => { if (await copyText(m.content)) { b.innerHTML = IC.ok; b.classList.add('ok'); setTimeout(() => { b.innerHTML = IC.copy; b.classList.remove('ok'); }, 1400); } }));
       if (isLast) acts.append(actionBtn(IC.redo, 'إعادة توليد الإجابة', () => regenerate()));
@@ -344,7 +344,7 @@
     const paint = () => { raf = 0; if (!started) { started = true; } live.t.innerHTML = md(buf) + ''; down(); };
     S.abort = new AbortController(); let res; let final = null; let err = null;
     try {
-      res = await post({ action: 'chat', conversation_id: S.conv ? S.conv.id : undefined, message: text, attachments: atts, model_id: S.sel, regenerate: regen, guest_history: S.user ? undefined : S.guest.slice(0, -1).slice(-10) }, S.abort.signal);
+      res = await post({ action: 'chat', conversation_id: S.conv ? S.conv.id : undefined, message: text, attachments: atts, model_id: S.sel, regenerate: regen, context: S.ctxFx ? { fixture_id: S.ctxFx } : undefined, guest_history: S.user ? undefined : S.guest.slice(0, -1).slice(-10) }, S.abort.signal);
       const ct = res.headers.get('content-type') || '';
       if (!/event-stream/.test(ct)) { const j = await res.json().catch(() => null); err = { pre: true, code: j?.error, message: j?.message || 'المساعد مش متاح دلوقتي. جرّب بعد شوية.', suggest: j?.suggest }; }
       else {
@@ -362,7 +362,7 @@
     } catch (e) { if (e.name === 'AbortError') err = { aborted: true }; else err = { message: 'مفيش اتصال بالإنترنت. جرّب تاني.' }; }
     if (raf) cancelAnimationFrame(raf); S.abort = null; live.row.remove();
     if (final) {
-      const m = { id: final.message_id, role: 'assistant', content: final.reply, meta: { matches: final.matches, links: final.links, sources: final.sources }, model_label: final.model?.label };
+      const m = { id: final.message_id, role: 'assistant', content: final.reply, meta: { matches: final.matches, links: final.links, sources: final.sources, lineup: final.lineup || null }, model_label: final.model?.label };
       S.msgs.push(m); if (!S.user) { S.guest.push({ role: 'assistant', text: final.reply }); try { sessionStorage.setItem('yr_ai_guest', JSON.stringify(S.guest.slice(-20))); } catch { /* */ } }
       if (final.fallback) notice(`اتحوّل تلقائيًا للموديل الاحتياطي «${final.model.label}» لأن الموديل الأساسي مكانش متاح.`);
       sent.forEach((a) => a.preview && setTimeout(() => URL.revokeObjectURL(a.preview), 60000));
@@ -409,7 +409,7 @@
     if (S.user) {
       const last = LS.get('yr_ai_last'); if (last) await openConv(last);
     } else { try { const g = JSON.parse(sessionStorage.getItem('yr_ai_guest') || '[]'); if (Array.isArray(g) && g.length) { S.guest = g; S.msgs = g.map((m) => ({ role: m.role, content: m.text })); renderThread(); } } catch { /* */ } }
-    const pre = new URLSearchParams(location.search).get('q'); if (pre && S.models.length) setTimeout(() => send(pre), 500);
+    const qs = new URLSearchParams(location.search); const fxp = Number(qs.get('fx')); if (Number.isSafeInteger(fxp) && fxp > 0) S.ctxFx = fxp; const pre = qs.get('q'); if (pre && S.models.length) setTimeout(() => send(pre.slice(0, 300)), 500);
   }
   paintModel(); renderThread(); boot();
 })();
