@@ -580,10 +580,23 @@
           const wk = o === 0 ? 'اليوم' : o === -1 ? 'أمس' : o === 1 ? 'غدًا' : d.toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', timeZone: 'UTC' });
           const num = d.toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', timeZone: 'UTC' });
           const mon = d.toLocaleDateString('ar-EG-u-nu-latn', { month: 'short', timeZone: 'UTC' });
-          return `<button type="button" class="dchip${o === 0 ? ' is-today' : ''}" data-off="${o}"><small>${wk}</small><b>${num}</b><em>${mon}</em></button>`;
+          const full = d.toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+          return `<button type="button" class="dchip${o === 0 ? ' is-today' : ''}" data-off="${o}" aria-label="${full}" aria-pressed="false"><small>${wk}</small><b>${num}</b><em>${mon}</em></button>`;
         }).join('');
       }
-      strip.querySelectorAll('.dchip').forEach((b) => { const on = Number(b.dataset.off) === cur; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); if (on) { try { strip.scrollTo({ left: b.offsetLeft - strip.clientWidth / 2 + b.offsetWidth / 2, behavior: 'smooth' }); } catch { /* قديم */ } } });
+      strip.querySelectorAll('.dchip').forEach((b) => {
+        const on = Number(b.dataset.off) === cur;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', String(on));
+        if (on) b.setAttribute('aria-current', 'date'); else b.removeAttribute('aria-current');
+        if (on && !strip.closest('[hidden]')) {
+          try {
+            const sr = strip.getBoundingClientRect(); const br = b.getBoundingClientRect();
+            const delta = (br.left + br.width / 2) - (sr.left + sr.width / 2);
+            strip.scrollTo({ left: strip.scrollLeft + delta, behavior: 'smooth' });
+          } catch { /* قديم */ }
+        }
+      });
       const pv = $('day-prev-btn'); const nx = $('day-next-btn');
       if (pv) pv.disabled = cur >= 7; if (nx) nx.disabled = cur <= -7;
     };
@@ -789,7 +802,7 @@
     const sTog = $('search-toggle'); const sBox = $('mb-search'); const dBox = $('mb-days'); const dLab = $('day-label');
     const setP = (box, btn, on) => { if (!box) return; box.hidden = !on; btn?.setAttribute('aria-expanded', String(on)); };
     sTog?.addEventListener('click', () => { const on = sBox.hidden; setP(sBox, sTog, on); if (on) { setP(dBox, dLab, false); setTimeout(() => $('match-search')?.focus(), 30); } else if (state.q) { state.q = ''; $('match-search').value = ''; $('search-clear').hidden = true; render(); } });
-    dLab?.addEventListener('click', () => { const on = dBox.hidden; setP(dBox, dLab, on); if (on) setP(sBox, sTog, !!state.q); });
+    dLab?.addEventListener('click', () => { const on = dBox.hidden; setP(dBox, dLab, on); if (on) { setP(sBox, sTog, !!state.q); renderDays(); } });
     dBox?.addEventListener('click', (e) => { if (e.target.closest('.dchip,.dq-b[data-q]')) setTimeout(() => setP(dBox, dLab, false), 120); });
     $('day-pick')?.addEventListener('change', () => setTimeout(() => setP(dBox, dLab, false), 120));
     $('day-prev-btn')?.addEventListener('click', () => goDay(dayOff(state.day) + 1));

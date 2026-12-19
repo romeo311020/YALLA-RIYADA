@@ -38,7 +38,7 @@
     const gset = [...new Set(data.flatMap((m) => genres(m.genre)))].slice(0, 12);
     root.innerHTML = `<header class="mv-top"><span class="mv-kick">يلا رياضة</span><h1>الأفلام</h1><p>أفلام حصرية للأعضاء المسجّلين${sessionOn ? '' : ' — سجّل دخولك عشان تشاهد'}.</p></header>
       <div id="mv-feat">${feat(f)}</div>
-      <div class="mv-tools"><label class="mv-search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="mv-q" type="search" placeholder="ابحث عن فيلم…" autocomplete="off" aria-label="بحث في الأفلام"></label>
+      <div class="mv-library-tools"><label class="mv-search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="mv-q" type="search" placeholder="ابحث عن فيلم…" autocomplete="off" aria-label="بحث في الأفلام"></label>
       ${gset.length ? `<div class="mv-gen" id="mv-gen" role="group" aria-label="التصنيفات"><button type="button" class="on" data-g="">الكل</button>${gset.map((g) => `<button type="button" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>` : ''}</div>
       <h2 class="mv-sec" id="mv-sec">كل الأفلام <span class="mv-cnt" id="mv-cnt"></span></h2><div class="mv-grid" id="mv-grid"></div>`;
     let gSel = '', qSel = '';
@@ -123,8 +123,15 @@
     el.innerHTML = cover(`<button type="button" class="mv-play" id="mv-play" aria-label="شغّل الفيلم">${ICON.play}</button><span class="mv-ready-t">شغّل الفيلم</span>`);
     document.getElementById('mv-play').addEventListener('click', async () => {
       el.classList.add('playing'); root.classList.add('is-playing'); const bk = https(movie.backdrop_url) || https(movie.poster_url);
-      el.innerHTML = `<div class="mv-boot" ${bk ? `style="--mvb:url('${esc(bk)}')"` : ''}><div class="mv-ring" aria-hidden="true"></div><b id="mv-bt">نتأكد من حسابك…</b><div class="mv-prog"><i id="mv-pb"></i></div></div>`;
-      const step = (t, w) => { const a = document.getElementById('mv-bt'), p = document.getElementById('mv-pb'); if (a) a.textContent = t; if (p) p.style.width = w + '%'; };
+      el.innerHTML = `<div class="mv-boot" role="status" aria-live="polite" ${bk ? `style="--mvb:url('${esc(bk)}')"` : ''}>
+        <div class="mv-boot-glow" aria-hidden="true"></div>
+        <div class="mv-boot-brand"><span class="mv-boot-brand-mark" aria-hidden="true">ي</span><span>يلا رياضة <i>سينما</i></span></div>
+        <div class="mv-loader-emblem" aria-hidden="true"><span class="mv-loader-orbit a"></span><span class="mv-loader-orbit b"></span><span class="mv-emblem-play">${ICON.play.replace('width="40" height="40"', 'width="22" height="22"')}</span></div>
+        <div class="mv-boot-copy"><b id="mv-bt">نتأكد من حسابك…</b><span>لحظات ونبدأ العرض</span></div>
+        <div class="mv-progress-row"><span>جارٍ تجهيز المشغّل</span><span id="mv-pct">٠٪</span></div>
+        <div class="mv-prog" role="progressbar" aria-label="تقدّم تجهيز المشغّل" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="mv-pb"></i></div>
+      </div>`;
+      const step = (t, w) => { const a = document.getElementById('mv-bt'), p = document.getElementById('mv-pb'), pct = document.getElementById('mv-pct'); if (a) a.textContent = t; if (p) { p.style.width = w + '%'; p.parentElement.setAttribute('aria-valuenow', String(w)); } if (pct) pct.textContent = nAr(w) + '٪'; };
       requestAnimationFrame(() => step('نتأكد من حسابك…', 25));
       let q = await db.from('movies').select('embed_html,servers,download_url').eq('id', movie.id).maybeSingle();
       if (q.error) q = await db.from('movies').select('embed_html,servers').eq('id', movie.id).maybeSingle();
