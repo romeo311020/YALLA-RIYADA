@@ -1,0 +1,73 @@
+/* مركز المباراة v132: نظرة عامة · الأحداث · التشكيلة · الإحصائيات — مخصوص لصفحة match.html */
+body.page-match .mc-nav{display:flex;gap:4px;padding:5px;border-radius:18px;background:var(--panel2);border:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+body.page-match .mc-nav::-webkit-scrollbar{display:none}
+body.page-match .mc-nav .tab{flex:1 0 auto;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 14px;border:0;border-radius:13px;background:transparent;color:var(--muted);font-weight:800;font-size:13.5px;white-space:nowrap;transition:background .2s,color .2s}
+body.page-match .mc-nav .tab svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+body.page-match .mc-nav .tab.active{background:var(--acc);color:var(--on-acc);box-shadow:0 10px 22px -14px var(--acc)}
+body.page-match .mc-nav .tab:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+body.page-match .tab-panel{margin-top:14px}
+.mc-foot{display:flex;justify-content:flex-end;margin-top:14px}
+.mc-src{font-size:11px;color:var(--muted);background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.mc-src b{color:var(--text)}
+/* حالات فارغة */
+.mc-empty{display:grid;justify-items:center;gap:6px;text-align:center;padding:34px 16px}
+.mc-empty-ic{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
+.mc-empty-ic svg{width:26px;height:26px}
+.mc-empty b{font-size:15px}.mc-empty small{color:var(--muted);max-width:34ch;line-height:1.6}
+/* نظرة عامة */
+.mc-sts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.mc-st{display:grid;gap:2px;text-align:start;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer;font-family:inherit;border-inline-start:4px solid var(--line)}
+.mc-st b{font-size:12px;color:var(--muted)}.mc-st span{font-weight:800;font-size:14px}
+.mc-st.ok{border-inline-start-color:#2fa86a}.mc-st.warn{border-inline-start-color:#d9a441}.mc-st.off{border-inline-start-color:var(--line)}
+.mc-card{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.mc-card h3{margin:0 0 10px;font-size:14px}
+.mc-p{margin:6px 0 0;color:var(--muted);font-size:13px;line-height:1.7}
+.mc-sc{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mc-sc ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;align-content:start}
+.mc-sc li{display:flex;align-items:baseline;gap:8px;font-size:13.5px}
+.mc-sc-m{font-weight:900;font-size:12px;color:var(--acc);min-width:34px}
+.mc-sc small{color:var(--muted)}.mc-none{color:var(--muted)}
+.mc-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:0}
+.mc-info div{padding:9px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.mc-info dt{font-size:11px;color:var(--muted)}.mc-info dd{margin:2px 0 0;font-weight:700;font-size:13.5px;overflow-wrap:anywhere}
+/* الأحداث */
+.mc-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.mc-chip{min-height:36px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-weight:800;font-size:13px;cursor:pointer;font-family:inherit}
+.mc-chip.on{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+.mc-tl{list-style:none;margin:0;padding:0;position:relative}
+.mc-tl::before{content:"";position:absolute;inset-block:0;inset-inline-start:50%;width:2px;margin-inline-start:-1px;background:var(--line)}
+.mc-tl>li[hidden]{display:none}
+.mc-ev{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 62px minmax(0,1fr);align-items:center;padding:7px 0}
+.mc-ev-s{display:flex;align-items:center;gap:10px;min-width:0}
+.mc-a .mc-ev-s:last-child{flex-direction:row}
+.mc-ev-m{display:grid;place-items:center;position:relative;z-index:1}
+.mc-ev-m span{min-width:46px;text-align:center;padding:4px 8px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-weight:900;font-size:12px;direction:ltr}
+.mc-ev-ic{flex:0 0 auto;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);color:var(--text)}
+.mc-ev-ic.k-goal{background:rgba(47,168,106,.16);border-color:rgba(47,168,106,.45);color:#2fa86a}
+.mc-ev-ic.k-own{background:rgba(229,100,110,.14);border-color:rgba(229,100,110,.45);color:#e5646e}
+.mc-ev-ic.k-yellow{color:#f2c230;background:rgba(242,194,48,.12);border-color:rgba(242,194,48,.4)}
+.mc-ev-ic.k-red{color:#e5384a;background:rgba(229,56,74,.12);border-color:rgba(229,56,74,.4)}
+.mc-ev-ic.k-sub{color:#4aa3ff}.mc-ev-ic.k-var{color:#b58cff}.mc-ev-ic.k-pen{color:var(--acc)}
+.mc-ev-tx{display:grid;min-width:0}
+.mc-ev-tx b{font-size:13.5px;overflow-wrap:anywhere}.mc-ev-tx small{color:var(--muted);font-size:11.5px;overflow-wrap:anywhere}
+.mc-in{color:#2fa86a;font-weight:800}.mc-out{color:#e5646e;font-weight:800}
+.mc-per{display:grid;place-items:center;padding:10px 0;position:relative;z-index:1}
+.mc-per span{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:12px;font-weight:800;color:var(--muted)}
+.mc-per svg{width:14px;height:14px}.mc-per em{font-style:normal;color:var(--text);direction:ltr}
+.mc-fin span{color:var(--text);border-color:var(--acc)}
+/* التشكيلة */
+.mc-lub{display:flex;align-items:center;gap:10px;margin:0 auto 12px;max-width:640px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel2)}
+.mc-lub i{flex:0 0 auto;width:10px;height:10px;border-radius:50%}
+.mc-lub b{display:block;font-size:13.5px}.mc-lub small{color:var(--muted);font-size:12px}
+.mc-lub.official{border-color:rgba(47,168,106,.45)}.mc-lub.official i{background:#2fa86a;box-shadow:0 0 0 4px rgba(47,168,106,.2)}
+.mc-lub.predicted{border-color:rgba(217,164,65,.55);background:rgba(217,164,65,.08)}.mc-lub.predicted i{background:#d9a441;box-shadow:0 0 0 4px rgba(217,164,65,.22)}
+.pl-cap{position:absolute;bottom:14px;inset-inline-start:2px;z-index:3;width:17px;height:17px;border-radius:50%;background:#f2c230;color:#111;font:900 10px/17px system-ui;text-align:center;font-style:normal;border:1.5px solid #fff}
+.pl-cap.sm{position:static;display:inline-block;margin-inline-start:6px;width:16px;height:16px;line-height:16px}
+.mc-list{max-width:640px;margin:0 auto}
+@media(max-width:600px){.mc-sts{grid-template-columns:1fr}.mc-sc{grid-template-columns:1fr}.mc-ev{grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr)}.mc-ev-ic{width:30px;height:30px}.mc-ev-ic svg{width:16px;height:16px}}
+:root[data-theme="light"] body.page-match .mc-nav .tab.active{color:#fff}
+body.page-match #match-body{overflow-x:clip;max-width:100%}
+body.page-match .ts-btn{color:var(--text)}
+body.page-match .ts-btn.active{color:var(--on-acc)}
+body.page-match .pitch .pt-team{top:10px;bottom:auto;inset-inline-start:12px;inset-inline-end:auto}
+@media(max-width:600px){body.page-match #match-body .mc-nav{padding:4px;gap:2px}body.page-match #match-body .mc-nav .tab{flex:1 1 0;min-height:42px;padding:8px 6px;font-size:12.5px;gap:4px}body.page-match #match-body .mc-nav .tab svg{display:none}body.page-match #match-body .mc-nav .tab::after{display:none}body.page-match #match-body .mc-nav .tab.active{background:var(--acc);color:var(--on-acc)}}

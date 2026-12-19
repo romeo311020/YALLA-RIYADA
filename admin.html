@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="admin-ai.css?v=130">
   <link rel="stylesheet" href="admin-coverage.css">
   <link rel="stylesheet" href="admin-interest.css?v=131">
+  <link rel="stylesheet" href="admin-detail-sources.css?v=132">
   <link rel="stylesheet" href="admin-picker.css">
 <link rel="stylesheet" href="brand.css?v=128">
 <link rel="stylesheet" href="admin-cc.css?v=128">
@@ -672,7 +673,7 @@
 
       <!-- مصادر البيانات الرياضية -->
       <section class="admin-pane" id="pane-sources" role="tabpanel" hidden>
-        <div class="cc-note"><b>SPORTS DATA SOURCES</b><span>مصدران فقط معتمدان: SportSRC و SportAPI.ai. الحالة هنا تظهر من اختبار فعلي، ولا تُعرض أي خدمة كأنها تعمل قبل اختبارها.</span></div>
+        <div class="cc-note"><b>SPORTS DATA SOURCES</b><span>مصدرا المباريات: SportSRC و SportAPI.ai. ومصدرا التشكيلات والأحداث فقط: PitchAPI و GOAL API (أسفل الكروت). الحالة هنا تظهر من اختبار فعلي، ولا تُعرض أي خدمة كأنها تعمل قبل اختبارها.</span></div>
         <div class="cc-src-grid">
           <article class="cc-card cc-src" id="cs-sportsrc">
             <header><div><span class="cc-eyebrow">SOURCE 01</span><h2>SportSRC</h2></div><span class="cc-pill" id="cs-sr-pill" data-s="unk">لم يُفحص</span></header>
@@ -699,6 +700,8 @@
             <p class="note">المفتاح يُضاف كسر <b dir="ltr">SPORTAPI_KEY</b> في Supabase (Edge Functions → Secrets). يخدم: الجدول والنتائج والأحداث والتشكيلات والترتيب والهدافين.</p>
           </article>
         </div>
+
+        <div id="dsx-root"></div>
 
         <section class="cc-card" id="cs-samples">
           <header><div><span class="cc-eyebrow">DIAGNOSTICS</span><h2>عيّنات الاستجابة الحقيقية</h2></div><button type="button" class="btn outline" id="cs-samples-btn">تجميع العيّنات وتنزيلها</button></header>
@@ -928,9 +931,9 @@
   <script src="supabase-config.js"></script>
   <script src="supabase-client.js"></script>
   <script src="names-ar.js"></script>
-  <script src="admin-cc.js?v=124"></script>
+  <script src="admin-cc.js?v=132"></script>
   <script src="richtext.js"></script>
-  <script src="supabase-admin.js?v=131"></script>
+  <script src="supabase-admin.js?v=132"></script>
   <script src="admin-movies.js?v=128"></script>
   <script src="admin-ticker.js"></script>
   <script src="admin-keys.js"></script>
@@ -940,6 +943,7 @@
   <script src="admin-coverage.js"></script>
   <script src="yr-interest.js?v=131"></script>
   <script src="admin-interest.js?v=131"></script>
+  <script src="admin-detail-sources.js?v=132"></script>
   <script src="admin-picker.js"></script>
 <script src="install.js" defer></script></body>
 </html>

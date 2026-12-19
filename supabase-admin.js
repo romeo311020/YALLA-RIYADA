@@ -213,7 +213,7 @@
   const PAGE_META = {
     overview: ['الرئيسية', 'غرفة التحكم: المباريات الجارية وصحة النظام وآخر العمليات.'],
     live: ['المباريات المباشرة', 'متابعة مباريات اليوم والجارية الآن حسب المصدر المعتمد.'],
-    sources: ['مصادر البيانات الرياضية', 'SportSRC و SportAPI.ai: الحالة والاختبار والمصدر المسؤول لكل نوع بيانات.'],
+    sources: ['مصادر البيانات الرياضية', 'SportSRC و SportAPI.ai للمباريات، و PitchAPI و GOAL API للتشكيلات والأحداث: الحالة والاختبار والتحكم.'],
     apimatches: ['تعديل مباراة من المصدر', 'تأجيل أو إلغاء أو تغيير النتيجة والموعد لأي مباراة قادمة من المصدر.'],
     saved: ['تعديل المباريات المحفوظة', 'عدّل الاسم والنتيجة والموعد والحالة لأي مباراة محفوظة.'],
     matches: ['المباريات اليدوية', 'أضف مباراة بنفسك وعدّل بياناتها ومشغّلها.'],
@@ -1229,7 +1229,7 @@
     const old = ex.data || null;
     if (silent && old?.snapshot) return null; // الحفظ التلقائي: لو المباراة محفوظة قبل كده منلمسهاش
     let f = fixtureCache.get(String(fid)) || null; let det = null; let apiErr = '';
-    if (fid < 3e9) {
+    {
       try {
         const p = await pullSnapshot(fid);
         if (p.fixture && (p.fixture.home_team || p.fixture.away_team)) f = p.fixture;

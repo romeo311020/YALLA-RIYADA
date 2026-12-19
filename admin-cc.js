@@ -244,7 +244,7 @@
     try { await fn('sports-data', { action: 'config_set', config: body }); msg.textContent = 'تم الحفظ ✓'; } catch (err) { msg.textContent = err.message; }
     sv.disabled = false;
   });
-  async function loadSources() { if (window.__srcLoad) window.__srcLoad(); if (window.yrSourcesFilter) window.yrSourcesFilter.load(); loadCfg(); testSportapi(); return testSportsrc(); }
+  async function loadSources() { if (window.yrDetailSources) window.yrDetailSources.load(); if (window.__srcLoad) window.__srcLoad(); if (window.yrSourcesFilter) window.yrSourcesFilter.load(); loadCfg(); testSportapi(); return testSportsrc(); }
 
   window.yrCC = { loadDashboard, loadLive, loadSources };
 })();
