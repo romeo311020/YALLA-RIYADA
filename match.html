@@ -19,7 +19,6 @@
   <link rel="stylesheet" href="predict.css">
   <link rel="stylesheet" href="watch.css">
 <link rel="stylesheet" href="brand.css?v=128">
-<link rel="stylesheet" href="match-center.css?v=132">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="يلا رياضة"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="تفاصيل المباراة على يلا رياضة: الملخص والتشكيلة والإحصائيات."><meta property="og:title" content="تفاصيل المباراة | يلا رياضة"><meta property="og:description" content="تفاصيل المباراة على يلا رياضة: الملخص والتشكيلة والإحصائيات."><meta property="og:locale" content="ar_AR"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="index,follow"></head>
 <body class="page-match">
   <div id="shared-header"></div>
@@ -36,17 +35,17 @@
       <p class="note">جارٍ تحميل تفاصيل المباراة...</p>
     </section>
     <div id="match-body" hidden>
-      <div class="tabs mc-nav" role="tablist" aria-label="أقسام المباراة">
+      <div class="tabs" role="tablist" aria-label="أقسام المباراة">
         <button type="button" class="tab tab-player" role="tab" data-tab="player" aria-selected="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg><span>المشغّل</span></button>
-        <button type="button" class="tab active" role="tab" data-tab="summary" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h4"/></svg><span>نظرة عامة</span></button>
-        <button type="button" class="tab" role="tab" data-tab="events" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>الأحداث</span></button>
         <button type="button" class="tab" role="tab" data-tab="lineup" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M17 14c2.4.2 3.7 1.7 4 4"/></svg><span>التشكيلة</span></button>
+        <button type="button" class="tab active" role="tab" data-tab="summary" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h9l4 4v13H6z"/><path d="M9 11h7M9 14.5h7M9 18h4"/></svg><span>الملخص</span></button>
         <button type="button" class="tab" role="tab" data-tab="stats" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span>الإحصائيات</span></button>
+        <button type="button" class="tab" role="tab" data-tab="info" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>التفاصيل</span></button>
       </div>
       <section class="panel tab-panel" id="tab-summary" role="tabpanel"></section>
-      <section class="panel tab-panel" id="tab-events" role="tabpanel" hidden></section>
       <section class="panel tab-panel" id="tab-lineup" role="tabpanel" hidden></section>
       <section class="panel tab-panel" id="tab-stats" role="tabpanel" hidden></section>
+      <section class="panel tab-panel" id="tab-info" role="tabpanel" hidden></section>
     </div>
     </div>
     <div class="m-left"><div id="pd-slot"></div>
@@ -75,6 +74,6 @@
   <script src="watch.js"></script>
   <script src="watch-social.js"></script>
   <script src="follow.js"></script>
-  <script src="supabase-football.js?v=132"></script>
+  <script src="supabase-football.js?v=131"></script>
 <script src="install.js" defer></script></body>
 </html>
