@@ -192,3 +192,15 @@ body.page-ai #shared-footer,body.page-ai .footer{display:none}
 .ai-lu-meta{display:grid;gap:4px;padding:8px 2px 4px;font-size:12px;opacity:.8}
 .ai-lu-go{display:block;text-align:center;padding:11px;margin-top:6px;border-top:1px solid var(--line,rgba(255,255,255,.1));font-weight:800;font-size:13px;color:var(--acc,#2dd4a7);text-decoration:none}
 @media(prefers-reduced-motion:reduce){.ai-lu,.ai-pl,.ai-lu-ban i,.ai-lu-side.re{animation:none!important;opacity:1}.ai-pl{transform:translate(-50%,-50%)}}
+
+/* v143: صور لاعبين + أسماء عربي أوضح */
+.ai-pl{width:25%}
+.ai-pl-n{width:42px;height:42px;font-size:14px;overflow:visible}
+.ai-pl-n.ph{background:#e9eef5;padding:0}
+.ai-pl-n img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:50%;display:block}
+.ai-pl-n svg{width:24px;height:24px;opacity:.9}
+.ai-pl-no{position:absolute;left:-7px;top:-5px;min-width:19px;height:19px;padding:0 4px;border-radius:10px;display:grid;place-items:center;background:#0f4cbc;color:#fff;border:1.5px solid #fff;font-style:normal;font-weight:800;font-size:10px;line-height:1}
+.ai-pl.a .ai-pl-no{background:#c8283c}
+.ai-pl.h .ai-pl-n.ph{border-color:#0f4cbc}.ai-pl.a .ai-pl-n.ph{border-color:#c8283c}
+.ai-pl-t{font-weight:800;font-size:11.5px;line-height:1.4;padding:2px 7px;max-width:100%;overflow:visible;text-overflow:clip;direction:rtl}
+.ai-pl-n.nn::after{display:none}
