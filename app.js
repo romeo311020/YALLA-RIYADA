@@ -10,7 +10,8 @@
   };
   const readJson = (k, d) => { try { return JSON.parse(store.get(k, '') || 'null') ?? d; } catch { return d; } };
 
-  const contact = 'https://romeo311020.github.io/Romany-Profile/';
+  /* NOVARA: ضع رابط التواصل الرسمي هنا (موقع / واتساب / إيميل mailto:). حاليًا صفحة «عن المنصة». */
+  const contact = 'about.html';
   const current = location.pathname.split('/').pop() || 'matches.html';
 
   /* ---------- الشعار (يتبدّل لونه مع الثيم) ---------- */
@@ -32,7 +33,7 @@
   const header = $('shared-header');
   if (header) {
     header.innerHTML = `<header class="header"><div class="wrap nav">${brand}
-      <nav id="nav" aria-label="القائمة الرئيسية">${nav.map(([u, t]) => `<a class="${current === u ? 'active' : ''}" ${current === u ? 'aria-current="page"' : ''} href="${u}">${t}</a>`).join('')}<a href="${contact}" target="_blank" rel="noopener noreferrer">تواصل معنا ↗</a></nav>
+      <nav id="nav" aria-label="القائمة الرئيسية">${nav.map(([u, t]) => `<a class="${current === u ? 'active' : ''}" ${current === u ? 'aria-current="page"' : ''} href="${u}">${t}</a>`).join('')}<a href="${contact}">تواصل معنا</a></nav>
       <button class="icon-btn" id="gs-open" type="button" aria-label="بحث في الموقع"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
       <button class="icon-btn bell" id="bell" type="button" aria-label="الإشعارات"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><i class="bell-dot" aria-hidden="true"></i></button>
       <button class="icon-btn" id="theme" type="button" aria-label="تبديل الوضع الفاتح/الداكن"></button>
@@ -79,9 +80,9 @@
   const footer = $('shared-footer');
   if (footer) {
     footer.innerHTML = `<footer class="footer"><div class="wrap foot">${brand}
-      <div class="foot-links"><a href="matches.html">المباريات</a><a href="news.html">الأخبار</a><a href="leagues.html">الدوريات</a><a href="transfers.html">الانتقالات</a><a href="predictions.html">التوقعات</a><a href="ai.html">YALLA AI</a><a href="movie.html">الأفلام</a><a href="store.html">المتجر</a><a href="about.html">عن المنصة</a><a href="${contact}" target="_blank" rel="noopener noreferrer">تواصل معنا</a></div>
+      <div class="foot-links"><a href="matches.html">المباريات</a><a href="news.html">الأخبار</a><a href="leagues.html">الدوريات</a><a href="transfers.html">الانتقالات</a><a href="predictions.html">التوقعات</a><a href="ai.html">YALLA AI</a><a href="movie.html">الأفلام</a><a href="store.html">المتجر</a><a href="about.html">عن المنصة</a><a href="${contact}">تواصل معنا</a></div>
       <div class="follow-foot"><span>تابعنا</span>${socialDots()}</div>
-      <div class="credit">تصميم وتطوير <a href="${contact}" target="_blank" rel="noopener noreferrer">روماني جرجس</a></div>
+      <div class="credit">تصميم وتطوير <b class="credit-brand">NOVARA</b></div>
       <small class="copyright">© ${new Date().getFullYear()} يلا رياضة</small></div></footer>`;
   }
 

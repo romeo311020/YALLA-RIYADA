@@ -114,7 +114,7 @@
 1. فك ضغط ZIP. 2. افتح المستودع على GitHub. 3. Add file → Upload files. 4. ارفع كل محتويات المجلد (بما فيها assets) إلى جذر المستودع. 5. Commit changes. 6. من Settings → Pages اختر Deploy from a branch، الفرع main والمجلد /(root).
 
 ## المطور
-Romany Garges — https://romeo311020.github.io/Romany-Profile/
+NOVARA
 
 
 ## V3 — Supabase integration starter
