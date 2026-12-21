@@ -208,7 +208,7 @@ footer.footer{margin-top:40px;padding:32px 0 calc(32px + env(safe-area-inset-bot
 .foot-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px}
 .foot-links a{color:var(--text);font-weight:700;padding:4px 2px;border-bottom:1px solid var(--line)}
 .foot-links a:hover{border-color:var(--text)}
-.credit-brand{font-weight:800;letter-spacing:.14em;color:var(--text)}
+.credit a.credit-brand{font-weight:800;letter-spacing:.14em;border-bottom:0}
 .credit a{color:var(--text);font-weight:800;border-bottom:1px solid var(--line)}
 .copyright{font-size:11px;direction:ltr}
 
@@ -1975,3 +1975,21 @@ button,input,select,textarea{font-family:inherit}
   .brand small{letter-spacing:1.5px;font-size:8px}
 }
 @media(max-width:400px){.brand small{display:none}}
+
+
+/* v144 — هيدر احترافي: زجاج، كبسولة تنقل، ألوان متدرجة */
+@media(min-width:821px){
+  html header.header .nav{min-height:74px;gap:14px}
+  html header.header nav{padding:4px;border-radius:999px;border:1px solid var(--glass-line);background:color-mix(in srgb,var(--panel) 70%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 10px 30px -18px rgba(0,0,0,.6)}
+  html header.header nav a{padding:8px 13px;font-size:13.5px}
+  html header.header nav a::after{display:none}
+}
+html header.header{position:sticky;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 86%,transparent),color-mix(in srgb,var(--bg) 62%,transparent))!important;border-bottom:0!important}
+html header.header::after{content:"";position:absolute;inset-inline:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--acc) 22%,#8b7bff 55%,#f5b942 82%,transparent);opacity:.55;pointer-events:none}
+html header.header .nav a.active,html header.header .nav a[aria-current="page"]{background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 55%,#6d5dfc))!important;color:var(--on-acc);box-shadow:0 8px 22px -10px var(--acc)!important}
+html header.header .nav a[href="ai.html"]:not(.active){color:var(--text);background:linear-gradient(135deg,color-mix(in srgb,#8b7bff 22%,transparent),color-mix(in srgb,var(--acc) 20%,transparent));border:1px solid color-mix(in srgb,#8b7bff 38%,transparent)}
+html header.header .nav a[href="ai.html"]::before{content:"✦";margin-inline-end:5px;color:#f5b942;font-size:11px}
+html header.header .brand .mark{filter:drop-shadow(0 6px 14px color-mix(in srgb,var(--acc) 55%,transparent))}
+html header.header .brand b{background:linear-gradient(90deg,var(--text),color-mix(in srgb,var(--acc) 70%,var(--text)));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+html header.header .icon-btn{width:40px;height:40px;border-radius:13px;background:color-mix(in srgb,var(--panel) 75%,transparent)}
+html header.header .icon-btn:hover{border-color:var(--acc);box-shadow:0 8px 20px -12px var(--acc);transform:translateY(-1px)}
