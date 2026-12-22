@@ -344,9 +344,11 @@
     const has = (g) => list.some((x) => x.K.g === g);
     const chips = [['all', 'الكل'], ['goals', 'الأهداف'], ['cards', 'البطاقات'], ['subs', 'التبديلات']].filter(([g]) => g === 'all' || has(g));
     const hasFT = list.some((x) => x.K.k === 'per' && x.e.detail === 'full_time');
-    const rows = list.map(({ e, K }) => (K.k === 'per' ? `<li class="mc-per" data-g="all"><span>${IC.clock}${escapeHtml(K.lb)}${e.minute != null ? ` <em>${escapeHtml(minTxt(e))}</em>` : ''}</span></li>` : evItem(m, e, K))).join('');
+    const PER_ORD = { kick_off: -1, half_time: 4550, second_half: 4560, full_time: 99999 };
+    const ord = (x) => (x.e.minute == null && PER_ORD[x.e.detail] != null) ? PER_ORD[x.e.detail] : (Number(x.e.minute) || 0) * 100 + (Number(x.e.extra) || 0);
+    const rows = list.map((x, i) => ({ ...x, i })).sort((p, q) => (ord(q) - ord(p)) || (q.i - p.i)).map(({ e, K }) => (K.k === 'per' ? `<li class="mc-per" data-g="all"><span>${IC.clock}${escapeHtml(K.lb)}${e.minute != null ? ` <em>${escapeHtml(minTxt(e))}</em>` : ''}</span></li>` : evItem(m, e, K))).join('');
     const fin = m.status === 'finished' && !hasFT && m.home_score != null ? `<li class="mc-per mc-fin" data-g="all"><span>${IC.clock}نهاية المباراة <em dir="ltr">${escapeHtml(`${m.home_score} - ${m.away_score}`)}</em></span></li>` : '';
-    return `<div class="mc-chips" role="tablist" aria-label="تصفية الأحداث">${chips.map(([g, t], i) => `<button type="button" class="mc-chip${i ? '' : ' on'}" data-evf="${g}" aria-pressed="${i ? 'false' : 'true'}">${t}</button>`).join('')}</div><ol class="mc-tl">${rows}${fin}</ol><div class="mc-foot">${srcTag(res.detail_source?.events)}</div>`;
+    return `<div class="mc-chips" role="tablist" aria-label="تصفية الأحداث">${chips.map(([g, t], i) => `<button type="button" class="mc-chip${i ? '' : ' on'}" data-evf="${g}" aria-pressed="${i ? 'false' : 'true'}">${t}</button>`).join('')}</div><ol class="mc-tl">${fin}${rows}</ol><div class="mc-foot">${srcTag(res.detail_source?.events)}</div>`;
   };
   document.addEventListener('click', (e) => {
     const b = e.target.closest && e.target.closest('.mc-chip'); if (!b) return; const root = b.closest('#tab-events') || document; const g = b.dataset.evf;
@@ -428,7 +430,15 @@
     root.querySelectorAll('.ts-btn').forEach((x) => { const on = x === b; x.classList.toggle('active', on); x.setAttribute('aria-selected', on); });
     root.querySelectorAll('.pitch-wrap').forEach((w) => { w.hidden = w.dataset.team !== b.dataset.lt; });
   });
-  const shortName = (name) => pn(name);
+  /* اختصار اسم اللاعب: لو الاسم طويل نعرض اسم العيلة (مع أدوات الربط زي فان/دي) */
+  const LINKW = new Set(['دي', 'دا', 'دو', 'دل', 'فان', 'فون', 'ال', 'بن', 'ابن', 'أبو', 'ابو', 'عبد', 'de', 'da', 'do', 'dos', 'van', 'von', 'der', 'den', 'di', 'del', 'la', 'le', 'el', 'al', 'bin', 'ben', 'abu', 'mc', 'st', 'ter']);
+  const shortName = (name) => {
+    const full = String(pn(name) || '').trim(); const w = full.split(/\s+/).filter(Boolean);
+    if (w.length <= 1 || full.length <= 11) return full;
+    const out = [w[w.length - 1]]; let i = w.length - 1;
+    while (i > 0 && out.length < 3 && (LINKW.has(w[i - 1].toLowerCase()) || out[0].length <= 2)) out.unshift(w[--i]);
+    const r = out.join(' '); return r.length > 16 ? w[w.length - 1] : r;
+  };
   const pitchPlayers = (lineup, isHome) => {
     const rows = new Map();
     lineup.start.forEach((p) => {
