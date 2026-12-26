@@ -9,7 +9,7 @@
   const PAGE = 12; let all = []; let filter = 'all'; let lg = 'all'; let q = ''; let shown = PAGE;
   const LG = { 39: 'الإنجليزي الممتاز', 140: 'الإسباني', 135: 'الإيطالي', 78: 'الألماني', 61: 'الفرنسي', 307: 'السعودي', 233: 'المصري', other: 'دوريات أخرى' };
   const norm = (t) => String(t ?? '').toLowerCase().replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
-  const date = (d) => { try { return new Date(d + 'T12:00:00').toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }); } catch { return ''; } };
+  const date = (d) => { try { return new Date(d + 'T12:00:00').toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }); } catch { return ''; } };
   const logo = (u, name) => { const i = https(u); return i ? `<img class="tr-logo" src="${esc(i)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="tr-logo tr-logo-ph" aria-hidden="true">${esc(String(name || '?').trim().charAt(0) || '?')}</span>`; };
   const card = (t, top) => {
     const [ic, lb] = ST[t.status] || ST.rumor; const label = `${I(ic)} ${lb}`; const img = https(t.player_photo);
