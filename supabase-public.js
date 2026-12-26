@@ -1,5 +1,5 @@
 (() => {
- const db=window.yrSupabase;if(!db)return;const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const safeUrl=u=>{try{const x=new URL(u);return x.protocol==='https:'||x.protocol==='http:'?x.href:''}catch{return''}};const httpsUrl=u=>{try{const x=new URL(u);return x.protocol==='https:'?x.href:''}catch{return''}};const date=s=>s?new Date(s).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'short'}):'الموعد لم يحدد';
+ const db=window.yrSupabase;if(!db)return;const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const safeUrl=u=>{try{const x=new URL(u);return x.protocol==='https:'||x.protocol==='http:'?x.href:''}catch{return''}};const httpsUrl=u=>{try{const x=new URL(u);return x.protocol==='https:'?x.href:''}catch{return''}};const date=s=>s?new Date(s).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'}):'الموعد لم يحدد';
  if(location.pathname.endsWith('match.html')){
   /* مباراة يدوية (من لوحة الأدمن): لا تحتاج أي طلب API، فتعمل حتى لو الحد اليومي خلص */
   (async()=>{
@@ -15,7 +15,7 @@
    document.title=tn(m.home_team)+' × '+tn(m.away_team)+' | يلا رياضة';
    const score=document.getElementById('match-score');
    if(score){const has=m.home_score!=null&&m.away_score!=null;
-    score.innerHTML=`<div class="team"><span class="crest">${crest(m.home_logo)}</span><span class="team-name">${esc(tn(m.home_team))}</span></div>${has?`<div class="score" dir="ltr">${esc(m.away_score)} : ${esc(m.home_score)}</div>`:`<div class="kick">${m.kickoff?new Date(m.kickoff).toLocaleTimeString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit'}):'—'}</div>`}<div class="team"><span class="crest">${crest(m.away_logo)}</span><span class="team-name">${esc(tn(m.away_team))}</span></div>`;}
+    score.innerHTML=`<div class="team"><span class="crest">${crest(m.home_logo)}</span><span class="team-name">${esc(tn(m.home_team))}</span></div>${has?`<div class="score" dir="ltr">${esc(m.away_score)} : ${esc(m.home_score)}</div>`:`<div class="kick">${m.kickoff?new Date(m.kickoff).toLocaleTimeString('ar-EG',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit'}):'—'}</div>`}<div class="team"><span class="crest">${crest(m.away_logo)}</span><span class="team-name">${esc(tn(m.away_team))}</span></div>`;}
    const note=document.querySelector('main .panel .note');
    if(note)note.textContent=date(m.kickoff);window.yrHero&&window.yrHero({league:m.league,kickoff:m.kickoff,status:m.status});
    // النسخة الكاملة المحفوظة (تشكيلة + أحداث + إحصائيات + تفاصيل): تعمل حتى لو الـ API وقف
@@ -29,19 +29,6 @@
    }
    const player=document.getElementById('match-player'), box=document.getElementById('match-player-frame');
    if(!player||!box)return;
-   // نفس مشغّل السيرفرات بتاع مباريات الـ API (match_sources). المفتاح: رقم مباراة الـ API لو مربوطة، وإلا الرقم الخاص بالمباراة اليدوية
-   const key=Number(m.fixture_id)||Number(d.stream_key)||0;
-   if(key){
-    for(let i=0;i<40&&!window.yrWatch;i++)await new Promise(r=>setTimeout(r,100));
-    if(window.yrWatch){
-     const {data:s0}=await db.auth.getSession(); const u0=s0?.session?.user||null;
-     player.classList.add('wc-host');
-     let ok=false;
-     try{ok=await window.yrWatch.mount({host:box,db,fixtureId:key,status:m.status,title:tn(m.home_team)+' ضد '+tn(m.away_team),league:m.league||'',signedIn:Boolean(u0),userId:u0?.id||null,shareUrl:location.href,autoOpen:false,kickoff:m.kickoff})}catch(e){console.error('manual watch:',e)}
-     if(ok){player.hidden=false;window.yrPlayerReady&&window.yrPlayerReady();window.yrSelectTab&&window.yrSelectTab('player');return}
-     player.classList.remove('wc-host');
-    }
-   }
    const {data:sess}=await db.auth.getSession();
    if(sess?.session?.user){
     const e=await db.from('matches').select('embed_url').eq('id',id).maybeSingle();

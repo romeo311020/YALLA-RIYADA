@@ -35,7 +35,10 @@
       <div class="yr-video"><div class="yr-yt"></div></div>
       <div class="yr-hit"></div>
       <div class="yr-top">
-        
+        <div class="yr-logo" aria-label="يلا رياضة">
+          <svg viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="30" fill="#000"/><path d="M32 40L64 78M96 40L64 78M64 78V106" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="64" cy="37" r="12.5" fill="#c6ff3d"/></svg>
+          <span><b>يلا رياضة</b><small>YALLA RIYADA</small></span>
+        </div>
         <span class="yr-title"></span>
       </div>
       <div class="yr-big"><span>${IC.play}</span></div>
@@ -45,8 +48,8 @@
         <div class="yr-seek"><div class="yr-track"><div class="yr-buf"></div><div class="yr-prog"></div><div class="yr-knob"></div></div></div>
         <div class="yr-row">
           <button type="button" class="yr-btn main b-play" aria-label="تشغيل">${IC.play}</button>
-          <button type="button" class="yr-btn b-back" aria-label="رجوع 10 ثواني">${IC.back}</button>
-          <button type="button" class="yr-btn b-fwd" aria-label="تقديم 10 ثواني">${IC.fwd}</button>
+          <button type="button" class="yr-btn b-back" aria-label="رجوع ١٠ ثواني">${IC.back}</button>
+          <button type="button" class="yr-btn b-fwd" aria-label="تقديم ١٠ ثواني">${IC.fwd}</button>
           <div class="yr-vol"><button type="button" class="yr-btn b-mute" aria-label="الصوت">${IC.vol}</button><input class="b-vol" type="range" min="0" max="100" value="100" aria-label="مستوى الصوت"></div>
           <span class="yr-time">0:00 / 0:00</span><span class="yr-live">● مباشر</span><span class="yr-sp"></span>
           <button type="button" class="yr-btn yr-speed b-speed" aria-label="السرعة">1×</button>
@@ -115,7 +118,7 @@
         },
       });
     }).catch(() => { clearTimeout(failT); fallback(); });
-    return { destroy: () => { clearTimeout(failT); destroy(); }, toggle: () => toggle(), playing: () => root.classList.contains('playing') };
+    return { destroy: () => { clearTimeout(failT); destroy(); } };
   }
 
   window.yrYT = { parse: (u) => (String(u || '').match(ID_RE) || [])[1] || null, mount };

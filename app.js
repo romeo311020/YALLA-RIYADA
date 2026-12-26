@@ -15,7 +15,7 @@
 
   /* ---------- الشعار (يتبدّل لونه مع الثيم) ---------- */
   const mark = '<svg class="mark" viewBox="0 0 128 128" aria-hidden="true"><rect class="m-bg" width="128" height="128" rx="30"/><path class="m-fg" d="M32 40L64 78M96 40L64 78M64 78V106" fill="none" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><circle class="m-ball" cx="64" cy="37" r="12.5"/></svg>';
-  const brand = `<a class="brand" href="matches.html" aria-label="يلا رياضة — المباريات">${mark}<span><b>يلا رياضة</b><small>كرة القدم لحظة بلحظة</small></span></a>`;
+  const brand = `<a class="brand" href="matches.html" aria-label="يلا رياضة — المباريات">${mark}<span><b>يلا رياضة</b><small>YALLA RIYADA</small></span></a>`;
 
   /* ---------- الثيم: فاتح (افتراضي) / داكن ---------- */
   const root = document.documentElement;
@@ -23,17 +23,16 @@
     if (t === 'dark') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', 'light');
     document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', t === 'dark' ? '#000000' : '#ffffff'));
   };
-  applyTheme(store.get('yr-theme') === 'light' ? 'light' : 'dark'); // الافتراضي: داكن فاخر (اللي اختار فاتح قبل كده بنحترم اختياره)
+  applyTheme(store.get('yr-theme') === 'dark' ? 'dark' : 'light'); // الافتراضي: الوضع الفاتح
 
   /* ---------- الهيدر ---------- */
   const nav = [
-    ['matches.html', 'المباريات'], ['news.html', 'الأخبار'], ['leagues.html', 'الدوريات'], ['transfers.html', 'الانتقالات'], ['predictions.html', 'التوقعات'], ['ai.html', 'YALLA AI'], ['movie.html', 'الأفلام'], ['store.html', 'المتجر'], ['account.html', 'حسابي'],
+    ['matches.html', 'المباريات'], ['news.html', 'الأخبار'], ['leagues.html', 'الدوريات'], ['transfers.html', 'الانتقالات'], ['predictions.html', 'التوقعات'], ['store.html', 'المتجر'], ['account.html', 'حسابي'],
   ];
   const header = $('shared-header');
   if (header) {
     header.innerHTML = `<header class="header"><div class="wrap nav">${brand}
-      <nav id="nav" aria-label="القائمة الرئيسية">${nav.map(([u, t]) => `<a class="${current === u ? 'active' : ''}" ${current === u ? 'aria-current="page"' : ''} href="${u}">${t}</a>`).join('')}<a href="${contact}" target="_blank" rel="noopener noreferrer">تواصل معنا</a></nav>
-      <button class="icon-btn" id="gs-open" type="button" aria-label="بحث في الموقع"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+      <nav id="nav" aria-label="القائمة الرئيسية">${nav.map(([u, t]) => `<a class="${current === u ? 'active' : ''}" ${current === u ? 'aria-current="page"' : ''} href="${u}">${t}</a>`).join('')}<a href="${contact}" target="_blank" rel="noopener noreferrer">تواصل معنا ↗</a></nav>
       <button class="icon-btn bell" id="bell" type="button" aria-label="الإشعارات"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><i class="bell-dot" aria-hidden="true"></i></button>
       <button class="icon-btn" id="theme" type="button" aria-label="تبديل الوضع الفاتح/الداكن"></button>
       <button class="icon-btn menu" id="menu" type="button" aria-label="القائمة" aria-expanded="false">☰</button></div></header>`;
@@ -52,7 +51,7 @@
 
   /* ---------- الدخول المطلوب (مشغّل المباريات والطلبات للأعضاء فقط) ---------- */
   window.yrLogin = (label) => {
-    try { localStorage.setItem('yr-next', location.pathname.split('/').pop() + location.search + location.hash); } catch { /* لا مشكلة */ }
+    try { localStorage.setItem('yr-next', location.pathname.split('/').pop() + location.search); } catch { /* لا مشكلة */ }
     location.href = 'account.html';
   };
   window.yrLockBox = (title, text) => `<div class="lock-box"><span class="lock-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span><h3>${title}</h3><p>${text}</p><button type="button" class="btn primary" data-yr-login>سجّل دخولك الآن</button><small>التسجيل مجاني ويستغرق ثواني.</small></div>`;
@@ -60,29 +59,28 @@
 
   /* ---------- روابط التواصل الاجتماعي (تظهر في الفوتر وصفحة حسابي) ---------- */
   const SOCIALS = [
-    { id: 'whatsapp', name: 'واتساب', note: 'أخبار ومباريات أول بأول', url: 'https://whatsapp.com/channel/0029VbDWnn24dTnGwIUrTz0G', c: '#25d366',
+    { id: 'whatsapp', name: 'قناة واتساب', note: 'أخبار ومباريات أول بأول', url: 'https://whatsapp.com/channel/0029VbDWnn24dTnGwIUrTz0G', c: '#25d366',
       icon: '<path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.7-5.2A8.5 8.5 0 1 1 21 11.5z"/><path d="M9 8.8c.3 2.6 2.6 4.9 5.2 5.2l1.2-1.3-2-1-.9.7a4.4 4.4 0 0 1-1.7-1.7l.7-.9-1-2z"/>' },
     { id: 'youtube', name: 'يوتيوب', note: '@YALLA-RIYADA', url: 'https://www.youtube.com/@YALLA-RIYADA', c: '#ff2d3d',
       icon: '<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.2v5.6l5-2.8z" fill="currentColor"/>' },
     { id: 'tiktok', name: 'تيك توك', note: '@yalla_riyada', url: 'https://www.tiktok.com/@yalla_riyada', c: '#25f4ee',
       icon: '<path d="M14 3v11.2a3.7 3.7 0 1 1-3.7-3.7"/><path d="M14 3c.4 2.4 1.9 3.9 4.5 4.2"/>' },
-    { id: 'x', name: 'إكس', note: '@yalla_riyada', url: 'https://x.com/yalla_riyada', c: '#e7e9ea', fill: 'M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.41l-5.8-7.58-6.64 7.58H.47l8.6-9.83L0 1.15h7.59l5.24 6.93zm-1.29 19.5h2.04L6.49 3.24H4.3z' },
-    { id: 'facebook', name: 'فيسبوك', note: '', url: 'https://www.facebook.com/share/v/1ELDVQuWZB/', c: '#1877f2', fill: 'M24 12.07C24 5.45 18.63.07 12 .07S0 5.45 0 12.07c0 5.99 4.39 10.95 10.13 11.85v-8.39H7.08v-3.47h3.05V9.43c0-3.01 1.79-4.67 4.53-4.67 1.31 0 2.69.23 2.69.23v2.95h-1.52c-1.49 0-1.96.93-1.96 1.87v2.25h3.33l-.53 3.47h-2.8v8.39C19.61 23.03 24 18.06 24 12.07z' },
   ];
-  const sIco = (s) => s.fill ? `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${s.fill}"/></svg>` : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${s.icon}</svg>`;
-  const socialCards = () => `<div class="follow-row">${SOCIALS.map((s, i) => `<a class="follow-chip" style="--c:${s.c};--i:${i}" href="${s.url}" target="_blank" rel="noopener noreferrer" aria-label="${s.name}"><span class="fc-ico">${sIco(s)}</span><b>${s.name}</b></a>`).join('')}</div>`;
-  const socialDots = () => `<div class="follow-dots" role="group" aria-label="تابعنا">${SOCIALS.map((s, i) => `<a class="follow-dot" style="--c:${s.c};--i:${i}" href="${s.url}" target="_blank" rel="noopener noreferrer" aria-label="${s.name}" title="${s.name}">${sIco(s)}</a>`).join('')}</div>`;
+  const socialCards = () => `<div class="follow-grid">${SOCIALS.map((s, i) => `<a class="follow-card" style="--c:${s.c};--i:${i}" href="${s.url}" target="_blank" rel="noopener noreferrer" aria-label="${s.name}">
+      <span class="follow-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${s.icon}</svg></span>
+      <span class="follow-txt"><b>${s.name}</b><small dir="ltr">${s.note}</small></span><span class="follow-go" aria-hidden="true">↗</span></a>`).join('')}</div>`;
+  const socialDots = () => `<div class="follow-dots" role="group" aria-label="تابعنا">${SOCIALS.map((s, i) => `<a class="follow-dot" style="--c:${s.c};--i:${i}" href="${s.url}" target="_blank" rel="noopener noreferrer" aria-label="${s.name}" title="${s.name}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${s.icon}</svg></a>`).join('')}</div>`;
   const followHost = $('follow-us');
-  if (followHost) followHost.innerHTML = `<div class="follow-box"><div class="follow-head"><h3>تابعنا على السوشيال</h3></div>${socialCards()}</div>`;
+  if (followHost) followHost.innerHTML = `<div class="follow-box"><div class="follow-head"><span class="kicker">FOLLOW US</span><h3>تابعنا على السوشيال</h3><p class="note">كل جديد في المباريات والأخبار والعروض.</p></div>${socialCards()}</div>`;
 
   /* ---------- الفوتر ---------- */
   const footer = $('shared-footer');
   if (footer) {
     footer.innerHTML = `<footer class="footer"><div class="wrap foot">${brand}
-      <div class="foot-links"><a href="matches.html">المباريات</a><a href="news.html">الأخبار</a><a href="leagues.html">الدوريات</a><a href="transfers.html">الانتقالات</a><a href="predictions.html">التوقعات</a><a href="ai.html">YALLA AI</a><a href="movie.html">الأفلام</a><a href="store.html">المتجر</a><a href="about.html">عن المنصة</a><a href="${contact}" target="_blank" rel="noopener noreferrer">تواصل معنا</a></div>
+      <div class="foot-links"><a href="matches.html">المباريات</a><a href="news.html">الأخبار</a><a href="leagues.html">الدوريات</a><a href="transfers.html">الانتقالات</a><a href="predictions.html">التوقعات</a><a href="store.html">المتجر</a><a href="about.html">عن المنصة</a><a href="${contact}" target="_blank" rel="noopener noreferrer">تواصل معنا</a></div>
       <div class="follow-foot"><span>تابعنا</span>${socialDots()}</div>
-      <div class="credit">تصميم وتطوير <a class="credit-brand" href="${contact}" target="_blank" rel="noopener noreferrer">NOVARA</a></div>
-      <small class="copyright">© ${new Date().getFullYear()} يلا رياضة</small></div></footer>`;
+      <div class="credit">تصميم وتطوير <a href="${contact}" target="_blank" rel="noopener noreferrer">Romany Garges</a></div>
+      <small class="copyright">© ${new Date().getFullYear()} YALLA RIYADA</small></div></footer>`;
   }
 
   /* ---------- شريط التنقل السفلي (موبايل) ---------- */
@@ -91,14 +89,14 @@
     ['matches.html', 'المباريات', ico('<circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/>')],
     ['news.html', 'الأخبار', ico('<path d="M4 5h13a1 1 0 0 1 1 1v13H6a2 2 0 0 1-2-2z"/><path d="M18 9h2v8a2 2 0 0 1-2 2"/><path d="M8 9h6M8 13h6"/>')],
     ['leagues.html', 'الدوريات', ico('<path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>')],
-    ['ai.html', 'YALLA AI', ico('<path d="M12 3l1.9 5.4L19.5 10l-5.6 1.6L12 17l-1.9-5.4L4.5 10l5.6-1.6z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>')],
-    ['movie.html', 'الأفلام', ico('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/>')],
+    ['transfers.html', 'الانتقالات', ico('<path d="M7 7h13l-3-3"/><path d="M17 17H4l3 3"/>')],
+    ['store.html', 'المتجر', ico('<path d="M6 8h12l-1 12H7z"/><path d="M9 8a3 3 0 0 1 6 0"/>')],
     ['account.html', 'حسابي', ico('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>')],
   ];
   const tabbar = document.createElement('nav');
   tabbar.className = 'tabbar';
   tabbar.setAttribute('aria-label', 'التنقل السريع');
-  const activeIndex = Math.max(0, tabs.findIndex(([u]) => u === current || (current === 'match.html' && u === 'matches.html') || (current === 'product.html' && u === 'movie.html' && false) || (current === 'league.html' && u === 'leagues.html') || (current === 'player.html' && u === 'transfers.html')));
+  const activeIndex = Math.max(0, tabs.findIndex(([u]) => u === current || (current === 'match.html' && u === 'matches.html') || (current === 'product.html' && u === 'store.html') || (current === 'league.html' && u === 'leagues.html') || (current === 'player.html' && u === 'transfers.html')));
   tabbar.innerHTML = `<div class="tab-track" style="--n:${tabs.length}"><i class="tab-pill" aria-hidden="true"></i>${tabs.map(([u, t, i], k) => `<a href="${u}" class="${k === activeIndex ? 'active' : ''}" ${k === activeIndex ? 'aria-current="page"' : ''}>${i}<span>${t}</span></a>`).join('')}</div>`;
   document.body.appendChild(tabbar);
   // المؤشر ينزلق من التبويب السابق إلى الحالي (نتذكّر مكانه بين الصفحات)
@@ -131,14 +129,10 @@ window.yrMountPlayer = function (url, title) {
   const ytId = window.yrYT ? window.yrYT.parse(url) : (String(url).match(/(?:embed\/|watch\?v=|youtu\.be\/)([\w-]{11})/) || [])[1];
   let ytCtl = null;
   const buildYT = () => {
-    // فيديو يوتيوب: مشغّل يوتيوب الأصلي نفسه (بأزراره وشكله الرسمي) داخل الإطار
-    const f = document.createElement('iframe');
-    f.src = 'https://www.youtube.com/embed/' + ytId + '?rel=0&playsinline=1&modestbranding=1';
-    f.title = title || 'مشغّل المباراة';
-    f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen';
-    f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin';
-    f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;background:#000';
-    box.replaceChildren(f);
+    // فيديو يوتيوب: مشغّل يلا رياضة الخاص (شعار + أزرار + شريط تحميل). أي رابط تاني بيفضل في الإطار العادي.
+    const go = () => { if (ytCtl) ytCtl.destroy(); ytCtl = window.yrYT.mount(box, ytId, title || '', url); };
+    if (window.yrYT) { go(); return; }
+    const sc = document.createElement('script'); sc.src = 'yt-player.js'; sc.onload = go; sc.onerror = () => { box.replaceChildren(); const f = document.createElement('iframe'); f.src = url; f.allowFullscreen = true; f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0'; box.appendChild(f); }; document.head.appendChild(sc);
   };
   const build = () => {
     if (ytId && /(^|\.)youtube(-nocookie)?\.com|youtu\.be/.test((() => { try { return new URL(url).hostname; } catch (e) { return ''; } })())) { buildYT(); return null; }
@@ -149,7 +143,7 @@ window.yrMountPlayer = function (url, title) {
     frame.sandbox = 'allow-scripts allow-same-origin allow-presentation';
     const load = document.createElement('div'); load.className = 'pf-load'; load.innerHTML = '<i></i><span>جارٍ تحميل البث…</span><div class="pf-bar" role="progressbar" aria-label="تحميل البث"><b></b></div><small class="pf-pct">0%</small>';
     box.replaceChildren(frame, load);
-    // شريط تحميل: بيتقدم تدريجيًا لحد ~93٪ وبيكمّل 100٪ أول ما البث يفتح، والرسالة بتتغير عشان المستخدم يطمّن
+    // شريط تحميل: بيتقدم تدريجيًا لحد ~٩٣٪ وبيكمّل ١٠٠٪ أول ما البث يفتح، والرسالة بتتغير عشان المستخدم يطمّن
     const msg = load.querySelector('span'); const pct = load.querySelector('.pf-pct'); const t0 = Date.now();
     const steps = [[0, 'جارٍ تحميل البث…'], [2500, 'جارٍ الاتصال بالسيرفر…'], [6000, 'لحظات ويبدأ البث…'], [10000, 'التحميل بياخد وقت أطول من المعتاد… ممكن تضغط تحديث']];
     const tick = setInterval(() => {
@@ -211,7 +205,6 @@ window.yrPlayerTitle = function () {
   const st = document.getElementById('mh-status'); const cls = st ? st.className : '';
   const k = /st-live/.test(cls) ? 'live' : /st-finished/.test(cls) ? 'fin' : 'other';
   p.dataset.st = k;
-  const gb = document.getElementById('mg-badge'); if (gb) { gb.dataset.k = k; gb.textContent = k === 'live' ? 'بث مباشر' : k === 'fin' ? 'ملخص المباراة' : 'المشغّل'; }
   const h = p.querySelector('.player-top h2'); if (!h) return;
   const dot = h.querySelector('.live-dot'); const txt = k === 'live' ? 'البث المباشر' : k === 'fin' ? 'ملخص المباراة' : 'المشغّل';
   h.replaceChildren(); if (k === 'live' && dot) h.append(dot); h.append(document.createTextNode(txt));
@@ -223,6 +216,7 @@ window.yrPlayerReady = function () {
   const grid = document.querySelector('.watch-grid'); if (grid) grid.classList.add('has-player');
   window.yrPlayerTitle();
   /* من كارت فيه بث: افتح تبويب «المشغّل» مباشرة (بدون أي سكرول للأسفل) */
+  if (/[?&]watch=1/.test(location.search) && window.yrSelectTab && window.matchMedia('(max-width:1099px)').matches) window.yrSelectTab('player');
 };
 
 /* هيرو المباراة: شارة الحالة + عدّاد تنازلي للمباريات القادمة */
@@ -240,7 +234,7 @@ window.yrHero = function (m) {
   if (window.__yrCount) { clearInterval(window.__yrCount); window.__yrCount = null; }
   const t = m.kickoff ? new Date(m.kickoff).getTime() : NaN;
   if (m.status !== 'scheduled' || !Number.isFinite(t)) { box.hidden = true; return; }
-  const n = (v) => Number(v).toLocaleString('ar-EG-u-nu-latn', { minimumIntegerDigits: 2, useGrouping: false });
+  const n = (v) => Number(v).toLocaleString('ar-EG', { minimumIntegerDigits: 2, useGrouping: false });
   const tick = () => {
     const d = t - Date.now();
     if (d <= 0) { box.innerHTML = '<span class="cd-now">حان موعد المباراة — حدّث الصفحة</span>'; clearInterval(window.__yrCount); return; }
@@ -322,9 +316,3 @@ window.yrShareBloom = function (d) {
 };
 
 ;(function(){var l=function(){var s=document.createElement('script');s.src='ads.js';s.defer=true;document.body.appendChild(s)};if(document.readyState==='complete')l();else window.addEventListener('load',l)})();
-
-/* شريط الأخبار العاجلة (v149) */
-;(function(){try{if(/admin|ai\.html/.test(location.pathname))return;var l=document.createElement('link');l.rel='stylesheet';l.href='ticker.css';document.head.appendChild(l);var s=document.createElement('script');s.src='ticker.js';s.defer=true;document.body.appendChild(s)}catch(e){}})();
-
-;(function(){try{if(/admin|password-reset/.test(location.pathname))return;var s=document.createElement('script');s.src='assistant.js';s.defer=true;document.body.appendChild(s)}catch(e){}})();
-;(function(){try{if(/admin|ai\.html/.test(location.pathname))return;var l=document.createElement('link');l.rel='stylesheet';l.href='global-search.css';document.head.appendChild(l);var s=document.createElement('script');s.src='global-search.js';s.defer=true;document.body.appendChild(s)}catch(e){}})();

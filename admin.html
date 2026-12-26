@@ -9,19 +9,9 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
   
-  <script>(function(){var d=document.documentElement,t="dark";try{if(localStorage.getItem("yr-theme")==="light")t="light"}catch(e){}if(t==="light")d.setAttribute("data-theme","light")})()</script>
+  <script>(function(){var d=document.documentElement,t="light";try{if(localStorage.getItem("yr-theme")==="dark")t="dark"}catch(e){}if(t==="light")d.setAttribute("data-theme","light")})()</script>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="admin.css">
-  <link rel="stylesheet" href="admin-movies.css?v=128">
-  <link rel="stylesheet" href="admin-ticker.css">
-  <link rel="stylesheet" href="admin-keys.css">
-  <link rel="stylesheet" href="admin-ai.css?v=140">
-  <link rel="stylesheet" href="admin-coverage.css">
-  <link rel="stylesheet" href="admin-interest.css?v=131">
-  <link rel="stylesheet" href="admin-detail-sources.css?v=132">
-  <link rel="stylesheet" href="admin-picker.css">
-<link rel="stylesheet" href="brand.css?v=134">
-<link rel="stylesheet" href="admin-cc.css?v=128">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="يلا رياضة"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="robots" content="noindex,nofollow"></head>
 <body class="adm">
   <div id="shared-header"></div>
@@ -38,75 +28,73 @@
       <p id="admin-auth-message" class="note" role="status" aria-live="polite"></p>
     </section>
 
-    <div id="admin-workspace" class="adm-shell cc" hidden>
-      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol><symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol><symbol id="i-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-6 4 12 2-6h6"/></symbol><symbol id="i-ball" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/></symbol><symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol><symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol><symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h7V3M8 21v-7h8v7"/></symbol><symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></symbol><symbol id="i-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 21h8"/></symbol><symbol id="i-shirt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3L3 6l2 4 3-1v12h8V9l3 1 2-4-5-3a4 4 0 0 1-8 0z"/></symbol><symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol><symbol id="i-type" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5h16v2M12 5v14M9 19h6"/></symbol><symbol id="i-news" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol><symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h13l-3-3M17 17H4l3 3"/></symbol><symbol id="i-mega" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v3l12 5V6zM15 8a4 4 0 0 1 0 8M6 14l1 6h3l-1-4"/></symbol><symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></symbol><symbol id="i-film" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol><symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></symbol><symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/></symbol><symbol id="i-user-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-bag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></symbol><symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/></symbol><symbol id="i-db" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol><symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></symbol><symbol id="i-log" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M9 8h3"/></symbol><symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.5-4M4 4v4h4M4 13a8 8 0 0 0 14.5 4M20 20v-4h-4"/></symbol><symbol id="i-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol><symbol id="i-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></symbol><symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></symbol><symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4 10-10"/></symbol></defs></svg>
-      <aside class="adm-side" id="adm-side" aria-label="القائمة الرئيسية">
-        <div class="adm-brand"><span class="adm-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 7l7 10v8h6v-8l7-10h-6l-4 6-4-6z" fill="currentColor"/></svg></span><div class="adm-brand-t"><b>YALLA RIYADA</b><small>SPORTS CONTROL CENTER</small></div></div>
-        <nav class="admin-tabs" role="tablist" aria-label="أقسام اللوحة"><div class="cc-grp"><span class="nav-label"><b>OVERVIEW</b><small>نظرة عامة</small></span><button type="button" class="atab active" role="tab" data-atab="overview" aria-selected="true" title="الرئيسية"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg><span class="atab-t">الرئيسية</span></button><button type="button" class="atab" role="tab" data-atab="stats" aria-selected="false" title="الإحصائيات والتقارير"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><span class="atab-t">الإحصائيات والتقارير</span></button><button type="button" class="atab" role="tab" data-atab="audit" aria-selected="false" title="سجل النشاط"><svg class="ic" aria-hidden="true"><use href="#i-log"/></svg><span class="atab-t">سجل النشاط</span></button></div><div class="cc-grp"><span class="nav-label"><b>SPORTS CENTER</b><small>المباريات والرياضة</small></span><button type="button" class="atab" role="tab" data-atab="live" aria-selected="false" title="المباريات المباشرة"><svg class="ic" aria-hidden="true"><use href="#i-pulse"/></svg><span class="atab-t">المباريات المباشرة</span></button><button type="button" class="atab" role="tab" data-atab="apimatches" aria-selected="false" title="إدارة المباريات"><svg class="ic" aria-hidden="true"><use href="#i-ball"/></svg><span class="atab-t">إدارة المباريات</span></button><button type="button" class="atab" role="tab" data-atab="saved" aria-selected="false" title="المباريات المعدّلة"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg><span class="atab-t">المباريات المعدّلة</span></button><button type="button" class="atab" role="tab" data-atab="matches" aria-selected="false" title="مباريات يدوية"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg><span class="atab-t">مباريات يدوية</span></button><button type="button" class="atab" role="tab" data-atab="important" aria-selected="false" title="المباريات المهمة"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg><span class="atab-t">المباريات المهمة</span></button><button type="button" class="atab" role="tab" data-atab="coverage" aria-selected="false" title="تغطية المباريات"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg><span class="atab-t">تغطية المباريات</span></button><button type="button" class="atab" role="tab" data-atab="interest" aria-selected="false" title="أولويات المباريات"><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg><span class="atab-t">أولويات المباريات</span></button><button type="button" class="atab" role="tab" data-atab="lineups" aria-selected="false" title="التشكيلات والأحداث"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="atab-t">التشكيلات والأحداث</span></button><button type="button" class="atab" role="tab" data-atab="leagues" aria-selected="false" title="ترتيب البطولات"><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg><span class="atab-t">ترتيب البطولات</span></button><button type="button" class="atab" role="tab" data-atab="teams" aria-selected="false" title="الأندية والمنتخبات"><svg class="ic" aria-hidden="true"><use href="#i-shirt"/></svg><span class="atab-t">الأندية والمنتخبات</span></button><button type="button" class="atab" role="tab" data-atab="names" aria-selected="false" title="أسماء الفرق"><svg class="ic" aria-hidden="true"><use href="#i-type"/></svg><span class="atab-t">أسماء الفرق</span></button></div><div class="cc-grp"><span class="nav-label"><b>CONTENT STUDIO</b><small>المحتوى</small></span><button type="button" class="atab" role="tab" data-atab="news" aria-selected="false" title="الأخبار والمقالات"><svg class="ic" aria-hidden="true"><use href="#i-news"/></svg><span class="atab-t">الأخبار والمقالات</span></button><button type="button" class="atab" role="tab" data-atab="ticker" aria-selected="false" title="الأخبار العاجلة"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg><span class="atab-t">الأخبار العاجلة</span></button><button type="button" class="atab" role="tab" data-atab="transfers" aria-selected="false" title="الانتقالات"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg><span class="atab-t">الانتقالات</span></button><button type="button" class="atab" role="tab" data-atab="ads" aria-selected="false" title="الإعلانات"><svg class="ic" aria-hidden="true"><use href="#i-mega"/></svg><span class="atab-t">الإعلانات</span></button></div><div class="cc-grp"><span class="nav-label"><b>MEDIA CENTER</b><small>الوسائط</small></span><button type="button" class="atab" role="tab" data-atab="streams" aria-selected="false" title="روابط المشاهدة"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span class="atab-t">روابط المشاهدة</span></button><button type="button" class="atab" role="tab" data-atab="movies" aria-selected="false" title="الأفلام والفيديوهات"><svg class="ic" aria-hidden="true"><use href="#i-film"/></svg><span class="atab-t">الأفلام والفيديوهات</span></button></div><div class="cc-grp"><span class="nav-label"><b>COMMUNITY</b><small>المجتمع</small></span><button type="button" class="atab" role="tab" data-atab="users" aria-selected="false" title="المستخدمون"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span class="atab-t">المستخدمون</span></button><button type="button" class="atab" role="tab" data-atab="push" aria-selected="false" title="إرسال إشعار"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="atab-t">إرسال إشعار</span></button><button type="button" class="atab" role="tab" data-atab="pushtargets" aria-selected="false" title="فرق ولاعبو الإشعارات"><svg class="ic" aria-hidden="true"><use href="#i-user-target"/></svg><span class="atab-t">فرق ولاعبو الإشعارات</span></button></div><div class="cc-grp"><span class="nav-label"><b>STORE</b><small>المتجر</small></span><button type="button" class="atab" role="tab" data-atab="store" aria-selected="false" title="المتجر"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg><span class="atab-t">المتجر</span></button><button type="button" class="atab" role="tab" data-atab="orders" aria-selected="false" title="الطلبات"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg><span class="atab-t">الطلبات</span><b id="orders-badge" class="badge" hidden></b></button></div><div class="cc-grp"><span class="nav-label"><b>AI CENTER</b><small>الذكاء الاصطناعي</small></span><button type="button" class="atab" role="tab" data-atab="yai" aria-selected="false" title="YALLA AI"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg><span class="atab-t">YALLA AI</span></button></div><div class="cc-grp"><span class="nav-label"><b>DATA MANAGEMENT</b><small>إدارة البيانات</small></span><button type="button" class="atab" role="tab" data-atab="sources" aria-selected="false" title="مصادر البيانات الرياضية"><svg class="ic" aria-hidden="true"><use href="#i-db"/></svg><span class="atab-t">مصادر البيانات الرياضية</span></button><button type="button" class="atab" role="tab" data-atab="keys" aria-selected="false" title="مفاتيح API"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg><span class="atab-t">مفاتيح API</span></button></div></nav>
+    <div id="admin-workspace" class="adm-shell" hidden>
+      <aside class="adm-side" id="adm-side">
+        <div class="adm-brand"><span class="adm-mark">⚽</span><div><b>يلا رياضة</b><small>لوحة الإدارة</small></div></div>
+        <div class="admin-tabs" role="tablist" aria-label="أقسام اللوحة">
+        <span class="nav-label">الرئيسية</span>
+        <button type="button" class="atab active" role="tab" data-atab="overview" aria-selected="true"><i class="ti" aria-hidden="true">📊</i>نظرة عامة</button>
+        <button type="button" class="atab" role="tab" data-atab="stats" aria-selected="false"><i class="ti" aria-hidden="true">📈</i>الإحصائيات والتقارير</button>
+        <span class="nav-label">المباريات</span>
+        <button type="button" class="atab" role="tab" data-atab="apimatches" aria-selected="false"><i class="ti" aria-hidden="true">🛠️</i>تعديل مباراة API</button>
+        <button type="button" class="atab" role="tab" data-atab="matches" aria-selected="false"><i class="ti" aria-hidden="true">⚽</i>مباريات يدوية</button>
+        <button type="button" class="atab" role="tab" data-atab="important" aria-selected="false"><i class="ti" aria-hidden="true">⭐</i>المباريات المهمة</button>
+        <button type="button" class="atab" role="tab" data-atab="lineups" aria-selected="false"><i class="ti" aria-hidden="true">📋</i>التشكيلات والأحداث</button>
+        <button type="button" class="atab" role="tab" data-atab="streams" aria-selected="false"><i class="ti" aria-hidden="true">📺</i>المشغّلات</button>
+        <span class="nav-label">إعدادات الكرة</span>
+        <button type="button" class="atab" role="tab" data-atab="leagues" aria-selected="false"><i class="ti" aria-hidden="true">🏆</i>ترتيب البطولات</button>
+        <button type="button" class="atab" role="tab" data-atab="teams" aria-selected="false"><i class="ti" aria-hidden="true">👕</i>الفرق المهمة</button>
+        <button type="button" class="atab" role="tab" data-atab="names" aria-selected="false"><i class="ti" aria-hidden="true">🔤</i>أسماء الفرق</button>
+        <span class="nav-label">الإشعارات</span>
+        <button type="button" class="atab" role="tab" data-atab="push" aria-selected="false"><i class="ti" aria-hidden="true">🔔</i>إرسال إشعار</button>
+        <button type="button" class="atab" role="tab" data-atab="pushtargets" aria-selected="false"><i class="ti" aria-hidden="true">🎯</i>فرق ولاعبو الإشعارات</button>
+        <span class="nav-label">المحتوى والمتجر</span>
+        <button type="button" class="atab" role="tab" data-atab="news" aria-selected="false"><i class="ti" aria-hidden="true">📰</i>الأخبار</button>
+        <button type="button" class="atab" role="tab" data-atab="transfers" aria-selected="false"><i class="ti" aria-hidden="true">🔄</i>الانتقالات</button>
+        <button type="button" class="atab" role="tab" data-atab="ads" aria-selected="false"><i class="ti" aria-hidden="true">📣</i>الإعلانات</button>
+        <button type="button" class="atab" role="tab" data-atab="store" aria-selected="false"><i class="ti" aria-hidden="true">🛍️</i>المتجر</button>
+        <button type="button" class="atab" role="tab" data-atab="orders" aria-selected="false"><i class="ti" aria-hidden="true">📦</i>الطلبات <b id="orders-badge" class="badge" hidden></b></button>
+        <span class="nav-label">النظام</span>
+        <button type="button" class="atab" role="tab" data-atab="users" aria-selected="false"><i class="ti" aria-hidden="true">👥</i>المستخدمون</button>
+        <button type="button" class="atab" role="tab" data-atab="audit" aria-selected="false"><i class="ti" aria-hidden="true">🧾</i>السجل</button>
+      </div>
         <div class="adm-side-foot">
-          <a class="adm-lnk" href="matches.html" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-ext"/></svg><span class="atab-t">فتح الموقع</span></a>
-          <button type="button" class="adm-lnk" id="adm-collapse" aria-pressed="false" title="تصغير القائمة"><svg class="ic flip" aria-hidden="true"><use href="#i-chev"/></svg><span class="atab-t">تصغير القائمة</span></button>
-          <button class="adm-lnk danger" id="admin-logout" type="button" hidden><svg class="ic" aria-hidden="true"><use href="#i-out"/></svg><span class="atab-t">تسجيل الخروج</span></button>
+          <a class="adm-lnk" href="index.html" target="_blank" rel="noopener">↗ فتح الموقع</a>
+          <button type="button" class="adm-lnk" id="adm-theme">🌓 تبديل المظهر</button>
+          <button class="adm-lnk danger" id="admin-logout" type="button" hidden>⎋ تسجيل الخروج</button>
         </div>
       </aside>
       <div class="adm-scrim" id="adm-scrim"></div>
       <div class="adm-main">
       <header class="adm-top">
-        <button type="button" class="adm-burger" id="adm-burger" aria-label="القائمة"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button>
-        <div class="adm-pt"><h1 id="adm-title">الرئيسية</h1><p id="adm-desc"></p></div>
+        <button type="button" class="adm-burger" id="adm-burger" aria-label="القائمة">☰</button>
+        <div class="adm-pt"><h1 id="adm-title">نظرة عامة</h1><p id="adm-desc"></p></div>
         <div class="admin-search" role="search">
-          <input id="admin-search" type="search" placeholder="ابحث في القسم الحالي…  ( / )" autocomplete="off" aria-label="بحث">
+          <input id="admin-search" type="search" placeholder="ابحث في كل حاجة…  ( / )" autocomplete="off" aria-label="بحث">
           <span id="admin-search-count" class="note" aria-live="polite"></span>
           <div id="gsearch" class="gsearch" hidden></div>
-        </div>
-        <div class="cc-tools">
-          <span class="cc-clock" id="cc-clock" aria-live="off"><b id="cc-time">--:--</b><small id="cc-date"></small></span>
-          <span class="cc-sys" id="cc-sys" title="حالة النظام"><i></i><em>جارٍ الفحص…</em></span>
-          <button type="button" class="cc-ib" id="cc-bell" title="طلبات جديدة" aria-label="طلبات جديدة" data-goto="orders"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><b id="cc-bell-n" hidden></b></button>
-          <button type="button" class="cc-ib" id="cc-refresh" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg></button>
-          <span class="cc-me" id="cc-me" title="المسؤول"><i id="cc-me-i">؟</i><em id="cc-me-n"></em></span>
         </div>
       </header>
       <div class="adm-content">
 
-
-      <!-- الرئيسية: غرفة التحكم -->
+      <!-- نظرة عامة -->
       <section class="admin-pane" id="pane-overview" role="tabpanel">
-        <div class="cc-ops" id="cc-ops" aria-label="العمليات المباشرة"></div>
-        <div class="cc-grid">
-          <section class="cc-card cc-live" aria-labelledby="cc-live-h">
-            <header><div><span class="cc-eyebrow">LIVE MATCH MONITOR</span><h2 id="cc-live-h">متابعة المباريات الجارية</h2></div><button type="button" class="cc-link" data-goto="live">كل المباريات <svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></button></header>
-            <div id="cc-live-list" class="cc-list"></div>
-          </section>
-          <section class="cc-card cc-health" aria-labelledby="cc-health-h">
-            <header><div><span class="cc-eyebrow">SYSTEM HEALTH</span><h2 id="cc-health-h">صحة النظام</h2></div><button type="button" class="cc-link" data-goto="sources">مصادر البيانات <svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></button></header>
-            <ul id="cc-health" class="cc-health-l"></ul>
-          </section>
-          <section class="cc-card cc-act" aria-labelledby="cc-act-h">
-            <header><div><span class="cc-eyebrow">RECENT ACTIVITY</span><h2 id="cc-act-h">آخر العمليات الإدارية</h2></div><button type="button" class="cc-link" data-goto="audit">السجل الكامل <svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></button></header>
-            <ol id="cc-activity" class="cc-feed"></ol>
-          </section>
-          <section class="cc-card cc-an" aria-labelledby="cc-an-h">
-            <header><div><span class="cc-eyebrow">ANALYTICS</span><h2 id="cc-an-h">نشاط المنصة (آخر 14 يوم)</h2></div></header>
-            <div id="cc-an" class="cc-charts"></div>
-          </section>
+        <div class="quick-actions" aria-label="اختصارات سريعة">
+          <button type="button" class="qa" data-goto="apimatches"><i>🛠️</i><b>تعديل مباراة</b><small>إضافة أو تأجيل أو تمييز مهمة</small></button>
+          <button type="button" class="qa" data-goto="leagues"><i>🏆</i><b>ترتيب البطولات</b><small>اللي تظهر الأول</small></button>
+          <button type="button" class="qa" data-goto="news"><i>📰</i><b>خبر جديد</b><small>حصري على يلا رياضة</small></button>
+          <button type="button" class="qa" data-goto="streams"><i>📺</i><b>ربط مشغّل</b><small>زر شاهد للأعضاء</small></button>
+          <button type="button" class="qa" data-goto="orders"><i>📦</i><b>الطلبات</b><small>متابعة العملاء</small></button>
         </div>
-      </section>
-
-      <!-- المباريات المباشرة -->
-      <section class="admin-pane" id="pane-live" role="tabpanel" hidden>
-        <section class="cc-card">
-          <header><div><span class="cc-eyebrow">LIVE OPERATIONS</span><h2>مباريات اليوم</h2></div>
-            <div class="cc-seg" id="lv-seg" role="group" aria-label="تصفية"><button type="button" data-f="live" class="on">مباشرة</button><button type="button" data-f="up">قادمة</button><button type="button" data-f="fin">منتهية</button><button type="button" data-f="all">الكل</button></div></header>
-          <div class="cc-filters"><input id="lv-q" type="search" placeholder="ابحث بفريق أو بطولة…" aria-label="بحث"><select id="lv-day" aria-label="اليوم"><option value="-1">أمس</option><option value="0" selected>اليوم</option><option value="1">غدًا</option></select></div>
-          <div id="lv-list" class="cc-list"></div>
-          <p class="note" id="lv-note"></p>
-        </section>
+        <div class="stat-cards" id="overview-cards"></div>
+        <div class="panel">
+          <h2>حالة الموقع</h2>
+          <ul class="checklist" id="overview-status"></ul>
+        </div>
       </section>
 
       <!-- الإحصائيات والتقارير -->
       <section class="admin-pane" id="pane-stats" role="tabpanel" hidden>
-        <div class="pane-hint"><i aria-hidden="true">📈</i><p>أرقام الزيارات والمستخدمين الجدد والمبيعات. استخدمها تعرف إيه اللي الناس بتدخل عليه أكتر.</p></div>
         <div class="panel admin-section">
           <div class="admin-section-heading"><div><h2>الإحصائيات والتقارير</h2></div>
             <div class="row"><select id="st-range" aria-label="الفترة"><option value="7">آخر 7 أيام</option><option value="30" selected>آخر 30 يوم</option><option value="90">آخر 90 يوم</option></select><button type="button" class="btn outline" id="st-refresh">↻ تحديث</button></div></div>
@@ -125,18 +113,17 @@
 
       <!-- المباريات اليدوية -->
       <section class="admin-pane" id="pane-matches" role="tabpanel" hidden>
-        <div class="pane-hint"><i aria-hidden="true">⚽</i><p>هنا بتضيف مباراة بنفسك (مش جاية من المصدر) وتحدد نتيجتها ومشغّلها. الأفضل لمباريات الدوريات الصغيرة.</p></div>
         <div class="panel admin-section">
           <div class="admin-section-heading">
             <div><span class="tag">المباريات</span><h2>المباريات اليدوية</h2></div>
-            <p class="note">أضف مباراة بنفسك (للمباريات اللي مش في المصدر أو لو الحصة خلصت). التشكيلة والملخص من قسم «التشكيلات والأحداث».</p>
+            <p class="note">أضف مباراة بنفسك (للمباريات اللي مش في الـ API أو لو الحصة خلصت). التشكيلة والملخص من قسم «التشكيلات والأحداث».</p>
           </div>
           <details class="acc" open><summary>➕ إضافة / تعديل مباراة يدوية</summary>
           <form id="match-form" class="form-stack admin-form">
             <input id="match-edit-id" type="hidden">
             <div class="import-box">
-              <strong>تجهيز مباراة احتياطية من المصدر</strong>
-              <p class="note">اختر مباراة من القائمة لتنسخ أسماء الفريقين واللوجوهات والموعد، وبعدها أضف رابط المشغّل. المباراة اليدوية تظهر حتى لو الحد اليومي للمصدر خلص.</p>
+              <strong>تجهيز مباراة احتياطية من الـ API</strong>
+              <p class="note">اختر مباراة من القائمة لتنسخ أسماء الفريقين واللوجوهات والموعد، وبعدها أضف رابط المشغّل. المباراة اليدوية تظهر حتى لو الحد اليومي للـ API خلص.</p>
               <div class="row"><select id="match-import-day" aria-label="اليوم"><option value="today">اليوم</option><option value="tomorrow">غدًا</option><option value="yesterday">أمس</option></select>
               <button class="btn outline" id="match-import-load" type="button">تحميل المباريات</button></div>
               <select id="match-import" aria-label="مباراة للاستيراد"><option value="">— اختر مباراة —</option></select>
@@ -169,7 +156,7 @@
               <label>نتيجة الفريق الثاني<input id="match-away-score" type="number" min="0"></label>
             </div>
             <label>رابط المشغّل الرسمي (اختياري)<input id="match-embed" type="url" inputmode="url" placeholder="https://..."></label>
-            <p class="note">استخدم رابط التضمين رسميًا ومصرحًا به فقط.</p>
+            <p class="note">استخدم رابط Embed رسميًا ومصرحًا به فقط.</p>
             <label class="admin-checkbox"><input id="match-published" type="checkbox" checked> نشر المباراة للزوار</label>
             <label class="admin-checkbox"><input id="match-featured" type="checkbox"> ⭐ مباراة مهمة (تظهر في الأول)</label>
             <div class="row">
@@ -180,21 +167,20 @@
           </details>
           <p id="match-message" class="note" role="status" aria-live="polite"></p>
           
-          <div class="list-head"><h3 class="admin-list-title">المباريات اليدوية</h3><button type="button" class="btn danger sm" id="match-delall" hidden>🗑️ حذف كل المباريات اليدوية</button></div>
+          <h3 class="admin-list-title">المباريات اليدوية</h3>
           <div id="admin-matches"></div>
         </div>
       </section>
 
 
-      <!-- مباريات المصدر -->
+      <!-- مباريات الـ API -->
       <section class="admin-pane" id="pane-apimatches" role="tabpanel" hidden>
-        <div class="pane-hint"><i aria-hidden="true">🛠️</i><p>بتعدّل مباراة جاية من المصدر: تأجيل أو إلغاء أو تغيير النتيجة والموعد، أو تعلّمها «مهمة» عشان تتحفظ.</p></div>
         <div class="panel admin-section">
-          <div class="admin-section-heading"><div><span class="tag">المصدر</span><h2>تعديل مباراة من المصدر</h2></div><p class="note">تأجيل، إلغاء، تغيير النتيجة أو الموعد، وإضافة ملاحظة. اللي تسيبه فاضي بيفضل من المصدر.</p></div>
-          <details class="acc" open><summary>🛠️ تعديل مباراة من المصدر — تأجيل / إلغاء / نتيجة / ⭐ مباراة مهمة</summary>
+          <div class="admin-section-heading"><div><span class="tag">API</span><h2>تعديل مباراة من الـ API</h2></div><p class="note">تأجيل، إلغاء، تغيير النتيجة أو الموعد، وإضافة ملاحظة. اللي تسيبه فاضي بيفضل من الـ API.</p></div>
+          <details class="acc" open><summary>🛠️ تعديل مباراة API — تأجيل / إلغاء / نتيجة / ⭐ مباراة مهمة</summary>
           <form id="ov-form" class="form-stack admin-form import-box">
-            <p class="note">اختار اليوم ثم المباراة، وعدّل اللي محتاجه. اللي تسيبه فاضي هيفضل زي ما هو من المصدر. التعديل بيظهر للزوار في القائمة وصفحة المباراة.</p>
-            <div class="row"><select id="ov-day" aria-label="اليوم"><option value="0">اليوم</option><option value="1">غدًا</option><option value="-1">أمس</option><option value="2">بعد غد</option><option value="-2">أول أمس</option><option value="3">+3 أيام</option><option value="-3">-3 أيام</option></select>
+            <p class="note">اختار اليوم ثم المباراة، وعدّل اللي محتاجه. اللي تسيبه فاضي هيفضل زي ما هو من الـ API. التعديل بيظهر للزوار في القائمة وصفحة المباراة.</p>
+            <div class="row"><select id="ov-day" aria-label="اليوم"><option value="0">اليوم</option><option value="1">غدًا</option><option value="-1">أمس</option><option value="2">بعد غد</option><option value="-2">أول أمس</option><option value="3">+٣ أيام</option><option value="-3">-٣ أيام</option></select>
             <button class="btn outline" id="ov-load" type="button">تحميل المباريات</button></div>
             <select id="ov-fixture" aria-label="المباراة"><option value="">— اختر مباراة —</option></select>
             <label>الحالة
@@ -208,7 +194,7 @@
             <label class="admin-checkbox"><input id="ov-featured" type="checkbox"> ⭐ مباراة مهمة (تظهر في أول الصفحة)</label>
             <label class="admin-checkbox"><input id="ov-hide" type="checkbox"> 🚫 إخفاء من «المباريات المهمة» (تفضل ظاهرة في بطولتها)</label>
             <label>ملاحظة تظهر للزوار (اختياري)<input id="ov-note" maxlength="60" placeholder="مثال: تأجلت لظروف الطقس"></label>
-            <div class="row"><button class="btn primary" id="ov-save" type="submit">حفظ التعديل</button><button class="btn outline" id="ov-clear" type="button">حذف التعديل (رجوع لبيانات المصدر)</button></div>
+            <div class="row"><button class="btn primary" id="ov-save" type="submit">حفظ التعديل</button><button class="btn outline" id="ov-clear" type="button">حذف التعديل (رجوع لبيانات الـ API)</button></div>
             <p class="note" id="ov-msg" role="status"></p>
             
             <div id="ov-list"></div>
@@ -219,12 +205,11 @@
 
       <!-- المباريات المهمة -->
       <section class="admin-pane" id="pane-important" role="tabpanel" hidden>
-        <div class="pane-hint"><i aria-hidden="true">⭐</i><p>اختار التاريخ وحمّل المباريات وعلّم المهم منها واحفظ. المباريات المحفوظة بتفضل ظاهرة للزوار حتى لو المصدر وقف.</p></div>
         <div class="panel admin-section">
-          <div class="admin-section-heading"><div><span class="tag">⭐</span><h2>إضافة المباريات المهمة حسب التاريخ</h2></div><p class="note">اختار تاريخ وعدد الأيام، حمّل المباريات، علّم اللي عايزه، واحفظها كلها مرة واحدة. بتفضل ظاهرة حتى لو المصدر خلص.</p></div>
+          <div class="admin-section-heading"><div><span class="tag">⭐</span><h2>إضافة المباريات المهمة حسب التاريخ</h2></div><p class="note">اختار تاريخ وعدد الأيام، حمّل المباريات، علّم اللي عايزه، واحفظها كلها مرة واحدة. بتفضل ظاهرة حتى لو الـ API خلص.</p></div>
           <div class="imp-bar">
             <label>من تاريخ<input id="imp-date" type="date"></label>
-            <label>عدد الأيام<select id="imp-days"><option value="1">يوم واحد</option><option value="2">يومين</option><option value="3" selected>3 أيام</option><option value="5">5 أيام</option><option value="7">أسبوع</option></select></label>
+            <label>عدد الأيام<select id="imp-days"><option value="1">يوم واحد</option><option value="2">يومين</option><option value="3" selected>٣ أيام</option><option value="5">٥ أيام</option><option value="7">أسبوع</option></select></label>
             <button class="btn primary" id="imp-load" type="button">تحميل المباريات</button>
           </div>
           <p class="note" id="imp-msg" role="status"></p>
@@ -243,52 +228,12 @@
         </div>
       </section>
 
-      <!-- تعديل المباريات المحفوظة -->
-      <section class="admin-pane" id="pane-saved" role="tabpanel" hidden>
-        <div class="panel admin-section">
-          <div class="admin-section-heading"><div><h2>المباريات المحفوظة</h2></div><p class="note">دي المباريات اللي حفظتها كمهمة. بتفتح للزوار حتى لو المصدر واقف، وكل مباراة ليها صفحة. اضغط «تعديل» عشان تغيّر أي حاجة فيها.</p></div>
-          <div class="sv-bar">
-            <input id="sv-q" type="search" placeholder="ابحث باسم فريق أو بطولة…" autocomplete="off" aria-label="بحث في المحفوظة">
-            <select id="sv-f" aria-label="تصفية"><option value="all">كل المحفوظة</option><option value="upcoming">القادمة</option><option value="today">النهارده</option><option value="finished">المنتهية</option></select>
-            <span id="sv-count" class="note"></span>
-            <button type="button" class="btn danger sm" id="sv-delall" hidden>🗑️ إزالة كل المحفوظة</button>
-          </div>
-          <div id="sv-list" class="sv-list"></div>
-        </div>
-        <div class="panel admin-section" id="sv-edit" hidden>
-          <div class="admin-section-heading"><div><h2 id="sv-edit-title">تعديل مباراة</h2></div><p class="note">التعديلات دي بتتطبّق على صفحة المباراة والقوائم. الأسماء والشعارات بتظهر لما المصدر يكون واقف.</p></div>
-          <div class="sv-grid">
-            <label>الفريق الأول<input id="sv-home" autocomplete="off"></label>
-            <label>الفريق الثاني<input id="sv-away" autocomplete="off"></label>
-            <label>البطولة<input id="sv-league" autocomplete="off"></label>
-            <label>موعد المباراة (توقيت القاهرة)<input id="sv-kick" type="datetime-local"></label>
-            <label>الحالة<select id="sv-status"><option value="scheduled">لم تبدأ</option><option value="live">مباشرة</option><option value="finished">انتهت</option><option value="postponed">مؤجلة</option><option value="cancelled">ملغاة</option></select></label>
-            <label>الدقيقة (للمباشرة)<input id="sv-min" type="number" min="0" max="130" inputmode="numeric"></label>
-            <label>أهداف الفريق الأول<input id="sv-hs" type="number" min="0" inputmode="numeric"></label>
-            <label>أهداف الفريق الثاني<input id="sv-as" type="number" min="0" inputmode="numeric"></label>
-            <label>رابط شعار الأول (اختياري)<input id="sv-hl" type="url" dir="ltr" placeholder="https://…"></label>
-            <label>رابط شعار الثاني (اختياري)<input id="sv-al" type="url" dir="ltr" placeholder="https://…"></label>
-          </div>
-          <label class="sv-chk"><input id="sv-feat" type="checkbox"> تظهر في «المباريات المهمة» في أول القائمة</label>
-          <div class="row sv-actions">
-            <button type="button" class="btn primary" id="sv-save">💾 حفظ التعديل</button>
-            <a class="btn outline" id="sv-open" target="_blank" rel="noopener">فتح صفحة المباراة ↗</a>
-            <button type="button" class="btn outline" id="sv-lu">📋 التشكيلة والأحداث</button>
-            <button type="button" class="btn outline" id="sv-str">📺 البث</button>
-            <button type="button" class="btn danger" id="sv-del">إزالة من المحفوظة</button>
-            <button type="button" class="btn outline" id="sv-cancel">إغلاق</button>
-          </div>
-          <p class="note" id="sv-msg" role="status"></p>
-        </div>
-      </section>
-
       <!-- التشكيلات والأحداث -->
       <section class="admin-pane" id="pane-lineups" role="tabpanel" hidden>
-        <div class="pane-hint"><i aria-hidden="true">📋</i><p>اكتب تشكيلة وأحداث مباراة يدويًا لما بيانات المصدر مش متاحة أو محتاجة تصحيح.</p></div>
         <div class="panel admin-section">
-          <div class="admin-section-heading"><div><span class="tag">التشكيلة</span><h2>التشكيلات والأحداث</h2></div><p class="note">اختار المباراة (يدوية أو من المصدر) وعدّل التشكيلة وملخص الأحداث. من غير الإحصائيات.</p></div>
+          <div class="admin-section-heading"><div><span class="tag">التشكيلة</span><h2>التشكيلات والأحداث</h2></div><p class="note">اختار المباراة (يدوية أو من الـ API) وعدّل التشكيلة وملخص الأحداث. من غير الإحصائيات.</p></div>
           <div class="lu-pick">
-            <label>نوع المباراة<select id="lu-src"><option value="manual">مباراة يدوية</option><option value="api">مباراة من المصدر</option></select></label>
+            <label>نوع المباراة<select id="lu-src"><option value="manual">مباراة يدوية</option><option value="api">مباراة من الـ API</option></select></label>
             <label id="lu-day-wrap" hidden>اليوم<select id="lu-day"><option value="0">اليوم</option><option value="1">غدًا</option><option value="-1">أمس</option><option value="2">بعد غد</option><option value="-2">قبل أمس</option></select></label>
             <button class="btn outline" id="lu-load" type="button" hidden>تحميل المباريات</button>
             <label class="lu-grow">المباراة<select id="lu-match"><option value="">— اختر مباراة —</option></select></label>
@@ -298,7 +243,7 @@
           <div id="lu-editor" hidden>
             <details class="acc" id="mlu-box" open>
               <summary>✍️ تشكيلة وملخص المباراة يدويًا (من غير الإحصائيات)</summary>
-              <p class="note">اختار طريقة اللعب وهتظهر 11 خانة، كل خانة مكتوب عليها المركز (حارس، ظهير أيمن، قلب دفاع…). اكتب رقم واسم اللاعب في مكانه، ورسم الملعب بيتعمل لوحده. الخانات الفاضية مش بتظهر.</p>
+              <p class="note">اختار طريقة اللعب وهتظهر ١١ خانة، كل خانة مكتوب عليها المركز (حارس، ظهير أيمن، قلب دفاع…). اكتب رقم واسم اللاعب في مكانه، ورسم الملعب بيتعمل لوحده. الخانات الفاضية مش بتظهر.</p>
               <div class="mlu-grid">
                 <div class="mlu-side"><h5>الفريق الأول</h5>
                 <div class="row"><label>طريقة اللعب<select id="mlu-home-form" dir="ltr"></select></label><label>المدرب<input id="mlu-home-coach" maxlength="60"></label></div>
@@ -327,7 +272,6 @@
 
       <!-- ترتيب البطولات -->
       <section class="admin-pane" id="pane-leagues" role="tabpanel" hidden>
-        <div class="pane-hint"><i aria-hidden="true">🏆</i><p>رتّب البطولات اللي تظهر للزوار الأول في صفحة المباريات. اسحب أو غيّر الترتيب واحفظ.</p></div>
         <div class="panel admin-section">
           <div class="admin-section-heading">
             <div><span class="tag">البطولات</span><h2>ترتيب البطولات في صفحة المباريات</h2></div>
@@ -346,19 +290,7 @@
       </section>
 
       <!-- الفرق -->
-      <section class="admin-pane" id="pane-coverage" role="tabpanel" hidden>
-        <div class="panel cv-admin">
-          <h2>تغطية المباريات (للأخبار والمتابعة)</h2><p class="note">ترتيب وعرض المباريات حسب اهتمامات الجمهور المصري بقى من تبويب «أولويات المباريات». القايمة هنا بتخدم الأخبار والمتابعة والصور.</p>
-          <p class="note">الأندية والمنتخبات اللي بتظهر مبارياتها في صفحة «المباريات». أي فريق مش في القايمة مبارياته بتتخفي (المباريات اللي بتضيفها يدويًا والمحفوظة دايمًا بتظهر). اللاعبين في القايمة للمتابعة والتعريف بس، لأن المباراة بتتعرض باسم الفريق: ضيف نادي اللاعب أو منتخبه لو عايز مبارياته.</p>
-          <label>الوضع<select id="cv-mode"><option value="listed">القايمة المختارة فقط (الافتراضي)</option><option value="all">كل المباريات</option></select></label>
-          <div class="cv-tabs" id="cv-tabs"><button type="button" class="on" data-cv="club">الأندية</button><button type="button" data-cv="national">المنتخبات</button><button type="button" data-cv="player">اللاعبون</button></div>
-          <div id="cv-list" class="cv-list"></div>
-          <div class="ak-acts"><button class="btn outline" type="button" id="cv-add">+ إضافة</button><button class="btn primary" type="button" id="cv-save">حفظ</button><button class="btn outline" type="button" id="cv-reset">رجوع للقايمة الأصلية</button><span class="note" id="cv-count"></span></div>
-          <p class="note" id="cv-msg" role="status"></p>
-        </div>
-      </section>
       <section class="admin-pane" id="pane-teams" role="tabpanel" hidden>
-        <div class="pane-hint"><i aria-hidden="true">👕</i><p>الفرق اللي هنا مبارياتها بتظهر في أول القائمة وبتتعلّم كمهمة تلقائيًا.</p></div>
         <div class="panel admin-section">
           <div class="admin-section-heading">
             <div><span class="tag">الفرق</span><h2>الفرق الأكثر متابعة (بتظهر مبارياتها الأول)</h2></div>
@@ -367,13 +299,13 @@
           <div class="lg-add row">
             <select id="tm-pick" aria-label="فريق"><option value="">— اختر فريق من مباريات اليوم —</option></select>
             <button class="btn outline" id="tm-add" type="button">إضافة</button>
-            <input id="tm-custom" maxlength="60" placeholder="أو اكتب اسم فريق (بالعربي أو الإنجليزي زي ما في المصدر)" aria-label="اسم فريق">
+            <input id="tm-custom" maxlength="60" placeholder="أو اكتب اسم فريق (بالعربي أو الإنجليزي زي ما في الـ API)" aria-label="اسم فريق">
             <button class="btn outline" id="tm-add-custom" type="button">إضافة بالاسم</button>
           </div>
           <ol id="tm-list" class="lg-list"></ol>
           <div class="row"><button class="btn primary" id="tm-save" type="button">حفظ الفرق</button><button class="btn outline" id="tm-reset" type="button">رجوع للقائمة الأساسية</button></div>
           <p class="note" id="tm-msg" role="status"></p>
-          <p class="note">لو الفريق من بطولة مش في القائمة، اكتب اسمه بالإنجليزي زي ما بيظهر في المصدر عشان مبارياته تظهر (التعديل بيوصل للزوار خلال دقائق).</p>
+          <p class="note">لو الفريق من بطولة مش في القائمة، اكتب اسمه بالإنجليزي زي ما بيظهر في الـ API عشان مبارياته تظهر (التعديل بيوصل للزوار خلال دقائق).</p>
         </div>
       </section>
 
@@ -381,7 +313,6 @@
 
       <!-- إرسال إشعار -->
       <section class="admin-pane" id="pane-push" role="tabpanel" hidden>
-        <div class="pane-hint"><i aria-hidden="true">🔔</i><p>ابعت إشعار لكل المشتركين أو لمتابعي فريق معيّن. جرّب «إرسال تجريبي» على جهازك الأول قبل الإرسال للكل.</p></div>
         <div class="stat-cards"><div class="stat-card"><span>أجهزة مشتركة</span><b id="push-devices">—</b></div><div class="stat-card"><span>فرق ولاعبين</span><b id="push-ntargets">—</b></div></div>
         <div class="panel admin-section">
           <div class="admin-section-heading"><div><span class="tag">🔔</span><h2>إرسال إشعار</h2></div><p class="note">بيوصل لأجهزة المستخدمين اللي فعّلوا الإشعارات.</p></div>
@@ -389,7 +320,6 @@
             <label>إرسال خبر كإشعار (اختياري)<select id="push-news"><option value="">— اختر خبر لتعبئة الحقول —</option></select></label>
             <label>العنوان<input id="push-title" maxlength="80" required placeholder="مثال: الأهلي يفوز على الزمالك"></label>
             <label>النص<textarea id="push-body" rows="3" maxlength="200" placeholder="سطر أو اتنين"></textarea></label>
-            <label>صورة كبيرة للإشعار (اختياري)<input id="push-image" type="url" dir="ltr" maxlength="480" placeholder="https://... رابط صورة مباشر (يفضل عرضها أكبر من طولها)"></label>
             <label>الرابط عند الضغط (داخل الموقع)<input id="push-url" dir="ltr" value="news.html" placeholder="article.html?id=…"></label>
             <label>نوع الإشعار<select id="push-kind"><option value="">عام (يوصل للكل)</option><option value="match_start">بداية مباراة</option><option value="goals">أهداف ونتائج</option><option value="team_news">أخبار الفرق</option><option value="player_news">أخبار اللاعبين</option><option value="transfers">انتقالات</option></select></label>
             <label>المستلمون<select id="push-audience"><option value="all">كل المشتركين</option></select></label>
@@ -402,15 +332,14 @@
 
       <!-- فرق ولاعبين الإشعارات -->
       <section class="admin-pane" id="pane-pushtargets" role="tabpanel" hidden>
-        <div class="pane-hint"><i aria-hidden="true">🎯</i><p>تحكم في الفرق واللاعبين اللي المستخدم يقدر يتابعهم ويوصله إشعاراتهم، وراجع طلبات الإضافة.</p></div>
         <div class="panel admin-section">
           <div class="admin-section-heading"><div><span class="tag">🔔</span><h2>الفرق واللاعبين المتاحين للمتابعة</h2></div><p class="note">دول اللي بيظهروا للمستخدم في «حسابي ← الإشعارات».</p></div>
           <div id="ptr-box"></div>
           <form id="pt-form" class="form-stack admin-form">
             <div class="row"><label>النوع<select id="pt-kind"><option value="team">فريق</option><option value="player">لاعب</option></select></label>
-            <label>الاسم بالإنجليزي (زي ما بيظهر في المصدر)<input id="pt-en" dir="ltr" maxlength="80" required placeholder="Real Madrid"></label>
+            <label>الاسم بالإنجليزي (زي ما بيظهر في الـ API)<input id="pt-en" dir="ltr" maxlength="80" required placeholder="Real Madrid"></label>
             <label>الاسم بالعربي<input id="pt-ar" maxlength="80" required placeholder="ريال مدريد"></label>
-            <label>رقم مصدر المباريات (للّوجو/الصورة)<input id="pt-api" type="number" min="1" inputmode="numeric" dir="ltr" placeholder="541"></label></div>
+            <label>رقم API-Football (للّوجو/الصورة)<input id="pt-api" type="number" min="1" inputmode="numeric" dir="ltr" placeholder="541"></label></div>
             <button class="btn primary" type="submit">＋ إضافة</button>
             <p class="note" id="pt-msg" role="status"></p>
           </form>
@@ -419,14 +348,13 @@
       </section>
       <!-- أسماء الفرق -->
       <section class="admin-pane" id="pane-names" role="tabpanel" hidden>
-        <div class="pane-hint"><i aria-hidden="true">🔤</i><p>لو اسم فريق أو لاعب ظاهر بالإنجليزي أو غلط، اكتب اسمه العربي الصح هنا وهيتغيّر في كل الموقع.</p></div>
         <div class="panel admin-section">
           <div class="admin-section-heading">
             <div><span class="tag">الأسماء</span><h2>تعديل أسماء الفرق بالعربي</h2></div>
             <p class="note">اختار اليوم، وعدّل اسم أي فريق وحفظه. التعديل بيظهر في كل الموقع. استخدم شريط البحث فوق للوصول لفريق معيّن.</p>
           </div>
           <div id="nm-unknown"></div>
-          <div class="row"><select id="nm-day" aria-label="اليوم"><option value="0">اليوم</option><option value="1">غدًا</option><option value="2">بعد غد</option><option value="-1">أمس</option><option value="-2">أول أمس</option><option value="3">+3 أيام</option><option value="-3">-3 أيام</option></select>
+          <div class="row"><select id="nm-day" aria-label="اليوم"><option value="0">اليوم</option><option value="1">غدًا</option><option value="2">بعد غد</option><option value="-1">أمس</option><option value="-2">أول أمس</option><option value="3">+٣ أيام</option><option value="-3">-٣ أيام</option></select>
           <button class="btn outline" id="nm-load" type="button">تحميل فرق اليوم</button></div>
           <div id="nm-list"></div>
           <p class="note" id="nm-msg" role="status"></p>
@@ -436,82 +364,16 @@
       </section>
       <!-- المشغّلات -->
       <section class="admin-pane" id="pane-streams" role="tabpanel" hidden>
-        <div class="pane-hint"><i aria-hidden="true">📺</i><p>فيه مصدرين للبث: <b>المصدر 1</b> روابطك إنت وليها الأولوية، و<b>المصدر 2</b> سبورت سورس بث تلقائي لو فعّلته. استخدم «جرّب الرابط» تتأكد إن الرابط شغّال قبل ما تحفظه.</p></div>
-        <div class="panel admin-section" id="ws-admin">
+        <div class="panel admin-section">
           <div class="admin-section-heading">
-            <div><span class="tag">المصدر 1</span><h2>سيرفرات المباراة (روابطك أنت — ليها الأولوية)</h2></div>
-            <p class="note">اختار المباراة، وهتشوف كل سيرفراتها. تقدر تضيف وتعدّل وتحذف وترتّب وتسمّي زي ما تحب. زر «شاهد» بيظهر لوحده في المباراة أول ما يبقى فيها سيرفر مفعّل.</p>
-          </div>
-          <div class="ws-pick">
-            <label>اليوم<select id="ws-day"><option value="yesterday">أمس</option><option value="today" selected>اليوم</option><option value="tomorrow">غدًا</option></select></label>
-            <label>المباراة<select id="ws-fixture"><option value="">جارٍ تحميل المباريات...</option></select></label>
-            <label>أو مباراة يدوية<select id="ws-manual"><option value="">— اختر مباراة يدوية —</option></select></label>
-            <label>أو رقم المباراة<input id="ws-fid" type="number" inputmode="numeric" min="1" placeholder="مثال: 1234567"></label>
-          </div>
-          <p id="ws-fixture-status" class="note" role="status" aria-live="polite"></p>
-          <div id="ws-box" hidden>
-            <div class="ws-head">
-              <div><h3 id="ws-title">—</h3><p id="ws-meta" class="note"></p></div>
-              <div class="ws-top-acts">
-                <button type="button" class="btn primary" id="ws-add">➕ إضافة سيرفر</button>
-                <button type="button" class="btn outline" id="ws-savefull" title="يحفظ نسخة من المباراة والتشكيلة والأحداث والإحصائيات عندك، فتفضل شغّالة لو المصدر وقف">💾 حفظ المباراة كاملة</button>
-              </div>
-            </div>
-            <p id="ws-idnote" class="note"></p>
-            <form id="ws-form" class="ws-form" hidden>
-              <input id="ws-edit-id" type="hidden"><input id="ws-kind" type="hidden" value="live">
-              <h4 id="ws-form-title">إضافة سيرفر</h4>
-              <div class="seg" id="ws-kind-seg" role="group" aria-label="نوع السيرفر"><button type="button" data-k="live" class="on">🔴 بث مباشر</button><button type="button" data-k="highlight">🎬 ملخص المباراة</button></div>
-              <label>اسم السيرفر (اختياري)<input id="ws-channel" maxlength="80" placeholder="مثال: سيرفر 1 أو beIN HD — لو سيبته فاضي يتسمّى «سيرفر N»"></label>
-              <label>رابط السيرفر (https)<input id="ws-url" type="url" inputmode="url" dir="ltr" placeholder="https://..." required></label>
-              <div class="row"><button class="btn ghost" type="button" id="ws-try">▶ جرّب الرابط</button></div>
-              <div class="pv" id="pv-ws" hidden></div>
-              <details class="adv"><summary>خيارات متقدمة</summary>
-                <label>طريقة التشغيل<select id="ws-mode"><option value="safe">آمن (إطار محمي — الافتراضي)</option><option value="compat">متوافق (من غير إطار محمي)</option><option value="noref">متوافق من غير مُحيل</option></select></label>
-                <p class="note">لو السيرفر بيتحظر أو المشغّل مش بيظهر: جرّب «متوافق» ثم «متوافق من غير مُحيل» مع زر ▶ جرّب الرابط، واستخدم اللي يشتغل. الأوضاع المتوافقة أقل حماية: الموقع المضمّن ممكن يفتح إعلانات منبثقة، فاستخدمها بس للمصادر اللي بتثق فيها.</p>
-                <label>نوع الرابط<select id="ws-type"><option value="auto">تلقائي (حسب الرابط)</option><option value="embed">تضمين / يوتيوب</option><option value="mp4">MP4</option><option value="hls">بث مباشر (m3u8)</option></select></label>
-                <label>صورة معاينة للمشغّل (اختياري، https)<input id="ws-preview" type="url" inputmode="url" dir="ltr" placeholder="https://..."></label>
-                <label class="check"><input id="ws-active" type="checkbox" checked> مفعّل</label>
-                <label class="check"><input id="ws-default" type="checkbox"> السيرفر الافتراضي (بيتشغّل أول ما الزائر يفتح)</label>
-              </details>
-              <div class="row"><button class="btn primary" id="ws-save" type="submit">إضافة السيرفر</button><button class="btn outline" id="ws-cancel" type="button">إلغاء</button></div>
-            </form>
-            <div id="ws-list" class="sv2-list"></div>
-            <details class="ws-bulk"><summary>📥 إضافة عدة سيرفرات دفعة واحدة</summary>
-              <p class="note">سطر لكل سيرفر. اكتب <b>الاسم | الرابط</b> أو الرابط لوحده (هيتسمّى «سيرفر N» بالترتيب).</p>
-              <label>النوع<select id="ws-bulk-kind"><option value="live">🔴 بث مباشر</option><option value="highlight">🎬 ملخص</option></select></label>
-              <textarea id="ws-bulk" rows="6" dir="ltr" placeholder="سيرفر 1 | https://example.com/player/1&#10;سيرفر 2 | https://example.com/player/2&#10;https://example.com/player/3"></textarea>
-              <div class="row"><button type="button" class="btn primary" id="ws-bulk-add">إضافة الكل</button></div>
-            </details>
-            <details class="ws-bulk"><summary>⚙️ أدوات إضافية</summary>
-              <div class="row"><button type="button" class="btn outline" id="ws-autonum">🔢 ترقيم تلقائي (سيرفر 1، 2، 3…)</button><button type="button" class="btn outline" id="ws-delall">🗑️ حذف كل سيرفرات المباراة</button></div>
-              <p class="note">الترقيم التلقائي بيسمّي كل السيرفرات بالترتيب الحالي (وبيستبدل الأسماء). بعدها تقدر تغيّر أي اسم من «تعديل».</p>
-              <p class="note"><b>نقل لرقم مباراة تانية:</b> استخدمه لو السيرفرات متسجّلة على رقم غير اللي صفحة المباراة في الموقع بتقرأ منه (مثلًا رقم سبورت سورس الكبير). الرقم الصح تلاقيه في رابط صفحة المباراة بعد <b>fixture=</b>.</p>
-              <div class="row"><input id="ws-move-to" type="number" inputmode="numeric" min="1" placeholder="رقم المباراة الجديد"><button type="button" class="btn outline" id="ws-move">نقل الكل</button></div>
-            </details>
-          </div>
-          <p id="ws-msg" class="note" role="status" aria-live="polite"></p>
-        </div>
-        <div class="panel admin-section" id="ws-all-panel">
-          <div class="admin-section-heading"><div><h2>📋 المباريات اللي فيها سيرفرات</h2></div><p class="note">كل مباراة ليها سيرفرات في كارت واحد. اضغط «فتح» عشان تعدّلها.</p></div>
-          <div class="sv-bar">
-            <input id="wa-q" type="search" placeholder="ابحث باسم مباراة أو رقمها…" autocomplete="off" aria-label="بحث">
-            <span id="wa-count" class="note"></span>
-            <button type="button" class="btn danger sm" id="wa-delall">🗑️ حذف كل السيرفرات</button>
-          </div>
-          <div id="wa-list" class="wa-grid"><p class="note">جارٍ التحميل…</p></div>
-        </div>
-        <p class="note">بث سبورت سورس التلقائي وإعداداته في «مصادر البيانات الرياضية».</p>
-        <details class="panel admin-section legacy"><summary><b>النظام القديم</b> — رابط واحد لكل مباراة (للتوافق فقط)</summary>
-          <div class="admin-section-heading">
-            <div><span class="tag">قديم</span><h2>ربط مشغّل بمباراة</h2></div>
+            <div><span class="tag">المشغّل</span><h2>ربط مشغّل بمباراة</h2></div>
             <p class="note">عند حفظ رابط، تظهر علامة «شاهد» على المباراة ومربع المشغّل في صفحتها.</p>
           </div>
           <form id="stream-form" class="form-stack admin-form">
             <input id="stream-edit-id" type="hidden">
             <label>اليوم<select id="stream-fixture-day"><option value="yesterday">أمس</option><option value="today" selected>اليوم</option><option value="tomorrow">غدًا</option></select></label>
             <label>المباراة<select id="stream-fixture-id" required><option value="">جارٍ تحميل المباريات...</option></select></label>
-            <label>رابط التضمين الرسمي للمشغّل<input id="stream-embed-url" type="url" inputmode="url" placeholder="https://..." required></label>
+            <label>رابط Embed الرسمي للمشغّل<input id="stream-embed-url" type="url" inputmode="url" placeholder="https://..." required></label>
             <p id="stream-fixture-status" class="note" role="status" aria-live="polite"></p>
             <div class="row">
               <button class="btn primary" id="stream-save" type="submit">حفظ المشغّل</button>
@@ -521,12 +383,11 @@
           <p id="stream-message" class="note" role="status" aria-live="polite"></p>
           <h3 class="admin-list-title">المشغّلات المضافة</h3>
           <div id="admin-streams"></div>
-        </details>
+        </div>
       </section>
 
       <!-- المتجر -->
       <section class="admin-pane" id="pane-store" role="tabpanel" hidden>
-        <div class="pane-hint"><i aria-hidden="true">🛍️</i><p>تحكم في فتح المتجر للزوار، وأضف الفئات والمنتجات. الطلبات بتوصلك في تاب «الطلبات».</p></div>
         <div class="panel admin-section">
           <div class="admin-section-heading">
             <div><span class="tag">المتجر</span><h2>تشغيل المتجر</h2></div>
@@ -554,7 +415,7 @@
             <label>الوصف<textarea id="product-description" rows="3"></textarea></label>
             <label>السعر<input id="product-price" type="number" min="0" step="0.01"></label>
             <label>رابط صورة المنتج<input id="product-image" type="url" inputmode="url"></label>
-            <details class="adv"><summary>خيارات إضافية</summary><label>رابط خارجي (اختياري — لم يعد مستخدمًا، الطلب بيتم من الموقع)<input id="product-buy" type="url" inputmode="url"></label></details>
+            <label>رابط خارجي (اختياري — لم يعد مستخدمًا، الطلب بيتم من الموقع)<input id="product-buy" type="url" inputmode="url"></label>
             <label class="admin-checkbox"><input id="product-published" type="checkbox" checked> ظاهر للزوار</label>
             <div class="row">
               <button class="btn primary" id="product-save" type="submit">إضافة المنتج</button>
@@ -568,14 +429,13 @@
 
       <!-- الأخبار -->
       <section class="admin-pane" id="pane-orders" role="tabpanel" hidden>
-        <div class="pane-hint"><i aria-hidden="true">📦</i><p>متابعة طلبات العملاء وتغيير حالة كل طلب (جديد، قيد التنفيذ، تم التسليم).</p></div>
         <div class="panel admin-section">
           <div class="admin-section-heading"><div><span class="tag">الطلبات</span><h2>طلبات العملاء</h2></div>
             <p class="note">كل طلب من صفحة المنتج بيوصل هنا. غيّر الحالة بعد التواصل مع العميل.</p></div>
           <div class="league-chips" id="order-filter" role="group" aria-label="تصفية الطلبات">
             <button type="button" class="chip active" data-of="all">الكل</button><button type="button" class="chip" data-of="new">جديد</button><button type="button" class="chip" data-of="confirmed">مؤكد</button><button type="button" class="chip" data-of="shipped">في الشحن</button><button type="button" class="chip" data-of="delivered">تم التسليم</button><button type="button" class="chip" data-of="cancelled">ملغي</button>
           </div>
-          <div class="ord-tools"><input id="order-q" type="search" placeholder="ابحث باسم العميل أو التليفون أو رقم الطلب…" aria-label="بحث في الطلبات"><button type="button" class="btn outline" id="order-csv">⬇ تصدير جدول (CSV)</button></div>
+          <div class="ord-tools"><input id="order-q" type="search" placeholder="ابحث باسم العميل أو التليفون أو رقم الطلب…" aria-label="بحث في الطلبات"><button type="button" class="btn outline" id="order-csv">⬇ تصدير Excel (CSV)</button></div>
           <p class="note" id="orders-sum"></p>
           <div id="admin-orders" class="admin-list"><p class="note">جارٍ التحميل…</p></div>
           <p class="note" id="orders-message" role="status"></p>
@@ -583,7 +443,6 @@
       </section>
       <!-- الانتقالات -->
       <section class="admin-pane" id="pane-transfers" role="tabpanel" hidden>
-        <div class="pane-hint"><i aria-hidden="true">🔄</i><p>أضف صفقات الانتقالات اللي تظهر في صفحة سوق الانتقالات. بيانات اللاعب والأندية اختيارية.</p></div>
         <div class="panel admin-section">
           <div class="admin-section-heading"><div><span class="tag">الانتقالات</span><h2>إضافة / تعديل انتقال</h2></div>
             <p class="note">اللي بتضيفه بيظهر فورًا في صفحة «الانتقالات» للزوار. تقدر تحوّل أي انتقال لإشعار بضغطة.</p></div>
@@ -628,7 +487,6 @@
       </section>
       <!-- الإعلانات -->
       <section class="admin-pane" id="pane-ads" role="tabpanel" hidden>
-        <div class="pane-hint"><i aria-hidden="true">📣</i><p>إعلان منبثق بصورة أو فيديو، ومعاه عدّاد مشاهدات ونقرات عشان تعرف شغّال ولا لأ.</p></div>
         <div class="panel admin-section">
           <div class="admin-section-heading"><div><span class="tag">الإعلانات</span><h2>إعلان منبثق (صورة أو فيديو)</h2></div>
             <p class="note">بيظهر للزائر في نافذة زجاجية بعد ثواني من فتح الصفحة، ومرة واحدة كل فترة بتحددها. الروابط لازم https.</p></div>
@@ -656,174 +514,11 @@
           <div id="ad-list"></div>
         </div>
       </section>
-      <section class="admin-pane" id="pane-interest" role="tabpanel" hidden><div class="panel"><h2>أولويات المباريات — الجمهور المصري</h2><p class="note">تحكم في المباريات اللي بتظهر أولًا للمستخدم المصري: الأندية والمنتخبات والبطولات وأولوية كل واحد، واستثناءات النهائيات والديربيات. المباريات غير المدرجة بتفضل في قسم «مباريات أخرى» ومفيش حاجة بتتمسح. التغييرات بتتحفظ تلقائيًا.</p><div id="int-root"></div></div></section>
-      <section class="admin-pane" id="pane-yai" role="tabpanel" hidden><div class="panel"><h2>YALLA AI — المساعد الذكي</h2><p class="note">إدارة المزودين والموديلات والاستخدام والإعدادات والسجلات. المفاتيح محفوظة على السيرفر ولا تظهر هنا بعد الحفظ.</p><div id="yai-root"></div></div></section>
-      <section class="admin-pane" id="pane-keys" role="tabpanel" hidden>
-        <div class="panel ds-admin">
-          <h2>مفاتيح API</h2>
-          <p class="note">المفاتيح بتتخزّن على السيرفر ومش بترجع للمتصفح أبدًا (بتشوف آخر 4 حروف بس). المصادر الرياضية المعتمدة: SportSRC و SportAPI.ai.</p>
-          <p class="note" id="ak-sql" hidden>⚠️ لازم تشغّل ملف <b>supabase-api-keys.sql</b> في Supabase الأول.</p>
-          <h3 class="admin-list-title">مصادر البيانات الرياضية</h3>
-          <div id="ak-list" class="ak-list"><p class="note">جارٍ التحميل…</p></div>
-          <h3 class="admin-list-title">الذكاء الاصطناعي</h3>
-          <div id="ak-ai" class="ak-list"></div>
-          <p class="note" id="ak-msg" role="status"></p>
-        </div>
-      </section>
-
-      <!-- مصادر البيانات الرياضية -->
-      <section class="admin-pane" id="pane-sources" role="tabpanel" hidden>
-        <div class="cc-note"><b>SPORTS DATA SOURCES</b><span>مصدرا المباريات: SportSRC و SportAPI.ai. ومصدرا التشكيلات والأحداث فقط: PitchAPI و GOAL API (أسفل الكروت). الحالة هنا تظهر من اختبار فعلي، ولا تُعرض أي خدمة كأنها تعمل قبل اختبارها.</span></div>
-        <div class="cc-src-grid">
-          <article class="cc-card cc-src" id="cs-sportsrc">
-            <header><div><span class="cc-eyebrow">SOURCE 01</span><h2>SportSRC</h2></div><span class="cc-pill" id="cs-sr-pill" data-s="unk">لم يُفحص</span></header>
-            <dl class="cc-kv">
-              <div><dt>المفتاح</dt><dd id="cs-sr-key">—</dd></div>
-              <div><dt>التفعيل</dt><dd id="cs-sr-on">—</dd></div>
-              <div><dt>الحد اليومي المتبقي</dt><dd id="cs-sr-rem" dir="ltr">—</dd></div>
-              <div><dt>آخر فحص</dt><dd id="cs-sr-at">—</dd></div>
-            </dl>
-            <p class="cc-msg" id="cs-sr-msg" role="status"></p>
-            <div class="cc-acts"><button type="button" class="btn primary" id="cs-sr-test"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg> اختبار الاتصال</button><button type="button" class="btn outline" data-goto="keys">إدارة المفتاح</button></div>
-            <p class="note">يخدم حاليًا: قائمة المباريات الاحتياطية وروابط البث التلقائي.</p>
-          </article>
-          <article class="cc-card cc-src" id="cs-sportapi">
-            <header><div><span class="cc-eyebrow">SOURCE 02</span><h2>SportAPI.ai</h2></div><span class="cc-pill" id="cs-sa-pill" data-s="unk">لم يُفحص</span></header>
-            <dl class="cc-kv">
-              <div><dt>المفتاح</dt><dd id="cs-sa-key">—</dd></div>
-              <div><dt>عدد مباريات اليوم (اختبار)</dt><dd id="cs-sa-n" dir="ltr">—</dd></div>
-              <div><dt>الحد اليومي المتبقي</dt><dd id="cs-sa-rem" dir="ltr">—</dd></div>
-              <div><dt>آخر فحص</dt><dd id="cs-sa-at">—</dd></div>
-            </dl>
-            <p class="cc-msg" id="cs-sa-msg" role="status"></p>
-            <div class="cc-acts"><button type="button" class="btn primary" id="cs-sa-test"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg> اختبار الاتصال</button></div>
-            <p class="note">المفتاح يُضاف كسر <b dir="ltr">SPORTAPI_KEY</b> في Supabase (Edge Functions → Secrets). يخدم: الجدول والنتائج والأحداث والتشكيلات والترتيب والهدافين.</p>
-          </article>
-        </div>
-
-        <div id="dsx-root"></div>
-
-        <section class="cc-card" id="cs-samples">
-          <header><div><span class="cc-eyebrow">DIAGNOSTICS</span><h2>عيّنات الاستجابة الحقيقية</h2></div><button type="button" class="btn outline" id="cs-samples-btn">تجميع العيّنات وتنزيلها</button></header>
-          <p class="note">يجلب أمثلة خام من المصدرين (من غير أي مفتاح) ويحفظها في ملف JSON. أرسل الملف في الشات ليتم ضبط التحويل على الشكل الفعلي للبيانات.</p>
-          <p class="cc-msg" id="cs-samples-msg" role="status"></p>
-          <div class="cc-filters"><input id="pf-id" type="text" inputmode="numeric" dir="ltr" placeholder="رقم المباراة من رابطها، مثال: 5000012345" aria-label="رقم المباراة"><button type="button" class="btn outline" id="pf-btn">فحص مباراة</button></div>
-          <textarea id="pf-out" dir="ltr" readonly hidden style="width:100%;min-height:220px;font-size:12px"></textarea>
-        </section>
-
-        <section class="cc-card" id="cs-matrix">
-          <header><div><span class="cc-eyebrow">RESPONSIBLE SOURCE</span><h2>المصدر المسؤول لكل نوع بيانات</h2></div><button type="button" class="btn primary" id="cs-save">حفظ الاختيار</button></header>
-          <p class="note">يُختار بين SportSRC و SportAPI.ai فقط، ويُرفض أي اختيار لمصدر لا يوفّر النوع. المصدر المسؤول يُستخدم في دالة <b dir="ltr">sports-data</b>؛ صفحات الموقع العامة ما زالت تقرأ من المصدر القديم إلى أن يتم ترحيلها (الخطوة التالية).</p>
-          <p class="cc-msg" id="cs-cfg-msg" role="status"></p>
-          <div class="cc-tbl" role="table">
-            <div class="cc-tr h" role="row"><span>نوع البيانات</span><span>المصدر المسؤول</span><span>ملاحظات</span></div>
-            <div class="cc-tr" role="row"><span>الجدول والنتائج المباشرة</span><select data-kind="fixtures" aria-label="الجدول والنتائج المباشرة"><option value="sportapi">SportAPI.ai</option><option value="sportsrc">SportSRC</option></select><span class="cc-mut">SportSRC يعرض المباريات التي لها بث فقط؛ SportAPI.ai يعرض كل مباريات اليوم</span></div>
-            <div class="cc-tr" role="row"><span>أحداث المباراة</span><select data-kind="events" aria-label="أحداث المباراة"><option value="sportapi">SportAPI.ai</option><option value="sportsrc">SportSRC</option></select><span class="cc-mut">SportSRC: يحتاج خطة SportSRC مدفوعة (SportAPI.ai المجاني يدعمه)</span></div>
-            <div class="cc-tr" role="row"><span>التشكيلات</span><select data-kind="lineups" aria-label="التشكيلات"><option value="sportapi">SportAPI.ai</option><option value="sportsrc">SportSRC</option></select><span class="cc-mut">SportSRC: يحتاج خطة SportSRC مدفوعة (SportAPI.ai المجاني يدعمه)</span></div>
-            <div class="cc-tr" role="row"><span>ترتيب البطولات</span><select data-kind="standings" aria-label="ترتيب البطولات"><option value="sportapi">SportAPI.ai</option><option value="sportsrc">SportSRC</option></select><span class="cc-mut">SportSRC: يحتاج خطة SportSRC مدفوعة (SportAPI.ai المجاني يدعمه)</span></div>
-            <div class="cc-tr" role="row"><span>الهدافون</span><select data-kind="scorers" aria-label="الهدافون"><option value="sportapi">SportAPI.ai</option><option value="sportsrc">SportSRC</option></select><span class="cc-mut">SportAPI.ai فقط (متاح في الخطة المجانية)</span></div>
-            <div class="cc-tr" role="row"><span>روابط البث</span><select disabled aria-label="مصدر البث"><option>SportSRC</option></select><span class="cc-mut">SportSRC فقط + روابطك اليدوية</span></div>
-          </div>
-        </section>
-
-        <div class="panel admin-section" id="src-admin">
-          <div class="admin-section-heading">
-            <div><span class="tag">SportSRC</span><h2>التفعيل وأدوات الاختبار</h2></div>
-            <p class="note">لما تفعّله، أي مباراة ليها بث عند سبورت سورس بيظهر لها زر المشاهدة تلقائيًا (للمباريات اللي لسه ما خلصتش). روابطك من المصدر الأول بتيجي دايمًا قبله.</p>
-          </div>
-          <div class="form-stack admin-form">
-            <label class="switch-row"><span><strong>تفعيل سبورت سورس</strong><small id="src-status">جارٍ التحقق…</small></span><input type="checkbox" id="src-on" role="switch"><i class="switch" aria-hidden="true"></i></label>
-            <details class="adv"><summary>أدوات الاختبار</summary>
-              <div class="row-actions"><button class="btn ghost" type="button" id="src-test-a">حالة الحساب والحد اليومي</button><button class="btn ghost" type="button" id="src-test-m">مباريات اليوم</button><button class="btn ghost" type="button" id="src-test-d">جرّب بث مباراة</button>
-              <button type="button" id="src-test-f" class="btn ghost">جرّب المصدر الاحتياطي (قائمة اليوم)</button></div>
-              <div class="src-tm"><b>اختبار مطابقة مباراة معيّنة</b><p class="note">اكتب اسم الفريقين زي ما بيظهروا في الموقع (بالإنجليزي) والتاريخ — هيوريك هل سبورت سورس لقاها وفيها بث.</p><div class="src-tm-row"><input id="src-th" placeholder="الفريق الأول مثال: Al Ahly" dir="ltr"><input id="src-ta" placeholder="الفريق الثاني مثال: Pyramids" dir="ltr"><input id="src-td" type="date"></div><button type="button" id="src-test-x" class="btn ghost">اختبر المطابقة</button></div>
-              <div id="src-srcs" class="pv-list"></div>
-              <div class="pv" id="pv-src" hidden></div>
-              <pre id="src-out" dir="ltr" hidden></pre>
-            </details>
-          </div>
-        </div>
-
-        <section class="cc-card">
-          <header><div><span class="cc-eyebrow">FILTER</span><h2>فلترة المباريات القادمة من المصدر الاحتياطي</h2></div></header>
-          <div class="sx-filter">
-            <label>الوضع<select id="sx-mode">
-              <option value="major">الكبار بس (الافتراضي): الدوريات والكؤوس المعروفة + مباريات الفرق المشهورة</option>
-              <option value="clean">نضيف: كل حاجة ما عدا السيدات والشباب والاحتياطي والدرجات الأدنى</option>
-              <option value="all">الكل من غير أي فلترة</option></select></label>
-            <div class="sx-two">
-              <label>إخفاء بطولات (سطر لكل اسم)<textarea id="sx-hide" dir="ltr" placeholder="Friendly&#10;Welsh"></textarea></label>
-              <label>تثبيت بطولات في الأول بالترتيب<textarea id="sx-pin" dir="ltr" placeholder="Egypt&#10;Champions League"></textarea></label>
-            </div>
-            <div class="ak-acts"><button class="btn primary" type="button" id="sx-fsave">حفظ الفلترة</button></div>
-            <p class="note" id="sx-msg" role="status">التغيير بيظهر في الموقع بعد دقايق (كاش).</p>
-          </div>
-        </section>
-      </section>
-
-      <section class="admin-pane" id="pane-ticker" role="tabpanel" hidden>
-        <div class="panel tk-admin">
-          <h2>الشريط العاجل</h2>
-          <p class="note">الأخبار اللي هنا بتظهر في شريط أعلى كل صفحات الموقع، وبتتكتب حرف حرف واحد ورا التاني. لازم تشغّل ملف <b>sql/supabase-ticker.sql</b> مرة واحدة في Supabase.</p>
-          <form id="tk-form" class="tk-form">
-            <input id="tk-text" maxlength="200" required placeholder="اكتب الخبر العاجل (حتى 200 حرف)">
-            <input id="tk-link" dir="ltr" maxlength="300" placeholder="رابط الخبر (اختياري) — https://... أو article.html?id=..">
-            <button class="btn" type="submit">＋ إضافة</button>
-          </form>
-          <p id="tk-msg" class="note"></p>
-          <div id="tk-list" class="tk-list"></div>
-        </div>
-      </section>
-      <section class="admin-pane" id="pane-movies" role="tabpanel" hidden>
-        <div class="mvA">
-          <div class="mvA-intro"><b>إزاي تضيف فيلم؟</b><ol><li>اكتب بيانات الفيلم.</li><li>حط رابط البوستر.</li><li>الصق كود المشغّل (التضمين).</li><li>اضغط <b>«حفظ ونشر»</b>.</li></ol><p>الفيلم بيظهر للمسجّلين بس، وكود المشغّل مش بيظهر للزوار.</p></div>
-          <form id="mv-form" class="mvA-grid" autocomplete="off">
-            <input id="mv-id" type="hidden">
-            <div class="mvA-main">
-              <fieldset class="mvA-card"><legend><i>1</i> بيانات الفيلم</legend>
-                <label>اسم الفيلم <em>*</em><input id="mv-title" required maxlength="160" placeholder="مثال: 7 Dogs"></label>
-                <label>جملة تشويقية <small>(سطر واحد يظهر تحت الاسم)</small><input id="mv-tagline" maxlength="200" placeholder="مثال: أكشن وإثارة في قلب الرياض"></label>
-                <label>قصة الفيلم<textarea id="mv-desc" rows="4" maxlength="4000" placeholder="اكتب ملخص الفيلم هنا"></textarea></label>
-                <div class="mvA-2"><label>السنة<input id="mv-year" type="number" min="1900" max="2100" placeholder="2025"></label><label>المدة بالدقايق<input id="mv-dur" type="number" min="1" max="600" placeholder="120"></label></div>
-                <div class="mvA-2"><label>النوع <small>(افصل بفاصلة)</small><input id="mv-genre" maxlength="120" placeholder="أكشن، كوميدي"></label><label>التصنيف العمري<input id="mv-age" maxlength="12" placeholder="+13"></label></div>
-              </fieldset>
-              <fieldset class="mvA-card"><legend><i>2</i> الصور</legend>
-                <label>رابط البوستر <em>*</em> <small>(صورة طولية — لازم يبدأ بـ https)</small><input id="mv-poster" type="url" dir="ltr" placeholder="https://..."></label>
-                <label>صورة عريضة للخلفية <small>(اختياري — لو سبتها فاضية هنستخدم البوستر)</small><input id="mv-backdrop" type="url" dir="ltr" placeholder="https://..."></label>
-              </fieldset>
-              <fieldset class="mvA-card"><legend><i>3</i> المشغّل</legend>
-                <p class="mvA-st">ضيف سيرفر واحد أو أكتر. كل سيرفر ليه اسم (مثلاً «سيرفر 1» أو «جودة عالية») وكود التضمين. المشاهد يبدّل بينهم من تحت المشغّل.</p>
-                <div id="mv-servers" class="mvA-srvs"></div>
-                <button type="button" class="btn outline" id="mv-addsrv">＋ إضافة سيرفر</button>
-                <input type="hidden" id="mv-embed">
-                <label>رابط تحميل الفيلم <small>(اختياري — رابط مباشر https بيظهر للأعضاء المسجّلين بس كزر «تحميل الفيلم»)</small><input id="mv-dl" type="url" dir="ltr" maxlength="1000" placeholder="https://..."></label>
-              </fieldset>
-              <fieldset class="mvA-card"><legend><i>4</i> الرابط</legend>
-                <label>الرابط المختصر <small>(إنجليزي — بيتعمل تلقائي من الاسم، وتقدر تعدّله)</small><input id="mv-slug" maxlength="60" pattern="[a-z0-9\-]{2,60}" dir="ltr" placeholder="7-dogs"></label>
-                <p class="mvA-st" id="mv-url"></p>
-              </fieldset>
-            </div>
-            <aside class="mvA-side">
-              <div class="mvA-prev"><div class="mvA-pimg" id="mv-pimg"><span>🎬</span></div><b id="mv-ptitle" dir="auto">اسم الفيلم</b><small id="mv-pmeta"></small></div>
-              <ul class="mvA-check" id="mv-check"></ul>
-              <div class="mvA-bar">
-                <button class="btn primary" type="submit" data-pub="1">حفظ ونشر</button>
-                <button class="btn outline" type="submit" data-pub="0">حفظ كمسودة (مخفي)</button>
-                <button class="btn outline" type="button" id="mv-reset">فيلم جديد</button>
-              </div>
-              <p id="mv-msg" class="note" role="status" aria-live="polite"></p>
-            </aside>
-          </form>
-          <div class="mvA-list-h"><h3>الأفلام المضافة</h3></div>
-          <div id="mv-list" class="mvA-list"></div>
-        </div>
-      </section>
       <section class="admin-pane" id="pane-news" role="tabpanel" hidden>
-        <div class="pane-hint"><i aria-hidden="true">📰</i><p>اكتب أخبارك بنفسك وتظهر في أول صفحة الأخبار. اللصق التلقائي: حط رابط منشور X أو يوتيوب في سطر لوحده.</p></div>
         <div class="panel admin-section">
           <div class="admin-section-heading">
             <div><span class="tag">الأخبار</span><h2>أخبار تكتبها بنفسك</h2></div>
-            <p class="note">تظهر في أعلى صفحة الأخبار قبل الأخبار التلقائية.</p>
+            <p class="note">تظهر في أعلى صفحة الأخبار قبل أخبار GNews.</p>
           </div>
           <form id="news-form" class="form-stack admin-form">
             <input id="news-edit-id" type="hidden">
@@ -852,12 +547,9 @@
               <p class="note">للتضمين: الصق رابط منشور <b>X</b> أو <b>إنستجرام</b> أو <b>تيك توك</b> أو <b>يوتيوب</b> أو <b>فيسبوك</b> في سطر لوحده وهيتحوّل لمنشور مدمج في صفحة الخبر.</p>
             </div>
             <p class="note">تنسيق اختياري: <code>## عنوان</code> · <code>### عنوان فرعي</code> · <code>&gt; اقتباس</code> · <code>- نقطة</code> · <code>**غامق**</code> · <code>![وصف](https://رابط-صورة)</code> سطر لوحده · <code>[نص](https://رابط)</code>. سطر فاضي بين الفقرات.</p>
-            <details class="adv"><summary>خيارات إضافية (صورة الخبر ورابط المصدر)</summary><label>رابط صورة (اختياري)<input id="news-image" type="url" inputmode="url"></label>
-            <label>رابط المصدر (اختياري)<input id="news-source" type="url" inputmode="url"></label></details>
+            <label>رابط صورة (اختياري)<input id="news-image" type="url" inputmode="url"></label>
+            <label>رابط المصدر (اختياري)<input id="news-source" type="url" inputmode="url"></label>
             <label class="admin-checkbox"><input id="news-published" type="checkbox" checked> منشور</label>
-            <label class="admin-checkbox"><input id="news-pinned" type="checkbox"> 📌 تثبيت الخبر في أول القائمة</label>
-            <label class="admin-checkbox"><input id="news-featured" type="checkbox"> ⭐ خبر مميز (يظهر كبير في أعلى صفحة الأخبار)</label>
-            <label>نشر في وقت لاحق (اختياري)<input id="news-publish-at" type="datetime-local"><small class="note">سيب الخانة فاضية للنشر فورًا. الخبر المجدول مش بيظهر للزوار قبل الميعاد ولا بيتبعت له إشعار تلقائي.</small></label>
             <label class="admin-checkbox"><input id="news-autopush" type="checkbox" checked> 🔔 ابعت إشعار لكل المشتركين أول ما الخبر يتنشر (للخبر الجديد بس)</label>
             <div class="row">
               <button class="btn primary" id="news-save" type="submit">نشر الخبر</button>
@@ -871,7 +563,6 @@
 
       <!-- المستخدمون -->
       <section class="admin-pane" id="pane-users" role="tabpanel" hidden>
-        <div class="pane-hint"><i aria-hidden="true">👥</i><p>إدارة الحسابات: الصلاحيات والحظر. كن حذر في تغيير صلاحية «مسؤول».</p></div>
         <div class="panel admin-section">
           <div class="admin-section-heading">
             <div><span class="tag">المستخدمون</span><h2>إدارة الحسابات</h2></div>
@@ -891,7 +582,6 @@
 
       <!-- السجل -->
       <section class="admin-pane" id="pane-audit" role="tabpanel" hidden>
-        <div class="pane-hint"><i aria-hidden="true">🧾</i><p>سجل بآخر العمليات اللي عملها المسؤولين، علشان تتابع مين غيّر إيه.</p></div>
         <div class="panel admin-section">
           <div class="admin-section-heading">
             <div><span class="tag">السجل</span><h2>آخر عمليات المسؤولين</h2></div>
@@ -931,19 +621,7 @@
   <script src="supabase-config.js"></script>
   <script src="supabase-client.js"></script>
   <script src="names-ar.js"></script>
-  <script src="admin-cc.js?v=132"></script>
   <script src="richtext.js"></script>
-  <script src="supabase-admin.js?v=132"></script>
-  <script src="admin-movies.js?v=128"></script>
-  <script src="admin-ticker.js"></script>
-  <script src="admin-keys.js"></script>
-  <script src="admin-ai.js?v=140"></script>
-  <script src="yr-entities.js"></script>
-  <script src="admin-sources.js"></script>
-  <script src="admin-coverage.js"></script>
-  <script src="yr-interest.js?v=131"></script>
-  <script src="admin-interest.js?v=131"></script>
-  <script src="admin-detail-sources.js?v=135"></script>
-  <script src="admin-picker.js"></script>
+  <script src="supabase-admin.js"></script>
 <script src="install.js" defer></script></body>
 </html>

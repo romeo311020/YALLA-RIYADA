@@ -29,27 +29,6 @@
       ]
     },
     {
-      "source": "/admin.html",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-store, max-age=0"
-        },
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow, noarchive"
-        },
-        {
-          "key": "Cross-Origin-Opener-Policy",
-          "value": "same-origin"
-        },
-        {
-          "key": "Cross-Origin-Resource-Policy",
-          "value": "same-origin"
-        }
-      ]
-    },
-    {
       "source": "/(.*)",
       "headers": [
         {
@@ -62,7 +41,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://www.youtube.com https://s.ytimg.com https://platform.twitter.com https://syndication.twitter.com https://cdn.syndication.twimg.com https://www.instagram.com https://www.tiktok.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' https: data:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https: wss://*.supabase.co; frame-src https:; media-src 'self' https: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://www.youtube.com https://s.ytimg.com https://platform.twitter.com https://syndication.twitter.com https://cdn.syndication.twimg.com https://www.instagram.com https://www.tiktok.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' https: data:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://syndication.twitter.com https://cdn.syndication.twimg.com; frame-src https:; media-src 'self' https: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
         },
         {
           "key": "X-Frame-Options",
@@ -82,41 +61,7 @@
   "rewrites": [
     {
       "source": "/",
-      "destination": "/api/seo?type=home"
-    },
-    {
-      "source": "/match/:id",
-      "destination": "/api/seo?type=match&id=:id"
-    },
-    {
-      "source": "/article/:id",
-      "destination": "/api/seo?type=article&id=:id"
-    },
-    {
-      "source": "/league/:id",
-      "destination": "/api/seo?type=league&id=:id"
-    },
-    {
-      "source": "/sitemap.xml",
-      "destination": "/api/sitemap"
-    },
-    {
-      "source": "/news-sitemap.xml",
-      "destination": "/api/feed?type=news-sitemap"
-    },
-    {
-      "source": "/rss.xml",
-      "destination": "/api/feed?type=rss"
-    },
-    {
-      "source": "/feed.json",
-      "destination": "/api/feed?type=json"
+      "destination": "/matches.html"
     }
-  ],
-  "functions": {
-    "api/*.js": {
-      "includeFiles": "{matches.html,match.html,article.html,league.html,names-ar.js,leagues.js,supabase-config.js}",
-      "maxDuration": 15
-    }
-  }
+  ]
 }

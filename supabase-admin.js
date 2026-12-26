@@ -1,4 +1,4 @@
-// يلا رياضة — لوحة الإدارة. كل الصلاحيات تُفرض في قاعدة البيانات (حماية الصفوف) ودالة admin-users، وليس هنا فقط.
+// يلا رياضة — لوحة الإدارة. كل الصلاحيات تُفرض في قاعدة البيانات (RLS) ودالة admin-users، وليس هنا فقط.
 (() => {
   'use strict';
 
@@ -19,7 +19,7 @@
     d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
     return d.toISOString().slice(0, 16);
   };
-  const fmt = (value) => value ? new Date(value).toLocaleString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', dateStyle: 'medium', timeStyle: 'short' }) : '—';
+  const fmt = (value) => value ? new Date(value).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', dateStyle: 'medium', timeStyle: 'short' }) : '—';
   const cairoDate = (offset) => {
     const v = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()).map(({ type, value }) => [type, value]));
     return new Date(Date.UTC(Number(v.year), Number(v.month) - 1, Number(v.day) + offset)).toISOString().slice(0, 10);
@@ -40,16 +40,6 @@
     return data;
   }
 
-  // قائمة المباريات: مصدر المباريات أولًا، ولو وقف أو رجّع فاضي نجيب من سبورت سورس (لو مفعّل)
-  async function fxList(date) {
-    let first = null; let err = null;
-    try { first = await callFn('sports-data', { action: 'fixtures', sport: 'football', date }); } catch (e) { err = e; }
-    if (first && Array.isArray(first.fixtures) && first.fixtures.length) return first;
-    try { const r = await callFn('sportsrc', { action: 'fixtures', date }); if (r && Array.isArray(r.fixtures) && r.fixtures.length) return r; } catch { /* نكمل */ }
-    if (err) throw err;
-    return first || { fixtures: [], leagues: [] };
-  }
-
   /* ======================== الدخول والتبويبات ======================== */
   async function checkSession() {
     try {
@@ -65,78 +55,41 @@
     const { data: profile, error } = await client.from('profiles').select('role').eq('id', user.id).maybeSingle();
     if (error) { say('admin-auth-message', `تعذّر التحقق من صلاحيات الحساب: ${error.message}`); return; }
     if (profile?.role !== 'admin' && profile?.role !== 'editor') {
-      currentUser = null; workspace.hidden = true; loginPanel.hidden = false; logoutButton.hidden = true;
-      try { await client.auth.signOut(); } catch { /* مفيش مشكلة */ }
-      say('admin-auth-message', 'هذا الحساب ليس مسؤولًا، وتم تسجيل خروجه.');
+      currentUser = null; workspace.hidden = true; loginPanel.hidden = false; logoutButton.hidden = false;
+      say('admin-auth-message', 'هذا الحساب ليس مسؤولًا. يجب أن يعيّن مسؤول المشروع role=admin لهذا الحساب.');
       return;
     }
-    currentUser = user; guardStart(); myRole = profile.role; document.body.classList.toggle('adm-editor', myRole === 'editor');
+    currentUser = user; myRole = profile.role; document.body.classList.toggle('adm-editor', myRole === 'editor');
     loginPanel.hidden = true; workspace.hidden = false; logoutButton.hidden = false;
     say('admin-auth-message', '');
     if (myRole === 'admin') refreshOrdersBadge();
     openTab(myRole === 'editor' ? 'news' : (new URLSearchParams(location.search).get('tab') || 'overview'));
   }
 
-  /* ---- حماية الدخول: قفل مؤقت بعد محاولات فاشلة + خروج تلقائي بعد خمول + إعادة تحقق الدور ---- */
-  const LK = 'yr_adm_lock';
-  const lockInfo = () => { try { return JSON.parse(sessionStorage.getItem(LK)) || { n: 0, until: 0 }; } catch { return { n: 0, until: 0 }; } };
-  const lockSave = (o) => { try { sessionStorage.setItem(LK, JSON.stringify(o)); } catch { /* مفيش مشكلة */ } };
-  let idleT = null, roleT = null; const IDLE_MS = 30 * 60 * 1000;
-  async function forceLogout(msg) {
-    clearTimeout(idleT); clearInterval(roleT); idleT = roleT = null;
-    try { await client.auth.signOut(); } catch { /* مفيش مشكلة */ }
-    currentUser = null; workspace.hidden = true; loginPanel.hidden = false; logoutButton.hidden = true; say('admin-auth-message', msg);
-  }
-  function guardStart() {
-    const bump = () => { clearTimeout(idleT); idleT = setTimeout(() => forceLogout('اتسجّل خروجك تلقائيًا بعد 30 دقيقة من عدم النشاط.'), IDLE_MS); };
-    if (!guardStart.on) { guardStart.on = true; ['pointerdown', 'keydown', 'touchstart'].forEach((e) => window.addEventListener(e, () => { if (currentUser) bump(); }, { passive: true })); }
-    bump(); clearInterval(roleT);
-    roleT = setInterval(async () => {
-      if (!currentUser) return;
-      const { data: p, error } = await client.from('profiles').select('role').eq('id', currentUser.id).maybeSingle();
-      if (!error && (!p || (p.role !== 'admin' && p.role !== 'editor'))) forceLogout('صلاحية الحساب اتغيّرت — سجّل دخولك من جديد.');
-    }, 5 * 60 * 1000);
-  }
   $('admin-login-form').addEventListener('submit', async (event) => {
     event.preventDefault();
-    const L = lockInfo(), left = Math.ceil((L.until - Date.now()) / 1000);
-    if (left > 0) { $('admin-password').value = ''; say('admin-auth-message', `محاولات كتير غلط. استنى ${left} ثانية وجرّب تاني.`); return; }
     say('admin-auth-message', 'جارٍ التحقق...');
-    const pw = $('admin-password').value;
-    const { data, error } = await client.auth.signInWithPassword({ email: $('admin-email').value.trim(), password: pw });
-    $('admin-password').value = '';
-    if (error) {
-      const n = L.n + 1; const wait = n >= 5 ? Math.min(900, 30 * 2 ** (n - 5)) : 0; lockSave({ n, until: wait ? Date.now() + wait * 1000 : 0 });
-      say('admin-auth-message', wait ? `بيانات غلط. اتقفل الدخول ${wait} ثانية.` : 'البريد أو كلمة المرور غير صحيحة.'); return;
-    }
-    lockSave({ n: 0, until: 0 });
+    const { data, error } = await client.auth.signInWithPassword({ email: $('admin-email').value.trim(), password: $('admin-password').value });
+    if (error) { say('admin-auth-message', `تعذّر تسجيل الدخول: ${error.message}`); return; }
     await verifyAdmin(data.user);
   });
   logoutButton.addEventListener('click', async () => {
     const { error } = await client.auth.signOut();
     if (error) { say('admin-auth-message', `تعذّر تسجيل الخروج: ${error.message}`); return; }
-    await forceLogout('تم تسجيل الخروج.');
+    currentUser = null; workspace.hidden = true; loginPanel.hidden = false; logoutButton.hidden = true;
+    say('admin-auth-message', 'تم تسجيل الخروج.');
   });
 
   const loaded = new Set();
   const loaders = {
-    movies: () => window.yrMoviesAdmin && window.yrMoviesAdmin.load(),
-    ticker: () => window.yrTickerAdmin && window.yrTickerAdmin.load(),
-    keys: () => window.yrKeysAdmin && window.yrKeysAdmin.load(),
-    yai: () => window.yrAiAdmin && window.yrAiAdmin.load(),
-    coverage: () => window.yrCoverageAdmin && window.yrCoverageAdmin.load(),
-    interest: () => window.yrInterestAdmin && window.yrInterestAdmin.load(),
-    overview: () => window.yrCC && window.yrCC.loadDashboard(),
-    live: () => window.yrCC && window.yrCC.loadLive(),
-    sources: () => window.yrCC && window.yrCC.loadSources(),
+    overview: () => loadOverview(),
     stats: () => loadStats(),
     matches: () => loadMatches(),
     apimatches: () => ovRefreshList(),
     important: () => loadImportant(),
-    saved: () => loadSaved(),
     lineups: () => luSrcChange(),
     names: () => { loadUnknownNames(); return loadSavedNames(); },
-    streams: () => Promise.all([loadWsManual(), loadAllWs(), loadStreams(), loadApiFixtures('stream'), loadApiFixtures('ws'), window.__srcLoad ? window.__srcLoad() : null]),
+    streams: () => Promise.all([loadStreams(), loadApiFixtures('stream')]),
     store: () => Promise.all([loadStoreSetting(), loadProducts(), loadCategories()]),
     orders: () => loadOrders(),
     news: () => loadNews(),
@@ -166,7 +119,7 @@
   let searchTimer; new MutationObserver((muts) => { if (!$('admin-search').value || muts.every((m) => m.target.closest?.('.admin-search') || m.target.classList?.contains('search-none') || m.target === $('admin-search-count'))) return; clearTimeout(searchTimer); searchTimer = setTimeout(applySearch, 60); }).observe(document.getElementById('admin-workspace'), { childList: true, subtree: true });
 
   /* ---------- بحث شامل: مباريات، فرق، أخبار، منتجات، طلبات، أقسام ---------- */
-  const TABS = [['overview', 'نظرة عامة'], ['transfers', 'الانتقالات'], ['ads', 'الإعلانات'], ['stats', 'الإحصائيات والتقارير'], ['apimatches', 'تعديل مباراة من المصدر'], ['matches', 'مباريات يدوية'], ['important', 'المباريات المهمة'], ['lineups', 'التشكيلات والأحداث'], ['streams', 'المشغّلات'], ['leagues', 'ترتيب البطولات'], ['teams', 'الفرق المهمة'], ['names', 'أسماء الفرق'], ['push', 'إرسال إشعار'], ['pushtargets', 'فرق ولاعبو الإشعارات'], ['news', 'الأخبار'], ['store', 'المتجر'], ['orders', 'الطلبات'], ['users', 'المستخدمون'], ['keys', 'مفاتيح المصادر'], ['coverage', 'تغطية المباريات'], ['audit', 'السجل']];
+  const TABS = [['overview', 'نظرة عامة'], ['transfers', 'الانتقالات'], ['ads', 'الإعلانات'], ['stats', 'الإحصائيات والتقارير'], ['apimatches', 'تعديل مباراة API'], ['matches', 'مباريات يدوية'], ['important', 'المباريات المهمة'], ['lineups', 'التشكيلات والأحداث'], ['streams', 'المشغّلات'], ['leagues', 'ترتيب البطولات'], ['teams', 'الفرق المهمة'], ['names', 'أسماء الفرق'], ['push', 'إرسال إشعار'], ['pushtargets', 'فرق ولاعبو الإشعارات'], ['news', 'الأخبار'], ['store', 'المتجر'], ['orders', 'الطلبات'], ['users', 'المستخدمون'], ['audit', 'السجل']];
   let gTimer; let gSeq = 0;
   const likeQ = (q) => q.replace(/[%,()*]/g, ' ').trim();
   const gRow = (icon, title, sub, attrs) => `<button type="button" class="g-row" ${attrs}><i>${icon}</i><span><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></button>`;
@@ -211,18 +164,15 @@
     if (!e.target.closest('.admin-search')) box.hidden = true;
   });
   const PAGE_META = {
-    overview: ['الرئيسية', 'غرفة التحكم: المباريات الجارية وصحة النظام وآخر العمليات.'],
-    live: ['المباريات المباشرة', 'متابعة مباريات اليوم والجارية الآن حسب المصدر المعتمد.'],
-    sources: ['مصادر البيانات الرياضية', 'SportSRC و SportAPI.ai للمباريات، و PitchAPI و GOAL API للتشكيلات والأحداث: الحالة والاختبار والتحكم.'],
-    apimatches: ['تعديل مباراة من المصدر', 'تأجيل أو إلغاء أو تغيير النتيجة والموعد لأي مباراة قادمة من المصدر.'],
-    saved: ['تعديل المباريات المحفوظة', 'عدّل الاسم والنتيجة والموعد والحالة لأي مباراة محفوظة.'],
+    overview: ['نظرة عامة', 'ملخص سريع لحالة الموقع واختصارات للمهام اليومية.'],
+    apimatches: ['تعديل مباراة API', 'تأجيل أو إلغاء أو تغيير النتيجة والموعد لأي مباراة قادمة من الـ API.'],
     matches: ['المباريات اليدوية', 'أضف مباراة بنفسك وعدّل بياناتها ومشغّلها.'],
     important: ['المباريات المهمة', 'اختار التاريخ وحمّل المباريات واحفظ المهم منها دفعة واحدة.'],
-    lineups: ['التشكيلات والأحداث', 'تشكيلة الفريقين وملخص الأحداث لأي مباراة (يدوية أو من المصدر).'],
+    lineups: ['التشكيلات والأحداث', 'تشكيلة الفريقين وملخص الأحداث لأي مباراة (يدوية أو API).'],
     names: ['أسماء الفرق', 'عدّل اسم أي فريق أو لاعب بالعربي.'],
     leagues: ['البطولات', 'رتّب البطولات اللي تظهر للزوار أولًا.'],
     teams: ['الفرق المهمة', 'الفرق اللي مبارياتها بتظهر الأول.'],
-    streams: ['البث والمشغّلات', 'اربط روابط المشاهدة بالمباريات لتظهر للأعضاء.'],
+    streams: ['المشغّلات', 'اربط روابط المشاهدة بالمباريات لتظهر للأعضاء.'],
     store: ['المتجر', 'المنتجات وإعدادات فتح المتجر.'],
     stats: ['الإحصائيات والتقارير', 'زيارات، مستخدمين، مبيعات، ومتابعين الفرق — كلها في مكان واحد.'],
     orders: ['الطلبات', 'متابعة طلبات العملاء وتغيير حالتها.'],
@@ -233,12 +183,6 @@
     news: ['الأخبار', 'اكتب أخبارًا حصرية وضمّن منشورات X وإنستجرام وتيك توك ويوتيوب.'],
     users: ['المستخدمون', 'إدارة الحسابات والصلاحيات والحظر.'],
     audit: ['السجل', 'آخر عمليات المسؤولين.'],
-    ticker: ['الشريط العاجل', 'أخبار عاجلة بتتكتب أعلى الموقع.'],
-    coverage: ['تغطية المباريات', 'الأندية والمنتخبات اللي بتظهر مبارياتها في الموقع.'],
-    interest: ['أولويات المباريات', 'الفرق والبطولات والاستثناءات اللي بتحدد المباريات اللي بتظهر أولًا للجمهور المصري.'],
-    yai: ['YALLA AI', 'المزودون والموديلات والاستخدام والإعدادات والسجلات للمساعد الذكي.'],
-    keys: ['مفاتيح API', 'مفاتيح مصادر البيانات والذكاء الاصطناعي — محفوظة بأمان على السيرفر ولا تظهر في المتصفح.'],
-    movies: ['الأفلام', 'إضافة فيلم وكود المشغّل (للمسجّلين فقط).'],
   };
   function openTab(name) {
     if ($('admin-search')) { $('admin-search').value = ''; setTimeout(applySearch, 0); }
@@ -254,92 +198,43 @@
   document.addEventListener('click', (e) => { const g = e.target.closest('[data-goto]'); if (g) { openTab(g.dataset.goto); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
   document.querySelector('.admin-tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-atab]'); if (b) openTab(b.dataset.atab); });
 
-
-  /* ======================== تعديل المباريات المحفوظة ======================== */
-  let svRows = []; let svCur = null;
-  const svCairo = (iso) => (iso ? new Date(iso).toLocaleString('sv-SE', { timeZone: 'Africa/Cairo' }).replace(' ', 'T').slice(0, 16) : '');
-  const svToIso = (local) => { // تحويل وقت القاهرة المكتوب لـ UTC
-    if (!local) return null; const base = Date.parse(`${local}:00Z`); let t = base;
-    for (let i = 0; i < 2; i++) { const c = Date.parse(new Date(t).toLocaleString('sv-SE', { timeZone: 'Africa/Cairo' }).replace(' ', 'T') + 'Z'); t = base - (c - t); }
-    return new Date(t).toISOString();
-  };
-  const SV_ST = { scheduled: 'لم تبدأ', live: 'مباشرة', finished: 'انتهت', postponed: 'مؤجلة', cancelled: 'ملغاة' };
-  let svCnt = new Map();
-  async function loadSaved() {
-    let { data, error } = await client.from('fixture_overrides').select('*').not('snapshot', 'is', null).limit(500);
-    if (error) { $('sv-list').innerHTML = `<p class="note">${esc(/snapshot/.test(error.message) ? 'شغّل ملف supabase-snapshot.sql في Supabase الأول.' : error.message)}</p>`; return; }
-    svRows = (data || []).map((o) => ({ ...o, s: { ...(o.snapshot || {}), status: o.status || o.snapshot?.status, kickoff: o.kickoff || o.snapshot?.kickoff, home_score: o.home_score ?? o.snapshot?.home_score, away_score: o.away_score ?? o.snapshot?.away_score } }))
-      .sort((a, b) => String(b.s.kickoff || '').localeCompare(String(a.s.kickoff || '')));
-    svCnt = await srcCounts(svRows.map((o) => Number(o.fixture_id)));
-    $('sv-delall').hidden = !svRows.length; svRender();
-  }
-  function svRender() {
-    const q = ($('sv-q').value || '').trim().toLowerCase(); const f = $('sv-f').value; const today = cairoDate(0); const now = Date.now();
-    const list = svRows.filter((o) => {
-      const s = o.s; const txt = `${s.home_team} ${s.away_team} ${ar(s.home_team)} ${ar(s.away_team)} ${s.league_label || s.league || ''}`.toLowerCase();
-      if (q && !txt.includes(q)) return false;
-      if (f === 'upcoming') return s.kickoff && Date.parse(s.kickoff) > now;
-      if (f === 'today') return s.kickoff && dayOf(s.kickoff) === today;
-      if (f === 'finished') return s.status === 'finished';
-      return true;
-    });
-    $('sv-count').textContent = `${list.length} من ${svRows.length}`;
-    $('sv-list').innerHTML = list.length ? list.map((o) => { const s = o.s; const sc = s.home_score != null && s.away_score != null ? `${s.home_score} - ${s.away_score}` : '—';
-      return `<article class="sv-item"><div class="sv-main"><strong>${esc(ar(s.home_team))} × ${esc(ar(s.away_team))}</strong><small>${esc(s.league_label || s.league || '')} · ${s.kickoff ? esc(new Date(s.kickoff).toLocaleString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) : 'بدون موعد'}</small></div>${(() => { const c = svCnt.get(Number(o.fixture_id)); return c ? `<span class="pill ${c.on ? 'ok' : 'off'}">📺 ${c.on}/${c.all}</span>` : ''; })()}<span class="sv-st sv-${esc(s.status || 'scheduled')}">${esc(SV_ST[s.status] || 'لم تبدأ')}</span><b class="sv-sc">${esc(sc)}</b><button type="button" class="btn outline" data-sv-edit="${esc(o.fixture_id)}">✏️ تعديل</button></article>`; }).join('') : '<p class="note">مفيش مباريات محفوظة بالشكل ده. احفظ مباريات من تاب «المباريات المهمة».</p>';
-  }
-  $('sv-q').addEventListener('input', svRender); $('sv-f').addEventListener('change', svRender);
-  $('sv-list').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-sv-edit]'); if (!b) return;
-    const o = svRows.find((r) => String(r.fixture_id) === b.dataset.svEdit); if (!o) return; svCur = o; const s = o.s;
-    $('sv-edit').hidden = false; $('sv-edit-title').textContent = `تعديل: ${ar(s.home_team)} × ${ar(s.away_team)}`;
-    $('sv-home').value = ar(s.home_team) || ''; $('sv-away').value = ar(s.away_team) || ''; $('sv-league').value = s.league_label || s.league || '';
-    $('sv-kick').value = svCairo(s.kickoff); $('sv-status').value = SV_ST[s.status] ? s.status : 'scheduled'; $('sv-min').value = s.minute ?? '';
-    $('sv-hs').value = s.home_score ?? ''; $('sv-as').value = s.away_score ?? ''; $('sv-hl').value = s.home_logo || ''; $('sv-al').value = s.away_logo || '';
-    $('sv-feat').checked = Boolean(o.featured); $('sv-open').href = `match.html?fixture=${encodeURIComponent(o.fixture_id)}&sport=football&day=0`; say('sv-msg', '');
-    $('sv-edit').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  });
-  const svNum = (id) => { const v = $(id).value.trim(); return v === '' ? null : Math.max(0, Math.floor(Number(v))); };
-  $('sv-save').addEventListener('click', async () => {
-    if (!svCur) return; const s = svCur.s; const id = Number(svCur.fixture_id);
-    const httpsOrNull = (v) => { v = v.trim(); return /^https:\/\//i.test(v) ? v : null; };
-    const snap = { ...(svCur.snapshot || {}), _edited: true, home_team: $('sv-home').value.trim() || s.home_team, away_team: $('sv-away').value.trim() || s.away_team, league: $('sv-league').value.trim() || s.league, league_label: $('sv-league').value.trim() || s.league_label,
-      kickoff: svToIso($('sv-kick').value) || s.kickoff, status: $('sv-status').value, minute: svNum('sv-min'), home_score: svNum('sv-hs'), away_score: svNum('sv-as'),
-      home_logo: httpsOrNull($('sv-hl').value) ?? svCur.snapshot?.home_logo ?? null, away_logo: httpsOrNull($('sv-al').value) ?? svCur.snapshot?.away_logo ?? null };
-    const row = { fixture_id: id, snapshot: snap, status: snap.status, kickoff: snap.kickoff, home_score: snap.home_score, away_score: snap.away_score, featured: $('sv-feat').checked, hide_important: false, title: `${snap.home_team} × ${snap.away_team}`, updated_at: new Date().toISOString() };
-    let { error } = await client.from('fixture_overrides').upsert(row, { onConflict: 'fixture_id' });
-    if (error && /hide_important/.test(error.message)) { delete row.hide_important; ({ error } = await client.from('fixture_overrides').upsert(row, { onConflict: 'fixture_id' })); }
-    if (error) { say('sv-msg', error.message); return; }
-    say('sv-msg', 'تم الحفظ ✓'); await loadSaved();
-  });
-  $('sv-del').addEventListener('click', async () => {
-    if (!svCur || !confirm('تشيل المباراة دي من المحفوظة؟')) return;
-    const { error } = await client.from('fixture_overrides').update({ snapshot: null, featured: false, hide_important: true }).eq('fixture_id', Number(svCur.fixture_id));
-    if (error) { say('sv-msg', error.message); return; }
-    $('sv-edit').hidden = true; svCur = null; await loadSaved(); toast('تمت الإزالة');
-  });
-  $('sv-cancel').addEventListener('click', () => { $('sv-edit').hidden = true; svCur = null; });
-  $('sv-lu').addEventListener('click', () => { if (svCur) { openTab('important'); setTimeout(() => document.querySelector(`[data-imp-lu="${svCur.fixture_id}"]`)?.click(), 400); } });
-  $('sv-str').addEventListener('click', () => { if (svCur) openStreamsFor(Number(svCur.fixture_id)); });
-  $('sv-delall').addEventListener('click', async () => {
-    const ids = svRows.map((o) => Number(o.fixture_id)); if (!ids.length) return;
-    if (!confirm(`إزالة كل المباريات المحفوظة (${ids.length}) من المحفوظة؟\n\nهتتشال النسخة الاحتياطية وعلامة ⭐ منها. السيرفرات واليدوي مش هيتأثروا.`)) return;
-    if (!confirm('تأكيد أخير: إزالة الكل؟')) return;
-    $('sv-delall').disabled = true;
-    const { error } = await client.from('fixture_overrides').update({ snapshot: null, featured: false, hide_important: true }).in('fixture_id', ids);
-    $('sv-delall').disabled = false;
-    if (error) { say('sv-msg', error.message); return; }
-    $('sv-edit').hidden = true; svCur = null; await loadSaved(); toast(`تمت إزالة ${ids.length} مباراة من المحفوظة`);
-  });
-
   /* ======================== نظرة عامة ======================== */
   async function count(table) {
     const { count: n, error } = await client.from(table).select('*', { count: 'exact', head: true });
     return error ? null : n;
   }
+  async function loadOverview() {
+    const host = $('overview-cards');
+    host.innerHTML = '<p class="note">جارٍ التحميل…</p>';
+    const [matches, streams, products, news, newOrders, storeRow, usersRes] = await Promise.all([
+      count('matches'), count('fixture_streams'), count('products'), count('news'), client.from('orders').select('*', { count: 'exact', head: true }).eq('status', 'new'),
+      client.from('site_settings').select('value').eq('key', 'store_enabled').maybeSingle(),
+      callFn('admin-users', { action: 'list', perPage: 200 }).catch((e) => ({ error: e.message })),
+    ]);
+    const users = usersRes.users || [];
+    const week = Date.now() - 7 * 864e5;
+    const cards = [
+      ['المستخدمون', usersRes.error ? '—' : (usersRes.total ?? users.length), usersRes.error ? '' : `${users.filter((u) => new Date(u.created_at).getTime() > week).length} جديد هذا الأسبوع`],
+      ['المحظورون', usersRes.error ? '—' : users.filter((u) => u.banned).length, 'حسابات موقوفة'],
+      ['مباريات يدوية', matches ?? '—', ''],
+      ['مشغّلات', streams ?? '—', 'مباريات عليها زر شاهد'],
+      ['منتجات', products ?? '—', ''],
+      ['طلبات جديدة', newOrders.error ? '—' : (newOrders.count ?? 0), newOrders.error ? 'شغّل supabase-orders.sql' : 'بانتظار التأكيد'],
+      ['أخبار', news ?? '—', 'كتبتها بنفسك'],
+    ];
+    host.innerHTML = cards.map(([t, n, s]) => `<div class="stat-card"><span>${esc(t)}</span><b>${esc(n)}</b><small>${esc(s)}</small></div>`).join('');
+    const storeOn = storeRow.data?.value === true;
+    const checks = [
+      [!usersRes.error, usersRes.error ? `دالة المستخدمين لا تعمل: ${usersRes.error}` : 'دالة إدارة المستخدمين تعمل'],
+      [storeRow.error ? null : true, storeRow.error ? 'جدول الإعدادات غير موجود — شغّل ملف supabase-admin-upgrade.sql' : 'جدول الإعدادات موجود'],
+      [storeOn ? true : null, storeOn ? 'المتجر مفتوح للزوار' : 'المتجر مغلق حاليًا (يظهر «قريبًا») — فعّله من تبويب المتجر'],
+      [matches !== null && streams !== null, matches === null || streams === null ? 'بعض الجداول ناقصة — شغّل supabase-admin-upgrade.sql' : 'جداول المباريات والمشغّلات موجودة'],
+    ];
+    $('overview-status').innerHTML = checks.map(([ok, text]) => `<li class="${ok === true ? 'ok' : ok === false ? 'bad' : 'warn'}"><span aria-hidden="true">${ok === true ? '✓' : ok === false ? '✕' : '!'}</span>${esc(text)}</li>`).join('');
+  }
 
-  /* لوحة الرئيسية والصحة والمراقبة: في admin-cc.js */
   /* ======================== الإحصائيات والتقارير ======================== */
-  const nAr = (n) => Number(n || 0).toLocaleString('ar-EG-u-nu-latn');
+  const nAr = (n) => Number(n || 0).toLocaleString('ar-EG');
   const dayKey = (d) => { const x = new Date(d); return new Date(x.getTime() + 2 * 3600e3).toISOString().slice(0, 10); }; // بتوقيت القاهرة تقريبًا
   const lastDays = (n) => Array.from({ length: n }, (_, i) => dayKey(Date.now() - (n - 1 - i) * 864e5));
   function bars(days, map, unit = '') {
@@ -400,32 +295,6 @@
   $('st-refresh')?.addEventListener('click', loadStats);
 
   /* ======================== مباريات يدوية ======================== */
-  // مفتاح السيرفرات للمباراة اليدوية: رقم مباراة المصدر لو مربوطة بيها، وإلا رقم كبير خاص بيها محفوظ في details.stream_key
-  let matchEditKey = null;
-  const newStreamKey = () => 8e12 + Math.floor(Math.random() * 4294967296);
-  const mKey = (m) => Number(m.fixture_id) || Number(m.details && m.details.stream_key) || 0;
-  async function ensureKey(m) {
-    const k = mKey(m); if (k) return k;
-    const key = newStreamKey(); const details = { ...(m.details || {}), stream_key: key };
-    const { error } = await client.from('matches').update({ details }).eq('id', m.id);
-    if (error) throw new Error(/details/.test(error.message || '') ? 'شغّل ملف supabase-match-full.sql الأول' : error.message);
-    m.details = details; return key;
-  }
-  async function srcCounts(keys) {
-    const out = new Map(); keys = [...new Set(keys.filter(Boolean))]; if (!keys.length) return out;
-    try { const r = await client.from('match_sources').select('fixture_id,kind,active').in('fixture_id', keys).limit(2000); (r.data || []).forEach((x) => { const k = Number(x.fixture_id); const c = out.get(k) || { all: 0, on: 0 }; c.all++; if (x.active) c.on++; out.set(k, c); }); } catch { /* اختياري */ }
-    return out;
-  }
-  async function openStreamsFor(fid) { openTab('streams'); $('ws-fid').value = String(fid); $('ws-fixture').value = ''; if ($('ws-manual')) $('ws-manual').value = ''; await loadWs(fid); $('ws-admin').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-  async function deleteManualFull(m) {
-    const own = Number(m.details && m.details.stream_key) || 0;
-    if (own) await client.from('match_sources').delete().eq('fixture_id', own);
-    const r = await client.rpc('delete_match_full', { p_id: m.id });
-    if (!r.error) return null;
-    if (m.fixture_id) { await client.from('fixture_streams').delete().eq('fixture_id', m.fixture_id); await client.from('fixture_manual').delete().eq('fixture_id', m.fixture_id); }
-    const { error: e } = await client.from('matches').delete().eq('id', m.id);
-    return e ? e.message : null;
-  }
   $('match-form').addEventListener('submit', async (event) => {
     event.preventDefault();
     if (!currentUser) return;
@@ -443,7 +312,6 @@
       fixture_id: snap?.fixture_id ?? null, featured: $('match-featured').checked,
       details: {
         ...(snap || {}),
-        ...(matchEditKey ? { stream_key: matchEditKey } : {}),
         info_manual: { channel: $('match-info-channel').value.trim(), commentator: $('match-info-commentator').value.trim(), notes: $('match-info-notes').value.trim() },
       },
     };
@@ -459,38 +327,22 @@
     const savedMsg = $('match-message').textContent; resetMatchForm(); say('match-message', /لم تُحفظ|بدون/.test(savedMsg) ? savedMsg : editId ? 'تم تحديث المباراة (مع التشكيلة والإحصائيات والتفاصيل).' : 'تمت إضافة المباراة (مع التشكيلة والإحصائيات والتفاصيل).'); await loadMatches();
   });
   function resetMatchForm() {
-    matchEditKey = null; $('match-form').reset(); $('match-edit-id').value = ''; $('match-published').checked = true; $('match-featured').checked = false; snap = null; paintSnap();
+    $('match-form').reset(); $('match-edit-id').value = ''; $('match-published').checked = true; $('match-featured').checked = false; snap = null; paintSnap();
     $('match-save').textContent = 'حفظ المباراة'; $('match-cancel-edit').hidden = true;
   }
   $('match-cancel-edit').addEventListener('click', resetMatchForm);
-  $('match-delall').addEventListener('click', async () => {
-    const { data, error } = await client.from('matches').select('id,fixture_id,details,home_team,away_team').limit(1000);
-    if (error) { say('match-message', error.message); return; }
-    if (!(data || []).length) { say('match-message', 'مفيش مباريات يدوية.'); return; }
-    if (!window.confirm(`حذف كل المباريات اليدوية (${data.length}) نهائيًا؟\n\nهيتمسح معاها تشكيلتها وتفاصيلها وسيرفراتها. مفيش رجوع.`)) return;
-    if (!window.confirm(`تأكيد أخير: مسح ${data.length} مباراة يدوية؟`)) return;
-    say('match-message', 'جارٍ الحذف…'); let ok = 0; let bad = 0; let last = '';
-    for (const m of data) { const e = await deleteManualFull(m); if (e) { bad++; last = e; } else ok++; }
-    resetMatchForm(); say('match-message', bad ? `اتحذف ${ok} وفشل ${bad}: ${last}` : `تم حذف ${ok} مباراة يدوية مع سيرفراتها.`); await loadMatches();
-  });
   async function loadMatches() {
     const host = $('admin-matches');
     const { data, error } = await client.from('matches').select('*').order('created_at', { ascending: false }).limit(50);
     if (error) { host.textContent = `تعذّر تحميل المباريات: ${error.message}`; return; }
-    const cnt = await srcCounts((data || []).map(mKey));
-    $('match-delall').hidden = !(data || []).length;
     host.innerHTML = (data || []).map((m) => `<article class="admin-list-item">
-      <div><strong>${esc(ar(m.home_team))} × ${esc(ar(m.away_team))}</strong><small>${esc(m.league || 'كرة القدم')} · ${m.featured ? '<span class="pill star">⭐ مهمة</span>' : ''}<span class="pill ${m.is_published ? 'ok' : 'off'}">${m.is_published ? 'منشورة' : 'مخفية'}</span>${m.details && (m.details.lineups || []).length ? ' · 📋 بيانات كاملة' : ''}${(() => { const c = cnt.get(mKey(m)); return c ? ` · <span class="pill ${c.on ? 'ok' : 'off'}">📺 ${c.on}/${c.all} سيرفر</span>` : ''; })()}</small></div>
-      <div class="row"><button type="button" class="btn outline" data-edit-match="${esc(m.id)}">تعديل</button><button type="button" class="btn outline" data-lu-match="${esc(m.id)}">📋 تشكيلة وأحداث</button><button type="button" class="btn outline" data-str-match="${esc(m.id)}">📺 سيرفرات</button><button type="button" class="btn outline" data-delete-match="${esc(m.id)}">حذف</button></div>
+      <div><strong>${esc(ar(m.home_team))} × ${esc(ar(m.away_team))}</strong><small>${esc(m.league || 'كرة القدم')} · ${m.featured ? '<span class="pill star">⭐ مهمة</span>' : ''}<span class="pill ${m.is_published ? 'ok' : 'off'}">${m.is_published ? 'منشورة' : 'مخفية'}</span>${m.details && (m.details.lineups || []).length ? ' · 📋 بيانات كاملة' : ''}</small></div>
+      <div class="row"><button type="button" class="btn outline" data-edit-match="${esc(m.id)}">تعديل</button><button type="button" class="btn outline" data-lu-match="${esc(m.id)}">📋 تشكيلة وأحداث</button><button type="button" class="btn outline" data-delete-match="${esc(m.id)}">حذف</button></div>
     </article>`).join('') || '<p class="note">لا توجد مباريات يدوية بعد.</p>';
     host.querySelectorAll('[data-lu-match]').forEach((b) => b.addEventListener('click', () => { openTab('lineups'); $('lu-src').value = 'manual'; luSrcChange().then(() => { $('lu-match').value = b.dataset.luMatch; luPick(); }); }));
-    host.querySelectorAll('[data-str-match]').forEach((b) => b.addEventListener('click', async () => {
-      const m = data.find((x) => x.id === b.dataset.strMatch); if (!m) return; b.disabled = true;
-      try { await openStreamsFor(await ensureKey(m)); } catch (e) { say('match-message', `تعذّر فتح السيرفرات: ${e.message}`); } b.disabled = false;
-    }));
     host.querySelectorAll('[data-edit-match]').forEach((b) => b.addEventListener('click', () => {
       const m = data.find((x) => x.id === b.dataset.editMatch); if (!m) return;
-      matchEditKey = (m.details && m.details.stream_key) || null; $('match-edit-id').value = m.id; $('match-home').value = m.home_team; $('match-away').value = m.away_team; $('match-league').value = m.league || '';
+      $('match-edit-id').value = m.id; $('match-home').value = m.home_team; $('match-away').value = m.away_team; $('match-league').value = m.league || '';
       $('match-kickoff').value = localDT(m.kickoff); $('match-status').value = m.status; $('match-home-score').value = m.home_score ?? ''; $('match-away-score').value = m.away_score ?? '';
       $('match-home-logo').value = m.home_logo || ''; $('match-away-logo').value = m.away_logo || '';
       const d = m.details || {}; snap = d.fixture_id || m.fixture_id ? { ...d, fixture_id: m.fixture_id ?? d.fixture_id } : null; paintSnap();
@@ -501,24 +353,30 @@
     host.querySelectorAll('[data-delete-match]').forEach((b) => b.addEventListener('click', async () => {
       const m = data.find((x) => x.id === b.dataset.deleteMatch); if (!m) return;
       if (!window.confirm(`حذف المباراة «${ar(m.home_team)} × ${ar(m.away_team)}» نهائيًا؟\n\nهيتمسح معاها من قاعدة البيانات: التشكيلة والإحصائيات والتفاصيل والمشغّل، ومش هترجع.`)) return;
-      const err = await deleteManualFull(m);
-      const msg = err ? `تعذّر حذف المباراة: ${err}` : 'تم حذف المباراة نهائيًا مع كل بياناتها وسيرفراتها.';
+      let msg = '';
+      const r = await client.rpc('delete_match_full', { p_id: m.id });
+      if (!r.error) { const c = r.data || {}; msg = `تم حذف المباراة نهائيًا مع كل بياناتها${c.stream || c.manual ? ` (مشغّل ${c.stream || 0}، تشكيلة/تفاصيل ${c.manual || 0})` : ''}.`; }
+      else {
+        // الدالة غير مثبّتة بعد: نحذف يدويًا نفس الأشياء
+        if (m.fixture_id) { await client.from('fixture_streams').delete().eq('fixture_id', m.fixture_id); await client.from('fixture_manual').delete().eq('fixture_id', m.fixture_id); }
+        const { error: e } = await client.from('matches').delete().eq('id', m.id);
+        msg = e ? `تعذّر حذف المباراة: ${e.message}` : 'تم حذف المباراة وبياناتها.';
+      }
       say('match-message', msg); await loadMatches();
     }));
   }
 
   /* ======================== قوائم مباريات المزوّد (للمشغّلات والتشكيلات) ======================== */
-  const fixtureCache = new Map(); window.yrFxCache = fixtureCache;
+  const fixtureCache = new Map();
   const ar = (n) => (window.YR_NAMES ? window.YR_NAMES.team(n) : n) || n;
   async function loadApiFixtures(kind) {
-    const IDS = { stream: ['stream-fixture-id', 'stream-fixture-day', 'stream-fixture-status'], ws: ['ws-fixture', 'ws-day', 'ws-fixture-status'], lineup: ['lineup-fixture-select', 'lineup-fixture-day', 'lineup-fixture-status'] }[kind] || ['lineup-fixture-select', 'lineup-fixture-day', 'lineup-fixture-status'];
-    const select = $(IDS[0]);
-    const dayEl = $(IDS[1]);
-    const statusId = IDS[2];
+    const select = $(kind === 'stream' ? 'stream-fixture-id' : 'lineup-fixture-select');
+    const dayEl = $(kind === 'stream' ? 'stream-fixture-day' : 'lineup-fixture-day');
+    const statusId = kind === 'stream' ? 'stream-fixture-status' : 'lineup-fixture-status';
     const offsets = { yesterday: -1, today: 0, tomorrow: 1 };
     select.innerHTML = '<option value="">جارٍ تحميل المباريات...</option>'; say(statusId, '');
     try {
-      const data = await fxList(cairoDate(offsets[dayEl.value] ?? 0));
+      const data = await callFn('football-matches', { action: 'fixtures', sport: 'football', date: cairoDate(offsets[dayEl.value] ?? 0) });
       const fixtures = Array.isArray(data?.fixtures) ? data.fixtures : [];
       fixtures.forEach((f) => fixtureCache.set(String(f.fixture_id), f));
       select.innerHTML = '<option value="">اختر مباراة</option>' + fixtures.map((f) => `<option value="${esc(f.fixture_id)}">${esc(`${ar(f.home_team)} × ${ar(f.away_team)} · ${f.league_label || f.league} · #${f.fixture_id}`)}</option>`).join('');
@@ -532,7 +390,7 @@
   $('match-import-load').addEventListener('click', async () => {
     const sel = $('match-import'); sel.innerHTML = '<option value="">جارٍ التحميل...</option>'; say('match-import-status', '');
     try {
-      const data = await fxList(cairoDate({ yesterday: -1, today: 0, tomorrow: 1 }[$('match-import-day').value] ?? 0));
+      const data = await callFn('football-matches', { action: 'fixtures', sport: 'football', date: cairoDate({ yesterday: -1, today: 0, tomorrow: 1 }[$('match-import-day').value] ?? 0) });
       const fx = Array.isArray(data?.fixtures) ? data.fixtures : []; fx.forEach((f) => fixtureCache.set(String(f.fixture_id), f));
       sel.innerHTML = '<option value="">— اختر مباراة —</option>' + fx.map((f) => `<option value="${esc(f.fixture_id)}">${esc(`${ar(f.home_team)} × ${ar(f.away_team)} · ${f.league_label || f.league}`)}</option>`).join('');
       if (!fx.length) say('match-import-status', 'لا توجد مباريات لهذا اليوم.');
@@ -547,7 +405,7 @@
     $('lg-pick').innerHTML = '<option value="">— أضف بطولة من القائمة —</option>' + lgAvail.filter((a) => !lgList.some((c) => c.l === a.label)).map((a) => `<option value="${esc(a.key)}">${esc(a.label)}</option>`).join('');
   };
   async function loadLeagueOrderAdmin() {
-    try { const d = await fxList(cairoDate(0)); lgAvail = Array.isArray(d?.leagues) ? d.leagues : []; } catch { lgAvail = []; }
+    try { const d = await callFn('football-matches', { action: 'fixtures', sport: 'football', date: cairoDate(0) }); lgAvail = Array.isArray(d?.leagues) ? d.leagues : []; } catch { lgAvail = []; }
     const { data } = await client.from('site_settings').select('value').eq('key', 'league_order').maybeSingle();
     lgList = Array.isArray(data?.value) && data.value.length ? data.value.map((c) => ({ k: c.k, l: c.l })) : lgAvail.slice(0, 12).map((a) => ({ k: a.key, l: a.label }));
     lgRender();
@@ -570,7 +428,7 @@
     const { error } = await client.from('site_settings').delete().eq('key', 'league_order');
     say('lg-msg', error ? error.message : 'تم الرجوع للترتيب الافتراضي.'); if (!error) loadLeagueOrderAdmin();
   });
-  /* ---------- تعديل مباريات المصدر (fixture_overrides) ---------- */
+  /* ---------- تعديل مباريات الـ API (fixture_overrides) ---------- */
   const ovFx = new Map(); let ovMap = new Map();
   const ovLabel = (id) => { const f = ovFx.get(String(id)); return f ? `${ar(f.home_team)} × ${ar(f.away_team)}` : `مباراة #${id}`; };
   const ST_AR = { scheduled: 'لم تبدأ', live: 'مباشر', finished: 'انتهت', postponed: 'مؤجلة', cancelled: 'ملغاة' };
@@ -580,7 +438,7 @@
     ovMap = new Map((data || []).map((o) => [String(o.fixture_id), o]));
     $('ov-list').innerHTML = (data || []).length ? '<h4>التعديلات الحالية</h4>' + data.map((o) => `<article class="admin-list-item"><div><strong>${o.featured ? '⭐ ' : ''}${esc(o.title || ovLabel(o.fixture_id))}</strong><small>${esc(ST_AR[o.status] || 'بدون تغيير حالة')}${o.home_score != null ? ` · ${o.home_score}-${o.away_score ?? ''}` : ''}${o.note ? ` · ${esc(o.note)}` : ''}</small></div><div class="row"><button class="btn outline" type="button" data-ov-del="${esc(o.fixture_id)}">حذف</button></div></article>`).join('') : '';
   }
-  /* مباريات محفوظة (نسخة احتياطية) ليوم معيّن — بتتضاف للقوائم لما المصدر يخلص أو يرجّع فاضي */
+  /* مباريات محفوظة (نسخة احتياطية) ليوم معيّن — بتتضاف للقوائم لما الـ API يخلص أو يرجّع فاضي */
   const dayOf = (k) => (k ? new Date(k).toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }) : '');
   async function snapForDay(iso) {
     try { const { data } = await client.from('fixture_overrides').select('snapshot').not('snapshot', 'is', null).limit(300); return (data || []).map((o) => o.snapshot).filter((s) => s && s.fixture_id && dayOf(s.kickoff) === iso); } catch { return []; }
@@ -590,7 +448,7 @@
     const sel = $('ov-fixture'); sel.innerHTML = '<option value="">جارٍ التحميل...</option>'; say('ov-msg', '');
     try {
       const iso = cairoDate(Number($('ov-day').value) || 0); let api = []; let apiErr = '';
-      try { const data = await fxList(iso); api = Array.isArray(data?.fixtures) ? data.fixtures : []; } catch (e) { apiErr = e.message; }
+      try { const data = await callFn('football-matches', { action: 'fixtures', sport: 'football', date: iso }); api = Array.isArray(data?.fixtures) ? data.fixtures : []; } catch (e) { apiErr = e.message; }
       const fx = mergeFx(api, await snapForDay(iso)); if (!fx.length && apiErr) throw new Error(apiErr); fx.forEach((f) => { fixtureCache.set(String(f.fixture_id), f); ovFx.set(String(f.fixture_id), f); });
       sel.innerHTML = '<option value="">— اختر مباراة —</option>' + fx.map((f) => `<option value="${esc(f.fixture_id)}">${esc(`${ar(f.home_team)} × ${ar(f.away_team)} · ${f.league_label || f.league}`)}</option>`).join('');
       if (!fx.length) say('ov-msg', 'لا توجد مباريات لهذا اليوم.');
@@ -622,9 +480,9 @@
     const keys = new Set(); tmList.forEach((t) => { if (t.en) keys.add(normQ(t.en)); if (t.ar) keys.add(normQ(t.ar)); });
     return [f.home_team, f.away_team].some((n) => n && (keys.has(normQ(n)) || keys.has(normQ(ar(n)))));
   };
-  const impDayLabel = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' });
+  const impDayLabel = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
   const impCount = () => { const n = $('imp-list').querySelectorAll('input[type=checkbox]:checked').length; $('imp-count').textContent = `${n} محددة`; };
-  const impTime = (k) => (k ? new Date(k).toLocaleTimeString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' }) : '');
+  const impTime = (k) => (k ? new Date(k).toLocaleTimeString('ar-EG', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' }) : '');
   async function loadImportant() {
     if (!$('imp-date').value) $('imp-date').value = cairoDate(0);
     if (!tmList.length) await loadTopTeamsAdmin();
@@ -634,7 +492,7 @@
     const data = (all || []).filter((o) => o.snapshot);
     impSavedMap = new Map(data.map((o) => [Number(o.fixture_id), o]));
     const rows = (data || []).slice().sort((a, b) => String(a.snapshot?.kickoff || '').localeCompare(String(b.snapshot?.kickoff || '')));
-    $('imp-saved').innerHTML = rows.length ? rows.map((o) => { const s = o.snapshot || {}; return `<article class="admin-list-item"><div><strong>${esc(ar(s.home_team))} × ${esc(ar(s.away_team))}</strong><small>${esc(s.league_label || s.league || '')} · ${s.kickoff ? esc(new Date(s.kickoff).toLocaleString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) : ''}</small></div><div class="row"><button type="button" class="btn outline" data-imp-ov="${esc(o.fixture_id)}">🛠️ تعديل</button><button type="button" class="btn outline" data-imp-lu="${esc(o.fixture_id)}">📋 تشكيلة وأحداث</button><button type="button" class="btn outline" data-imp-del="${esc(o.fixture_id)}">إزالة من المهمة</button></div></article>`; }).join('') : '<p class="note">لسه مفيش مباريات محفوظة. حمّل مباريات واحفظ المهم منها.</p>';
+    $('imp-saved').innerHTML = rows.length ? rows.map((o) => { const s = o.snapshot || {}; return `<article class="admin-list-item"><div><strong>${esc(ar(s.home_team))} × ${esc(ar(s.away_team))}</strong><small>${esc(s.league_label || s.league || '')} · ${s.kickoff ? esc(new Date(s.kickoff).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) : ''}</small></div><div class="row"><button type="button" class="btn outline" data-imp-ov="${esc(o.fixture_id)}">🛠️ تعديل</button><button type="button" class="btn outline" data-imp-lu="${esc(o.fixture_id)}">📋 تشكيلة وأحداث</button><button type="button" class="btn outline" data-imp-del="${esc(o.fixture_id)}">إزالة من المهمة</button></div></article>`; }).join('') : '<p class="note">لسه مفيش مباريات محفوظة. حمّل مباريات واحفظ المهم منها.</p>';
   }
   $('imp-saved').addEventListener('click', async (e) => {
     const bo = e.target.closest('[data-imp-ov]'); const bl = e.target.closest('[data-imp-lu]'); const b = e.target.closest('[data-imp-del]');
@@ -656,7 +514,7 @@
       for (let i = 0; i < n; i++) {
         const d = new Date(`${start}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + i); const iso = d.toISOString().slice(0, 10);
         say('imp-msg', `جارٍ تحميل ${impDayLabel(iso)} (${i + 1} من ${n})…`);
-        let api = []; try { const data = await fxList(iso); api = (data?.fixtures || []).filter((f) => f.fixture_id && !f.manual); } catch { fails++; }
+        let api = []; try { const data = await callFn('football-matches', { action: 'fixtures', sport: 'football', date: iso }); api = (data?.fixtures || []).filter((f) => f.fixture_id && !f.manual); } catch { fails++; }
         const fx = mergeFx(api, await snapForDay(iso)); fx.forEach((f) => impFx.set(Number(f.fixture_id), f)); days.push([iso, fx]);
       }
       $('imp-list').innerHTML = days.map(([iso, fx]) => `<h4>${esc(impDayLabel(iso))} <small>(${fx.length})</small></h4>` + (fx.length ? fx.map((f) => {
@@ -664,7 +522,7 @@
         return `<label class="imp-row"><input type="checkbox" data-fx="${id}" data-top="${isTopFx(f) ? 1 : 0}"${pre ? ' checked' : ''}><span><b>${esc(ar(f.home_team))} × ${esc(ar(f.away_team))}</b><small>${esc(f.league_label || f.league || '')} · ${esc(impTime(f.kickoff))}${impSavedMap.get(id) ? ' · <i class="pill ok">محفوظة</i>' : ''}${isTopFx(f) ? ' · <i class="pill star">فريق مهم</i>' : ''}${hid ? ' · <i class="pill off">مخفية</i>' : ''}</small></span></label>`;
       }).join('') : '<p class="note">لا توجد مباريات.</p>')).join('');
       const total = impFx.size; $('imp-tools').hidden = !total; impCount();
-      say('imp-msg', total ? `تم تحميل ${total} مباراة. علّم المهم واضغط حفظ.${fails ? ` (تعذّر تحميل ${fails} يوم — ممكن الحصة خلصت)` : ''}` : (fails ? 'تعذّر تحميل المباريات (ممكن حصة المصدر خلصت).' : 'لا توجد مباريات في الفترة دي.'));
+      say('imp-msg', total ? `تم تحميل ${total} مباراة. علّم المهم واضغط حفظ.${fails ? ` (تعذّر تحميل ${fails} يوم — ممكن الحصة خلصت)` : ''}` : (fails ? 'تعذّر تحميل المباريات (ممكن حصة الـ API خلصت).' : 'لا توجد مباريات في الفترة دي.'));
     } catch (e) { say('imp-msg', e.message); } finally { btn.disabled = false; }
   });
   $('imp-list').addEventListener('change', impCount);
@@ -690,7 +548,7 @@
     } catch (e) { say('imp-msg', e.message); } finally { btn.disabled = false; }
   });
 
-  /* ---------- التشكيلات والأحداث (مباراة يدوية أو من المصدر) ---------- */
+  /* ---------- التشكيلات والأحداث (مباراة يدوية أو من الـ API) ---------- */
   let luRows = new Map(); let luCur = null; // { kind:'manual'|'api', id, row }
   async function luSrcChange() {
     const api = $('lu-src').value === 'api'; $('lu-day-wrap').hidden = !api; $('lu-load').hidden = !api; $('lu-editor').hidden = true; luCur = null; luRows.clear();
@@ -708,7 +566,7 @@
     const sel = $('lu-match'); sel.innerHTML = '<option value="">جارٍ التحميل…</option>'; luRows.clear();
     try {
       const iso = cairoDate(Number($('lu-day').value) || 0); let api = []; let apiErr = '';
-      try { const data = await fxList(iso); api = data?.fixtures || []; } catch (e) { apiErr = e.message; }
+      try { const data = await callFn('football-matches', { action: 'fixtures', sport: 'football', date: iso }); api = data?.fixtures || []; } catch (e) { apiErr = e.message; }
       const fx = mergeFx(api, await snapForDay(iso)).filter((f) => f.fixture_id && !f.manual); if (!fx.length && apiErr) throw new Error(apiErr); fx.forEach((f) => luRows.set(String(f.fixture_id), f));
       sel.innerHTML = '<option value="">— اختر مباراة —</option>' + fx.map((f) => `<option value="${esc(f.fixture_id)}">${esc(`${ar(f.home_team)} × ${ar(f.away_team)} · ${f.league_label || f.league}`)}</option>`).join('');
       say('lu-msg', fx.length ? '' : 'لا توجد مباريات لهذا اليوم.');
@@ -764,7 +622,7 @@
     $('tm-pick').innerHTML = '<option value="">— اختر فريق من مباريات اليوم —</option>' + [...tmSeen].filter(([en]) => !taken.has(en.toLowerCase())).sort((a, b) => a[1].localeCompare(b[1])).map(([en, a]) => `<option value="${esc(en)}">${esc(a)} — ${esc(en)}</option>`).join('');
   };
   async function loadTopTeamsAdmin() {
-    try { const d = await fxList(cairoDate(0)); (d?.fixtures || []).forEach((f) => { [f.home_team, f.away_team].forEach((n) => n && tmSeen.set(n, ar(n))); }); } catch { /* اختياري */ }
+    try { const d = await callFn('football-matches', { action: 'fixtures', sport: 'football', date: cairoDate(0) }); (d?.fixtures || []).forEach((f) => { [f.home_team, f.away_team].forEach((n) => n && tmSeen.set(n, ar(n))); }); } catch { /* اختياري */ }
     const { data } = await client.from('site_settings').select('value').eq('key', 'top_teams').maybeSingle();
     tmList = Array.isArray(data?.value) && data.value.length ? data.value.map((t) => ({ en: t.en || '', ar: t.ar || '' })) : DEFAULT_TOP.map((t) => ({ ...t }));
     tmRender();
@@ -821,7 +679,7 @@
     if (error) { $('ad-list').innerHTML = ''; say('ad-msg', /site_ads|relation/.test(error.message) ? 'شغّل ملف supabase-ads.sql في Supabase الأول.' : error.message); return; }
     adCache = data || [];
     const T = { image: '🖼️ صورة', video: '🎬 فيديو', youtube: '▶️ يوتيوب' };
-    $('ad-list').innerHTML = adCache.length ? adCache.map((a) => `<article class="admin-list-item"><div><strong>${esc(a.title)} · ${esc(T[a.media_type] || a.media_type)} ${a.active ? '' : '(متوقف)'}</strong><small>👁️ ${Number(a.impressions).toLocaleString('ar-EG-u-nu-latn')} مشاهدة · 👆 ${Number(a.clicks).toLocaleString('ar-EG-u-nu-latn')} نقرة${a.impressions ? ' (' + (a.clicks / a.impressions * 100).toFixed(1) + '%)' : ''} · ${esc(a.pages)}</small></div><div class="row"><button class="btn outline" type="button" data-ad-edit="${esc(a.id)}">تعديل</button><button class="btn outline" type="button" data-ad-tg="${esc(a.id)}">${a.active ? 'إيقاف' : 'تشغيل'}</button><button class="btn outline" type="button" data-ad-del="${esc(a.id)}">حذف</button></div></article>`).join('') : '<p class="note">مفيش إعلانات لسه.</p>';
+    $('ad-list').innerHTML = adCache.length ? adCache.map((a) => `<article class="admin-list-item"><div><strong>${esc(a.title)} · ${esc(T[a.media_type] || a.media_type)} ${a.active ? '' : '(متوقف)'}</strong><small>👁️ ${Number(a.impressions).toLocaleString('ar-EG')} مشاهدة · 👆 ${Number(a.clicks).toLocaleString('ar-EG')} نقرة${a.impressions ? ' (' + (a.clicks / a.impressions * 100).toFixed(1) + '%)' : ''} · ${esc(a.pages)}</small></div><div class="row"><button class="btn outline" type="button" data-ad-edit="${esc(a.id)}">تعديل</button><button class="btn outline" type="button" data-ad-tg="${esc(a.id)}">${a.active ? 'إيقاف' : 'تشغيل'}</button><button class="btn outline" type="button" data-ad-del="${esc(a.id)}">حذف</button></div></article>`).join('') : '<p class="note">مفيش إعلانات لسه.</p>';
   }
   $('ad-reset')?.addEventListener('click', adReset);
   $('ad-form')?.addEventListener('submit', async (e) => {
@@ -902,7 +760,7 @@
   $('nm-load').addEventListener('click', async () => {
     $('nm-list').innerHTML = '<p class="note">جارٍ التحميل…</p>';
     try {
-      const d = await fxList(cairoDate(Number($('nm-day').value) || 0));
+      const d = await callFn('football-matches', { action: 'fixtures', sport: 'football', date: cairoDate(Number($('nm-day').value) || 0) });
       const set = new Set(); (d?.fixtures || []).forEach((f) => { [f.home_team, f.away_team].forEach((n) => n && set.add(n)); });
       (d?.fixtures || []).forEach((f) => { [f.home_team, f.away_team].forEach((n) => n && tmSeen.set(n, ar(n))); });
       $('nm-list').innerHTML = set.size ? nmRows([...set].sort()) : '<p class="note">لا توجد مباريات لهذا اليوم.</p>';
@@ -990,10 +848,10 @@
   /* ---------- نسخة كاملة من المباراة (تشكيلة + أحداث + إحصائيات) تتحفظ مع المباراة ---------- */
   let snap = null; // { fixture_id, home_id, away_id, events, lineups, stats, info, manual, saved_at }
   const snapSummary = (s) => !s ? 'لا يوجد. اختر مباراة من القائمة أعلاه لحفظ التشكيلة والأحداث والإحصائيات مع المباراة.'
-    : `تشكيلة ${(s.lineups || []).length ? '✓' : '✗'} · أحداث ${(s.events || []).length ? `✓ (${s.events.length})` : '✗'} · إحصائيات ${Object.keys(s.stats || {}).length ? '✓' : '✗'} · معلومات ${s.info && Object.keys(s.info).length ? '✓' : '✗'}${s.saved_at ? ` · آخر تحديث ${new Date(s.saved_at).toLocaleString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', dateStyle: 'short', timeStyle: 'short' })}` : ''}`;
+    : `تشكيلة ${(s.lineups || []).length ? '✓' : '✗'} · أحداث ${(s.events || []).length ? `✓ (${s.events.length})` : '✗'} · إحصائيات ${Object.keys(s.stats || {}).length ? '✓' : '✗'} · معلومات ${s.info && Object.keys(s.info).length ? '✓' : '✗'}${s.saved_at ? ` · آخر تحديث ${new Date(s.saved_at).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', dateStyle: 'short', timeStyle: 'short' })}` : ''}`;
   const paintSnap = () => { $('match-snap-status').textContent = snapSummary(snap); $('match-snap-refresh').hidden = !snap?.fixture_id; };
   async function pullSnapshot(fid) {
-    const res = await callFn('sports-data', { action: 'fixture', sport: 'football', fixtureId: Number(fid) });
+    const res = await callFn('football-matches', { action: 'fixture', sport: 'football', fixtureId: Number(fid) });
     const f = res?.fixture || {};
     let manual = null;
     try { const { data } = await client.from('fixture_manual').select('lineups,info').eq('fixture_id', Number(fid)).maybeSingle(); manual = data || null; } catch { /* اختياري */ }
@@ -1068,244 +926,6 @@
       say('stream-message', e ? `تعذّر حذف المشغّل: ${e.message}` : 'تم حذف المشغّل.'); if (!e) await loadStreams();
     }));
   }
-
-
-  /* ======================== إدارة السيرفرات (match_sources) — تصميم جديد ======================== */
-  let wsFid = 0; let wsRows = [];
-  const wsType = { embed: 'Embed', mp4: 'MP4', hls: 'HLS' };
-  const guessType = (u) => { const p = (() => { try { return new URL(u).pathname.toLowerCase(); } catch { return ''; } })(); return /\.m3u8$/.test(p) ? 'hls' : /\.(mp4|webm|mov)$/.test(p) ? 'mp4' : 'embed'; };
-  const hostOf = (u) => { try { const x = new URL(u); return x.hostname.replace(/^www\./, '') + (x.pathname.length > 1 ? x.pathname : ''); } catch { return String(u || ''); } };
-  const fxTitle = (f) => (f ? `${ar(f.home_team)} × ${ar(f.away_team)}` : '');
-  async function findManualByKey(fid) {
-    try { const r = await client.from('matches').select('id,home_team,away_team,kickoff,details').eq('details->>stream_key', String(fid)).maybeSingle(); return r.data || null; } catch { return null; }
-  }
-  async function wsMatchName(fid) {
-    const c = fixtureCache.get(String(fid)); if (c) return fxTitle(c);
-    try { const r = await client.from('fixture_overrides').select('title,snapshot').eq('fixture_id', Number(fid)).maybeSingle(); const o = r.data; if (o?.snapshot?.home_team) return fxTitle(o.snapshot); if (o?.title) return o.title; } catch { /* اختياري */ }
-    try { const r = await client.from('matches').select('home_team,away_team').eq('fixture_id', Number(fid)).maybeSingle(); if (r.data) return fxTitle(r.data); } catch { /* اختياري */ }
-    const mm = await findManualByKey(fid); if (mm) return fxTitle(mm);
-    return `مباراة رقم ${fid}`;
-  }
-  function wsSetKind(k) { $('ws-kind').value = k; document.querySelectorAll('#ws-kind-seg [data-k]').forEach((b) => b.classList.toggle('on', b.dataset.k === k)); }
-  function wsOpenEditor(s) {
-    $('ws-edit-id').value = s ? s.id : ''; $('ws-form').hidden = false;
-    $('ws-form-title').textContent = s ? 'تعديل السيرفر' : 'إضافة سيرفر';
-    wsSetKind(s ? s.kind : ($('ws-kind').value || 'live'));
-    $('ws-url').value = s ? s.url : ''; $('ws-channel').value = s ? s.channel : ''; $('ws-type').value = s ? s.src_type : 'auto'; $('ws-mode').value = (s && s.embed_mode) || 'safe'; $('ws-preview').value = s ? s.preview_url : '';
-    $('ws-active').checked = s ? s.active : true; $('ws-default').checked = s ? s.is_default : false;
-    $('ws-save').textContent = s ? 'حفظ التعديلات' : 'إضافة السيرفر'; $('pv-ws').hidden = true;
-    $('ws-form').scrollIntoView({ behavior: 'smooth', block: 'center' }); try { $('ws-url').focus({ preventScroll: true }); } catch { /* */ }
-  }
-  function wsCloseEditor() { $('ws-form').hidden = true; $('ws-edit-id').value = ''; $('pv-ws').hidden = true; }
-  const nameOfRow = (s) => { const same = wsRows.filter((x) => x.kind === s.kind); return s.channel || `سيرفر ${same.indexOf(s) + 1}`; };
-  function wsRender() {
-    const host = $('ws-list'); const cnt = {};
-    host.innerHTML = wsRows.length ? wsRows.map((s, i) => {
-      cnt[s.kind] = (cnt[s.kind] || 0) + 1;
-      const first = i === 0 || wsRows[i - 1].kind !== s.kind; const last = i === wsRows.length - 1 || wsRows[i + 1].kind !== s.kind;
-      return `<article class="sv2${s.active ? '' : ' off'}" data-id="${esc(s.id)}"><span class="sv2-num">${cnt[s.kind]}</span>
-        <div class="sv2-body"><div class="sv2-top"><b>${esc(s.channel || `سيرفر ${cnt[s.kind]}`)}</b><span class="pill ${s.kind}">${s.kind === 'live' ? '🔴 بث' : '🎬 ملخص'}</span><span class="pill">${esc(wsType[s.src_type] || s.src_type)}</span>${s.embed_mode === 'compat' ? '<span class="pill">متوافق</span>' : s.embed_mode === 'noref' ? '<span class="pill">بدون مُحيل</span>' : ''}${s.is_default ? '<span class="pill def">★ افتراضي</span>' : ''}${s.active ? '' : '<span class="pill offp">معطّل</span>'}</div><small dir="ltr">${esc(hostOf(s.url))}</small></div>
-        <div class="sv2-acts"><button type="button" class="ib" data-a="up" title="لأعلى" ${first ? 'disabled' : ''}>⬆️</button><button type="button" class="ib" data-a="down" title="لأسفل" ${last ? 'disabled' : ''}>⬇️</button><button type="button" class="btn outline" data-a="try">▶ تجربة</button><button type="button" class="btn outline" data-a="edit">✏️ تعديل</button><button type="button" class="btn outline" data-a="toggle">${s.active ? 'تعطيل' : 'تفعيل'}</button><button type="button" class="btn danger" data-a="del">🗑️ حذف</button></div>
-        <div class="pv" hidden></div></article>`;
-    }).join('') : '<div class="sv2-empty">لسه مفيش سيرفرات للمباراة دي.<br>اضغط «➕ إضافة سيرفر» (أو «إضافة عدة سيرفرات» تحت) عشان تبدأ.</div>';
-    const live = wsRows.filter((x) => x.kind === 'live').length; const hl = wsRows.length - live; const on = wsRows.filter((x) => x.active).length;
-    $('ws-meta').textContent = `رقم المباراة #${wsFid} · ${wsRows.length} سيرفر (🔴 ${live} بث · 🎬 ${hl} ملخص) · المفعّل ${on}`;
-    $('ws-idnote').textContent = wsFid >= 3e9 ? 'تنبيه: ده رقم سبورت سورس (كبير). لو صفحة المباراة في الموقع برقم تاني، استخدم «نقل الكل» من «أدوات إضافية».' : '';
-  }
-  async function wsReload() {
-    const { data, error } = await client.from('match_sources').select('*').eq('fixture_id', wsFid).order('sort_order').order('created_at');
-    if (error) { $('ws-list').innerHTML = `<p class="note">تعذّر التحميل: ${esc(error.message)}. شغّل ملف supabase-watch.sql أولًا.</p>`; return false; }
-    wsRows = (data || []).slice().sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'live' ? -1 : 1)); // البث الأول ثم الملخصات (الترتيب جوه كل نوع محفوظ)
-    wsRender(); loadAllWs(); return true;
-  }
-  async function loadWs(fid) {
-    wsFid = Number(fid) || 0; $('ws-box').hidden = !wsFid; wsCloseEditor(); wsRows = [];
-    if (!wsFid) return;
-    $('ws-list').innerHTML = '<p class="note">جارٍ التحميل…</p>'; $('ws-title').textContent = '…'; say('ws-msg', '');
-    $('ws-title').textContent = await wsMatchName(wsFid);
-    await wsReload();
-  }
-  /* ---------- المباريات اللي فيها سيرفرات (مجمّعة) ---------- */
-  let waRows = []; let waNames = new Map();
-  async function loadAllWs() {
-    const host = $('wa-list'); if (!host) return;
-    const { data, error } = await client.from('match_sources').select('fixture_id,kind,active,channel,created_at').order('created_at', { ascending: false }).limit(1000);
-    if (error) { host.innerHTML = `<p class="note">تعذّر التحميل: ${esc(error.message)}. شغّل ملف supabase-watch.sql أولًا.</p>`; return; }
-    waRows = data || [];
-    const ids = [...new Set(waRows.map((s) => Number(s.fixture_id)))]; waNames = new Map();
-    ids.forEach((id) => { const c = fixtureCache.get(String(id)); if (c) waNames.set(id, { t: fxTitle(c), k: c.kickoff }); });
-    if (ids.length) {
-      try { const r = await client.from('fixture_overrides').select('fixture_id,title,snapshot').in('fixture_id', ids); (r.data || []).forEach((o) => { if (waNames.get(Number(o.fixture_id))) return; const s = o.snapshot; if (s?.home_team) waNames.set(Number(o.fixture_id), { t: fxTitle(s), k: s.kickoff }); else if (o.title) waNames.set(Number(o.fixture_id), { t: o.title }); }); } catch { /* اختياري */ }
-      try { const r = await client.from('matches').select('home_team,away_team,kickoff,details').not('details->>stream_key', 'is', null).limit(1000); (r.data || []).forEach((m) => { const k = Number(m.details && m.details.stream_key); if (k && ids.includes(k) && !waNames.get(k)) waNames.set(k, { t: fxTitle(m), k: m.kickoff, manual: true }); }); } catch { /* اختياري */ }
-      try { const r = await client.from('matches').select('fixture_id,home_team,away_team,kickoff').in('fixture_id', ids); (r.data || []).forEach((m) => { if (!waNames.get(Number(m.fixture_id))) waNames.set(Number(m.fixture_id), { t: fxTitle(m), k: m.kickoff }); }); } catch { /* اختياري */ }
-    }
-    waRender();
-  }
-  function waRender() {
-    const host = $('wa-list'); const q = ($('wa-q').value || '').trim().toLowerCase();
-    const groups = new Map();
-    waRows.forEach((s) => { const id = Number(s.fixture_id); const g = groups.get(id) || { id, live: 0, hl: 0, on: 0, last: s.created_at }; if (s.kind === 'live') g.live++; else g.hl++; if (s.active) g.on++; groups.set(id, g); });
-    const list = [...groups.values()].filter((g) => !q || `${(waNames.get(g.id) || {}).t || ''} ${g.id}`.toLowerCase().includes(q));
-    $('wa-count').textContent = `${list.length} مباراة`;
-    host.innerHTML = list.length ? list.map((g) => { const n = waNames.get(g.id) || {};
-      const when = n.k ? new Date(n.k).toLocaleString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
-      return `<article class="wa-card${g.id === wsFid ? ' cur' : ''}"><div><b>${esc(n.t || `مباراة رقم ${g.id}`)}</b><small>${n.manual ? '✍️ يدوية' : '#' + g.id}${when ? ' · ' + esc(when) : ''}</small>
-        <div class="wa-pills"><span class="pill live">🔴 ${g.live}</span><span class="pill">🎬 ${g.hl}</span><span class="pill ${g.on ? 'def' : 'offp'}">${g.on} مفعّل</span></div></div>
-        <button type="button" class="btn outline" data-wa-open="${g.id}">فتح</button></article>`; }).join('') : '<p class="note">لسه ما أضفتش سيرفرات لأي مباراة.</p>';
-  }
-  $('wa-q').addEventListener('input', waRender);
-  $('wa-list').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-wa-open]'); if (!b) return; const id = Number(b.dataset.waOpen);
-    $('ws-fid').value = String(id); $('ws-fixture').value = ''; loadWs(id).then(() => $('ws-admin').scrollIntoView({ behavior: 'smooth', block: 'start' }));
-  });
-  /* ---------- قايمة سيرفرات المباراة: تجربة / تعديل / تعطيل / حذف / ترتيب ---------- */
-  $('ws-list').addEventListener('click', async (e) => {
-    const b = e.target.closest('[data-a]'); if (!b) return; const card = b.closest('.sv2'); const s = wsRows.find((x) => x.id === card.dataset.id); if (!s) return; const a = b.dataset.a;
-    if (a === 'try') { const pv = card.querySelector('.pv'); if (!pv.hidden && pv.childElementCount) { pv.hidden = true; pv.innerHTML = ''; return; } window.__pvShow && window.__pvShow(pv, s.url, s.src_type, s.embed_mode); return; }
-    if (a === 'edit') { wsOpenEditor(s); return; }
-    b.disabled = true;
-    try {
-      if (a === 'toggle') { const r = await client.from('match_sources').update({ active: !s.active }).eq('id', s.id); say('ws-msg', r.error ? `تعذّر التحديث: ${r.error.message}` : (s.active ? 'تم تعطيل السيرفر.' : 'تم تفعيل السيرفر.')); }
-      else if (a === 'del') { if (!window.confirm(`حذف «${nameOfRow(s)}» نهائيًا؟`)) return; const r = await client.from('match_sources').delete().eq('id', s.id); say('ws-msg', r.error ? `تعذّر الحذف: ${r.error.message}` : 'تم حذف السيرفر.'); }
-      else if (a === 'up' || a === 'down') {
-        const same = wsRows.filter((x) => x.kind === s.kind); const k = same.indexOf(s); const j = k + (a === 'up' ? -1 : 1); if (j < 0 || j >= same.length) return;
-        [same[k], same[j]] = [same[j], same[k]];
-        const res = await Promise.all(same.map((x, n) => client.from('match_sources').update({ sort_order: n }).eq('id', x.id))); const bad = res.find((x) => x.error);
-        say('ws-msg', bad ? `تعذّر الترتيب: ${bad.error.message}` : 'تم تغيير الترتيب.');
-      }
-    } finally { b.disabled = false; }
-    await wsReload();
-  });
-  $('ws-kind-seg').addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (b) wsSetKind(b.dataset.k); });
-  $('ws-add').addEventListener('click', () => { if (!wsFid) { say('ws-msg', 'اختر مباراة أولًا.'); return; } wsOpenEditor(null); });
-  $('ws-cancel').addEventListener('click', wsCloseEditor);
-  /* ترقيم تلقائي + حذف الكل + إضافة جماعية + نقل لمباراة تانية */
-  $('ws-autonum').addEventListener('click', async () => {
-    if (!wsFid || !wsRows.length) { say('ws-msg', 'مفيش سيرفرات لترقيمها.'); return; }
-    if (!window.confirm('هنسمّي كل السيرفرات «سيرفر 1، 2، 3…» بالترتيب الحالي (وده هيستبدل الأسماء الحالية). نكمّل؟')) return;
-    const counters = {}; const res = await Promise.all(wsRows.map((s) => { counters[s.kind] = (counters[s.kind] || 0) + 1; return client.from('match_sources').update({ channel: `سيرفر ${counters[s.kind]}`, sort_order: counters[s.kind] - 1 }).eq('id', s.id); }));
-    const bad = res.find((x) => x.error); say('ws-msg', bad ? `تعذّر الترقيم: ${bad.error.message}` : 'تم ترقيم السيرفرات.'); await wsReload();
-  });
-  $('ws-delall').addEventListener('click', async () => {
-    if (!wsFid || !wsRows.length) { say('ws-msg', 'مفيش سيرفرات للحذف.'); return; }
-    if (!window.confirm(`تحذف كل ${wsRows.length} سيرفر في المباراة دي؟ مفيش رجوع.`)) return;
-    const r = await client.from('match_sources').delete().eq('fixture_id', wsFid); say('ws-msg', r.error ? `تعذّر الحذف: ${r.error.message}` : 'تم حذف كل السيرفرات.'); await wsReload();
-  });
-  $('ws-bulk-add').addEventListener('click', async () => {
-    if (!currentUser || !wsFid) { say('ws-msg', 'اختر مباراة أولًا.'); return; }
-    const kind = $('ws-bulk-kind').value; const lines = $('ws-bulk').value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-    if (!lines.length) { say('ws-msg', 'اكتب سيرفر واحد على الأقل (سطر لكل سيرفر).'); return; }
-    if (lines.length > 40) { say('ws-msg', 'الحد الأقصى 40 سيرفر في المرة.'); return; }
-    const have = wsRows.filter((x) => x.kind === kind).length; const rows = []; const bad = [];
-    lines.forEach((line, i) => {
-      const p = line.search(/https?:\/\//i);
-      if (p < 0) { bad.push(i + 1); return; }
-      const name = line.slice(0, p).replace(/[|\-–:،,\s]+$/u, '').trim().slice(0, 80);
-      const url = line.slice(p).trim().split(/\s+/)[0];
-      if (!httpsOk(url)) { bad.push(i + 1); return; }
-      rows.push({ fixture_id: wsFid, kind, url, src_type: guessType(url), channel: name || `سيرفر ${have + rows.length + 1}`, preview_url: '', active: true, is_default: false, sort_order: have + rows.length });
-    });
-    if (!rows.length) { say('ws-msg', `ماقدرتش أقرأ أي رابط (لازم يبدأ بـ https://). الأسطر: ${bad.join('، ')}`); return; }
-    say('ws-msg', 'جارٍ الإضافة…');
-    const r = await client.from('match_sources').insert(rows);
-    if (r.error) { say('ws-msg', `تعذّرت الإضافة: ${r.error.message}`); return; }
-    $('ws-bulk').value = ''; say('ws-msg', `تمت إضافة ${rows.length} سيرفر${bad.length ? ` — وتخطّيت الأسطر غير الصالحة: ${bad.join('، ')}` : ''}.`); await wsReload(); autoKeep();
-  });
-  $('ws-move').addEventListener('click', async () => {
-    const to = Number($('ws-move-to').value);
-    if (!wsFid || !wsRows.length) { say('ws-msg', 'مفيش سيرفرات للنقل.'); return; }
-    if (!Number.isSafeInteger(to) || to <= 0 || to === wsFid) { say('ws-msg', 'اكتب رقم مباراة صحيح ومختلف عن الحالي.'); return; }
-    if (!window.confirm(`تنقل ${wsRows.length} سيرفر من المباراة ${wsFid} للمباراة ${to}؟`)) return;
-    const ex = await client.from('match_sources').select('id', { count: 'exact', head: true }).eq('fixture_id', to); const base = ex.count || 0;
-    const res = await Promise.all(wsRows.map((s, i) => client.from('match_sources').update({ fixture_id: to, sort_order: base + i }).eq('id', s.id))); const bad = res.find((x) => x.error);
-    if (bad) { say('ws-msg', `تعذّر النقل: ${bad.error.message}`); await wsReload(); return; }
-    const n = wsRows.length; $('ws-move-to').value = ''; $('ws-fid').value = String(to); $('ws-fixture').value = ''; await loadWs(to); say('ws-msg', `تم نقل ${n} سيرفر للمباراة ${to}.`);
-  });
-  /* حفظ المباراة كاملة: بيانات + تشكيلة + أحداث + إحصائيات (والسيرفرات محفوظة أصلًا في match_sources) — عشان الصفحة تفضل شغّالة لو المصدر وقف */
-  async function saveFullMatch(fid, silent) {
-    fid = Number(fid); if (!Number.isSafeInteger(fid) || fid <= 0) throw new Error('اختر مباراة أولًا.');
-    let ex = await client.from('fixture_overrides').select('fixture_id,featured,hide_important,snapshot,detail').eq('fixture_id', fid).maybeSingle();
-    if (ex.error) ex = await client.from('fixture_overrides').select('fixture_id,featured,snapshot').eq('fixture_id', fid).maybeSingle();
-    const old = ex.data || null;
-    if (silent && old?.snapshot) return null; // الحفظ التلقائي: لو المباراة محفوظة قبل كده منلمسهاش
-    let f = fixtureCache.get(String(fid)) || null; let det = null; let apiErr = '';
-    {
-      try {
-        const p = await pullSnapshot(fid);
-        if (p.fixture && (p.fixture.home_team || p.fixture.away_team)) f = p.fixture;
-        det = { events: p.snap.events || [], lineups: p.snap.lineups || [], stats: p.snap.stats || {}, info: p.snap.info || {} };
-      } catch (e) { apiErr = e.message; }
-    }
-    if (!f) throw new Error(apiErr || 'مش لاقي بيانات المباراة. اختارها من القايمة الأول، أو جرّب لما المصدر يشتغل.');
-    const now = new Date().toISOString();
-    const hasDet = det && (det.lineups.length || det.events.length || Object.keys(det.stats).length);
-    const snapshot = old?.snapshot?._edited ? old.snapshot : { ...(old?.snapshot || {}), ...f, fixture_id: fid };
-    const row = { fixture_id: fid, snapshot, title: `${ar(snapshot.home_team)} × ${ar(snapshot.away_team)}`, updated_at: now };
-    if (hasDet) row.detail = { ...det, saved_at: now };
-    if (!old) { row.featured = false; row.hide_important = true; } // محفوظة كنسخة احتياطية بس، مش في «المهمة»
-    let r = await client.from('fixture_overrides').upsert(row, { onConflict: 'fixture_id' });
-    if (r.error && /hide_important/.test(r.error.message)) { delete row.hide_important; r = await client.from('fixture_overrides').upsert(row, { onConflict: 'fixture_id' }); }
-    if (r.error) throw new Error(/detail/.test(r.error.message) ? 'شغّل ملف supabase-match-save.sql في Supabase الأول.' : /snapshot/.test(r.error.message) ? 'شغّل ملف supabase-snapshot.sql في Supabase الأول.' : r.error.message);
-    const cnt = await client.from('match_sources').select('id', { count: 'exact', head: true }).eq('fixture_id', fid);
-    const d2 = hasDet ? det : (old?.detail || null);
-    return { lineups: !!(d2?.lineups || []).length, events: (d2?.events || []).length, stats: !!Object.keys(d2?.stats || {}).length, sources: cnt.count || 0, keptOld: !hasDet && !!old?.detail, apiErr };
-  }
-  const autoKeep = () => { if (wsFid) saveFullMatch(wsFid, true).catch(() => {}); };
-  $('ws-savefull').addEventListener('click', async () => {
-    if (!wsFid) { say('ws-msg', 'اختر مباراة أولًا.'); return; }
-    if (wsFid >= 8e12) { say('ws-msg', 'دي مباراة يدوية — بياناتها محفوظة أصلًا في «المباريات اليدوية».'); return; }
-    const b = $('ws-savefull'); b.disabled = true; say('ws-msg', 'جارٍ حفظ المباراة…');
-    try {
-      const s = await saveFullMatch(wsFid, false);
-      say('ws-msg', `تم حفظ المباراة ✓ — بياناتها ✓ · تشكيلة ${s.lineups ? '✓' : '✗ (لسه ما نزلتش)'} · أحداث ${s.events || '✗'} · إحصائيات ${s.stats ? '✓' : '✗'} · سيرفرات ${s.sources}${s.keptOld ? ' (احتفظت بالتفاصيل المحفوظة قبل كده)' : ''}${s.apiErr ? ` — تحذير: المصدر ردّ بـ «${s.apiErr}» فاتحفظت بيانات المباراة الأساسية بس` : ''}`);
-    } catch (e) { say('ws-msg', e.message); } finally { b.disabled = false; }
-  });
-  $('ws-day').addEventListener('change', () => loadApiFixtures('ws'));
-  async function loadWsManual() {
-    const sel = $('ws-manual'); if (!sel) return;
-    const { data } = await client.from('matches').select('id,home_team,away_team,kickoff,fixture_id,details').order('created_at', { ascending: false }).limit(200);
-    wsManualRows = data || [];
-    sel.innerHTML = '<option value="">— اختر مباراة يدوية —</option>' + wsManualRows.map((m) => `<option value="${esc(m.id)}">${esc(fxTitle(m))}</option>`).join('');
-  }
-  let wsManualRows = [];
-  $('ws-manual').addEventListener('change', async () => {
-    const m = wsManualRows.find((x) => x.id === $('ws-manual').value); if (!m) return;
-    try { const k = await ensureKey(m); $('ws-fixture').value = ''; $('ws-fid').value = ''; await loadWs(k); } catch (e) { say('ws-fixture-status', e.message); }
-  });
-  $('wa-delall').addEventListener('click', async () => {
-    const n = waRows.length; if (!n) { say('ws-msg', 'مفيش سيرفرات.'); return; }
-    const games = new Set(waRows.map((x) => x.fixture_id)).size;
-    if (!confirm(`حذف كل السيرفرات (${n} سيرفر في ${games} مباراة) نهائيًا؟\n\nالمباريات نفسها مش هتتمسح. مفيش رجوع.`)) return;
-    if (!confirm('تأكيد أخير: مسح كل السيرفرات؟')) return;
-    $('wa-delall').disabled = true;
-    const { error } = await client.from('match_sources').delete().gte('created_at', '1970-01-01');
-    $('wa-delall').disabled = false;
-    if (error) { say('ws-msg', error.message); return; }
-    wsRows = []; if (wsFid) wsRender(); await loadAllWs(); say('ws-msg', `تم حذف كل السيرفرات (${n}).`);
-  });
-  $('ws-fixture').addEventListener('change', () => { $('ws-fid').value = ''; loadWs($('ws-fixture').value); });
-  $('ws-fid').addEventListener('change', () => { const v = Number($('ws-fid').value); if (Number.isSafeInteger(v) && v > 0) { $('ws-fixture').value = ''; loadWs(v); } });
-  $('ws-form').addEventListener('submit', async (event) => {
-    event.preventDefault();
-    if (!currentUser || !wsFid) { say('ws-msg', 'اختر مباراة أولًا.'); return; }
-    const url = $('ws-url').value.trim(); const preview = $('ws-preview').value.trim();
-    if (!httpsOk(url)) { say('ws-msg', 'رابط السيرفر لازم يبدأ بـ https://'); return; }
-    if (preview && !httpsOk(preview)) { say('ws-msg', 'رابط الصورة لازم يبدأ بـ https://'); return; }
-    const type = $('ws-type').value === 'auto' ? guessType(url) : $('ws-type').value; const kind = $('ws-kind').value;
-    const row = { fixture_id: wsFid, kind, url, src_type: type, channel: $('ws-channel').value.trim(), preview_url: preview, active: $('ws-active').checked, is_default: $('ws-default').checked };
-    const id = $('ws-edit-id').value; const btn = $('ws-save'); btn.disabled = true; say('ws-msg', 'جارٍ الحفظ…');
-    try {
-      const mode = $('ws-mode').value; const full = { ...row, embed_mode: mode };
-      const write = (x) => (id ? client.from('match_sources').update(x).eq('id', id) : client.from('match_sources').insert({ ...x, sort_order: wsRows.filter((y) => y.kind === kind).length }));
-      let r = await write(full);
-      if (r.error && /embed_mode/.test(r.error.message)) {
-        if (mode !== 'safe') { say('ws-msg', 'طريقة التشغيل «متوافق» محتاجة تشغّل ملف supabase-embed-mode.sql في Supabase مرة واحدة. السيرفر ما اتحفظش.'); return; }
-        r = await write(row);
-      }
-      if (r.error) { say('ws-msg', `تعذّر الحفظ: ${r.error.message}`); return; }
-      say('ws-msg', id ? 'تم حفظ التعديلات ✓' : 'تمت إضافة السيرفر ✓ — صفحة المباراة اتحدّثت.'); wsCloseEditor(); await wsReload(); if (!id) autoKeep();
-    } finally { btn.disabled = false; }
-  });
 
   /* ======================== المتجر ======================== */
   async function loadStoreSetting() {
@@ -1454,14 +1074,14 @@
     refreshOrdersBadge();
     ordersCache = data || []; const rows = filterOrders(ordersCache);
     const money = rows.filter((o) => o.status !== 'cancelled').reduce((t, o) => t + Number(o.total || 0), 0);
-    $('orders-sum').textContent = rows.length ? `${nAr(rows.length)} طلب · إجمالي المبيعات (من غير الملغي): ${money.toLocaleString('ar-EG-u-nu-latn')} ج.م` : '';
+    $('orders-sum').textContent = rows.length ? `${nAr(rows.length)} طلب · إجمالي المبيعات (من غير الملغي): ${money.toLocaleString('ar-EG')} ج.م` : '';
     host.innerHTML = rows.map((o) => `<article class="order-item st-${esc(o.status)}">
       <div class="order-head"><strong>#${esc(o.order_no)} · ${esc(o.product_name)} × ${esc(o.quantity)}</strong><span class="tag">${esc(ORDER_STATUS[o.status] || o.status)}</span></div>
       <p class="order-meta">حساب العميل: <a dir="ltr" href="mailto:${esc(o.user_email)}">${esc(o.user_email || 'غير متاح')}</a></p>
       <p class="order-meta">${esc(o.customer_name)} · <a dir="ltr" href="tel:${esc(o.phone)}">${esc(o.phone)}</a> · <a href="https://wa.me/${esc(String(o.phone).replace(/^0/, '20').replace(/\D/g, ''))}" target="_blank" rel="noopener noreferrer">واتساب</a></p>
       <p class="order-meta">${esc([o.city, o.address].filter(Boolean).join('، '))}</p>
       ${o.notes ? `<p class="order-meta">ملاحظات العميل: ${esc(o.notes)}</p>` : ''}
-      <p class="order-meta">${o.total != null ? `الإجمالي: ${esc(Number(o.total).toLocaleString('ar-EG-u-nu-latn'))} ج.م · ` : ''}${esc(fmt(o.created_at))}</p>
+      <p class="order-meta">${o.total != null ? `الإجمالي: ${esc(Number(o.total).toLocaleString('ar-EG'))} ج.م · ` : ''}${esc(fmt(o.created_at))}</p>
       <div class="row"><select data-order-status="${esc(o.id)}" aria-label="حالة الطلب">${Object.entries(ORDER_STATUS).map(([k, v]) => `<option value="${k}"${k === o.status ? ' selected' : ''}>${v}</option>`).join('')}</select>
       <input data-order-note="${esc(o.id)}" value="${esc(o.admin_note)}" maxlength="300" placeholder="ملاحظة داخلية" aria-label="ملاحظة داخلية">
       <button type="button" class="btn outline" data-save-order="${esc(o.id)}">حفظ</button><button type="button" class="btn outline" data-delete-order="${esc(o.id)}">حذف</button></div></article>`).join('') || '<p class="note">لا توجد طلبات.</p>';
@@ -1486,27 +1106,17 @@
     if ((image && !httpsOk(image)) || (source && !httpsOk(source))) { say('news-message', 'الروابط لازم تبدأ بـ https://'); return; }
     say('news-message', 'جارٍ الحفظ...');
     const row = { title: $('news-title').value.trim(), body: $('news-body').value.trim(), image_url: image, source_url: source, is_published: $('news-published').checked, category: $('news-category').value, excerpt: $('news-excerpt').value.trim() };
-    const paRaw = $('news-publish-at').value; const paDate = paRaw ? new Date(paRaw) : null;
-    if (paRaw && (!paDate || Number.isNaN(paDate.getTime()))) { say('news-message', 'ميعاد النشر غير صالح.'); return; }
-    const extra = { is_pinned: $('news-pinned').checked, is_featured: $('news-featured').checked, publish_at: paDate ? paDate.toISOString() : null };
-    const scheduled = !!(paDate && paDate.getTime() > Date.now());
     const id = $('news-edit-id').value;
-    const save = (r) => (id ? client.from('news').update(r).eq('id', id) : client.from('news').insert(r).select('id').single());
-    let { data: ins, error } = await save({ ...row, ...extra });
-    if (error && /is_pinned|is_featured|publish_at/.test(error.message || '')) {
-      // أعمدة التحكم لسه مش متضافة: لو المستخدم ما استخدمهاش نحفظ عادي، غير كده نقوله يشغّل الملف
-      if (extra.is_pinned || extra.is_featured || extra.publish_at) { say('news-message', 'التثبيت والخبر المميز والجدولة محتاجين تشغّل ملف supabase-news-control.sql في Supabase مرة واحدة. الخبر ما اتحفظش.'); return; }
-      ({ data: ins, error } = await save(row));
-    }
     let newId = null;
+    const { data: ins, error } = id ? await client.from('news').update(row).eq('id', id) : await client.from('news').insert(row).select('id').single();
     if (!id && ins) newId = ins.id;
     if (error) { say('news-message', `تعذّر الحفظ: ${error.message}. شغّل ملف supabase-news-upgrade.sql في Supabase لو لسه ما شغلتوش.`); return; }
-    const wantPush = !id && newId && row.is_published && !scheduled && $('news-autopush')?.checked;
-    resetNewsForm(); say('news-message', id ? 'تم تحديث الخبر.' : (scheduled ? `تم حفظ الخبر ومجدول للنشر ${fmt(extra.publish_at)}.` : 'تم نشر الخبر.')); await loadNews();
+    const wantPush = !id && newId && row.is_published && $('news-autopush')?.checked;
+    resetNewsForm(); say('news-message', id ? 'تم تحديث الخبر.' : 'تم نشر الخبر.'); await loadNews();
     if (wantPush) {
       const plain = String(row.excerpt || row.body || '').replace(/[#>*\[\]()!-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140);
       try {
-        const r = await callFn('send-push', { action: 'send', title: row.title.slice(0, 80), body: plain, url: `article.html?id=${newId}`, image: /^https:\/\//i.test(row.image_url || '') ? row.image_url : undefined, audience: 'all' });
+        const r = await callFn('send-push', { action: 'send', title: row.title.slice(0, 80), body: plain, url: `article.html?id=${newId}`, audience: 'all' });
         say('news-message', `تم نشر الخبر ✓ والإشعار اتبعت لـ ${nAr(r?.sent ?? 0)} جهاز.`);
       } catch (e) { say('news-message', `تم نشر الخبر ✓ بس الإشعار ما اتبعتش: ${e.message}`); }
     }
@@ -1515,11 +1125,10 @@
   $('news-cancel-edit').addEventListener('click', resetNewsForm);
   async function loadNews() {
     const host = $('admin-news');
-    let { data, error } = await client.from('news').select('id,title,body,image_url,source_url,is_published,created_at,category,excerpt,views,is_pinned,is_featured,publish_at').order('created_at', { ascending: false }).limit(100);
-    if (error) ({ data, error } = await client.from('news').select('id,title,body,image_url,source_url,is_published,created_at,category,excerpt,views').order('created_at', { ascending: false }).limit(100));
+    let { data, error } = await client.from('news').select('id,title,body,image_url,source_url,is_published,created_at,category,excerpt,views').order('created_at', { ascending: false }).limit(100);
     if (error) ({ data, error } = await client.from('news').select('id,title,body,image_url,source_url,is_published,created_at').order('created_at', { ascending: false }).limit(100));
     if (error) { host.textContent = `تعذّر تحميل الأخبار: ${error.message}`; return; }
-    host.innerHTML = (data || []).map((n) => `<article class="admin-list-item"><div><strong>${esc(n.title)}</strong><small>${esc(fmt(n.created_at))} · <span class="pill ${n.is_published ? 'ok' : 'off'}">${n.is_published ? 'منشور' : 'مخفي'}</span>${n.is_pinned ? ' · 📌 مثبّت' : ''}${n.is_featured ? ' · ⭐ مميز' : ''}${n.publish_at && new Date(n.publish_at).getTime() > Date.now() ? ` · ⏰ مجدول ${esc(fmt(n.publish_at))}` : ''}${n.views != null ? ` · ${n.views} مشاهدة` : ''}</small></div>
+    host.innerHTML = (data || []).map((n) => `<article class="admin-list-item"><div><strong>${esc(n.title)}</strong><small>${esc(fmt(n.created_at))} · <span class="pill ${n.is_published ? 'ok' : 'off'}">${n.is_published ? 'منشور' : 'مخفي'}</span>${n.views != null ? ` · ${n.views} مشاهدة` : ''}</small></div>
       <div class="row"><button type="button" class="btn outline" data-toggle-news="${esc(n.id)}">${n.is_published ? 'إخفاء' : 'نشر'}</button><button type="button" class="btn outline" data-push-news="${esc(n.id)}">🔔 إشعار</button><button type="button" class="btn outline" data-edit-news="${esc(n.id)}">تعديل</button><button type="button" class="btn outline" data-delete-news="${esc(n.id)}">حذف</button></div></article>`).join('') || '<p class="note">لا توجد أخبار.</p>';
     host.querySelectorAll('[data-push-news]').forEach((b) => b.addEventListener('click', async () => { openTab('push'); await loadPush(); $('push-news').value = b.dataset.pushNews; $('push-news').dispatchEvent(new Event('change')); }));
     host.querySelectorAll('[data-toggle-news]').forEach((b) => b.addEventListener('click', async () => {
@@ -1529,7 +1138,7 @@
     }));
     host.querySelectorAll('[data-edit-news]').forEach((b) => b.addEventListener('click', () => {
       const n = data.find((x) => x.id === b.dataset.editNews); if (!n) return;
-      $('news-edit-id').value = n.id; $('news-title').value = n.title; $('news-body').value = n.body || ''; $('news-image').value = n.image_url || ''; $('news-source').value = n.source_url || ''; $('news-category').value = n.category || 'أخبار'; $('news-excerpt').value = n.excerpt || ''; $('news-published').checked = n.is_published; $('news-pinned').checked = !!n.is_pinned; $('news-featured').checked = !!n.is_featured; $('news-publish-at').value = n.publish_at ? (() => { const d = new Date(n.publish_at); const p = (x) => String(x).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; })() : '';
+      $('news-edit-id').value = n.id; $('news-title').value = n.title; $('news-body').value = n.body || ''; $('news-image').value = n.image_url || ''; $('news-source').value = n.source_url || ''; $('news-category').value = n.category || 'أخبار'; $('news-excerpt').value = n.excerpt || ''; $('news-published').checked = n.is_published;
       $('news-save').textContent = 'حفظ التعديلات'; if ($('news-autopush')) $('news-autopush').checked = false; $('news-cancel-edit').hidden = false; $('news-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }));
     host.querySelectorAll('[data-delete-news]').forEach((b) => b.addEventListener('click', async () => {
@@ -1623,6 +1232,11 @@
   /* ======================== واجهة اللوحة: قائمة جانبية / مظهر / محرر الأخبار ======================== */
   $('adm-burger').addEventListener('click', () => document.body.classList.toggle('adm-open'));
   $('adm-scrim').addEventListener('click', () => document.body.classList.remove('adm-open'));
+  $('adm-theme').addEventListener('click', () => {
+    const dark = document.documentElement.getAttribute('data-theme') !== 'light';
+    if (dark) document.documentElement.setAttribute('data-theme', 'light'); else document.documentElement.removeAttribute('data-theme');
+    try { localStorage.setItem('yr-theme', dark ? 'light' : 'dark'); } catch { /* اختياري */ }
+  });
   const body = $('news-body');
   let prevTimer; let lastPrev = null;
   const paintPrev = () => {
@@ -1663,13 +1277,13 @@
       $('push-audience').innerHTML = `<option value="all">كل المشتركين (${st.devices} جهاز)</option>` + ts.map((t) => `<option value="${esc(t.id)}">متابعو: ${esc(t.name_ar)} (${t.followers})</option>`).join('');
       $('push-stats').innerHTML = ts.length ? ts.map((t) => `<article class="admin-list-item"><div><strong>${t.api_id ? `<img src="https://media.api-sports.io/football/${t.kind === 'team' ? 'teams' : 'players'}/${Number(t.api_id)}.png" alt="" width="26" height="26" loading="lazy" style="border-radius:50%;vertical-align:middle;background:#fff;object-fit:contain" onerror="this.remove()"> ` : (t.kind === 'team' ? '👕 ' : '⚽ ')}${esc(t.name_ar)}</strong><small>${t.active ? 'ظاهر للمستخدمين' : 'مخفي'}</small></div><span class="pill ${t.followers ? 'ok' : 'off'}">${t.followers} متابع</span></article>`).join('') : '<p class="note">لا يوجد.</p>';
     } catch (e) { if (!keep) say('push-msg', /الدالة|send-push|Failed|غير/.test(e.message) ? `الدالة send-push مش جاهزة: ${e.message}` : e.message); }
-    const { data } = await client.from('news').select('id,title,excerpt,body,image_url').eq('is_published', true).order('created_at', { ascending: false }).limit(25);
+    const { data } = await client.from('news').select('id,title,excerpt,body').eq('is_published', true).order('created_at', { ascending: false }).limit(25);
     pushNews = data || [];
     $('push-news').innerHTML = '<option value="">— اختر خبر لتعبئة الحقول —</option>' + pushNews.map((n) => `<option value="${esc(n.id)}">${esc(n.title)}</option>`).join('');
   }
   $('push-news').addEventListener('change', () => {
     const n = pushNews.find((x) => String(x.id) === $('push-news').value); if (!n) return;
-    $('push-title').value = n.title.slice(0, 80); $('push-body').value = String(n.excerpt || n.body || '').replace(/[#>*\[\]()!-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 180); $('push-url').value = `article.html?id=${n.id}`; $('push-image').value = /^https:\/\//i.test(n.image_url || '') ? n.image_url : '';
+    $('push-title').value = n.title.slice(0, 80); $('push-body').value = String(n.excerpt || n.body || '').replace(/[#>*\[\]()!-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 180); $('push-url').value = `article.html?id=${n.id}`;
   });
   const pushRun = async (action) => {
     const title = $('push-title').value.trim(); if (!title) { say('push-msg', 'اكتب عنوان الإشعار.'); return; }
@@ -1677,7 +1291,7 @@
     if (action === 'send' && !window.confirm(`إرسال الإشعار إلى: ${label}؟\n\n«${title}»`)) return;
     const btns = [$('push-send'), $('push-test')]; btns.forEach((b) => { b.disabled = true; }); say('push-msg', 'جارٍ الإرسال…');
     try {
-      const r = await callFn('send-push', { action, title, body: $('push-body').value.trim(), url: $('push-url').value.trim() || 'news.html', image: $('push-image').value.trim() || undefined, audience: aud === 'all' ? 'all' : 'target', target_id: aud === 'all' ? undefined : aud, kind: $('push-kind').value || undefined });
+      const r = await callFn('send-push', { action, title, body: $('push-body').value.trim(), url: $('push-url').value.trim() || 'news.html', audience: aud === 'all' ? 'all' : 'target', target_id: aud === 'all' ? undefined : aud, kind: $('push-kind').value || undefined });
       say('push-msg', r.note || `تم ✓ — اتبعت لـ ${r.sent} جهاز${r.skipped ? ` · تخطّينا ${r.skipped} قفلوا النوع ده` : ''}${r.failed ? ` · فشل ${r.failed}` : ''}${r.removed ? ` · اتشال ${r.removed} اشتراك منتهي` : ''}${action === 'test' && !r.total ? ' — مفيش اشتراك على حسابك. فعّل الإشعارات من «حسابي» الأول.' : ''}`);
       if (action === 'send') loadPush(true);
     } catch (e) { say('push-msg', e.message); } finally { btns.forEach((b) => { b.disabled = false; }); }
@@ -1691,7 +1305,7 @@
     const { data, error } = await client.from('push_target_requests').select('id,kind,name,created_at').eq('status', 'pending').order('created_at');
     if (error) { box.innerHTML = /push_target_requests|relation/.test(error.message) ? '<p class="note">لتفعيل طلبات المستخدمين شغّل ملف supabase-push-requests.sql في Supabase.</p>' : ''; return; }
     if (!data?.length) { box.innerHTML = ''; return; }
-    box.innerHTML = `<div class="ptr-wrap"><h3>🕓 طلبات إضافة (${data.length})</h3>${data.map((r) => `<article class="admin-list-item ptr-item" data-rid="${esc(r.id)}"><div><strong>${r.kind === 'team' ? '👕 فريق' : '⚽ لاعب'} · ${esc(r.name)}</strong><small>${new Date(r.created_at).toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long' })}</small></div><div class="ptr-fields"><input data-f="ar" maxlength="80" value="${esc(r.name)}" placeholder="الاسم بالعربي" aria-label="الاسم بالعربي"><input data-f="en" dir="ltr" maxlength="80" placeholder="English name (as in the API)" aria-label="الاسم بالإنجليزي"></div><div class="row"><button type="button" class="btn primary" data-ptr-ok="${esc(r.id)}">✓ موافق</button><button type="button" class="btn outline" data-ptr-no="${esc(r.id)}">رفض</button></div></article>`).join('')}</div>`;
+    box.innerHTML = `<div class="ptr-wrap"><h3>🕓 طلبات إضافة (${data.length})</h3>${data.map((r) => `<article class="admin-list-item ptr-item" data-rid="${esc(r.id)}"><div><strong>${r.kind === 'team' ? '👕 فريق' : '⚽ لاعب'} · ${esc(r.name)}</strong><small>${new Date(r.created_at).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' })}</small></div><div class="ptr-fields"><input data-f="ar" maxlength="80" value="${esc(r.name)}" placeholder="الاسم بالعربي" aria-label="الاسم بالعربي"><input data-f="en" dir="ltr" maxlength="80" placeholder="English name (as in the API)" aria-label="الاسم بالإنجليزي"></div><div class="row"><button type="button" class="btn primary" data-ptr-ok="${esc(r.id)}">✓ موافق</button><button type="button" class="btn outline" data-ptr-no="${esc(r.id)}">رفض</button></div></article>`).join('')}</div>`;
   }
   $('ptr-box')?.addEventListener('click', async (e) => {
     const ok = e.target.closest('[data-ptr-ok]'); const no = e.target.closest('[data-ptr-no]'); if (!ok && !no) return;
@@ -1719,80 +1333,9 @@
   });
   $('pt-list').addEventListener('click', async (e) => {
     const im = e.target.closest('[data-pt-img]');
-    if (im) { const v = window.prompt('رقم الفريق/اللاعب في مصدر المباريات (فاضي = بدون صورة):', im.dataset.cur || ''); if (v === null) return; const n = parseInt(v, 10); const { error } = await client.from('push_targets').update({ api_id: n > 0 ? n : null }).eq('id', im.dataset.ptImg); say('pt-msg', error ? (/api_id/.test(error.message) ? 'شغّل ملف supabase-push-media.sql في Supabase الأول.' : error.message) : 'تم حفظ رقم الصورة ✓'); loadPushTargets(); return; }
+    if (im) { const v = window.prompt('رقم الفريق/اللاعب في API-Football (فاضي = بدون صورة):', im.dataset.cur || ''); if (v === null) return; const n = parseInt(v, 10); const { error } = await client.from('push_targets').update({ api_id: n > 0 ? n : null }).eq('id', im.dataset.ptImg); say('pt-msg', error ? (/api_id/.test(error.message) ? 'شغّل ملف supabase-push-media.sql في Supabase الأول.' : error.message) : 'تم حفظ رقم الصورة ✓'); loadPushTargets(); return; }
     const tg = e.target.closest('[data-pt-toggle]'); const dl = e.target.closest('[data-pt-del]');
     if (tg) { const { error } = await client.from('push_targets').update({ active: tg.dataset.on !== '1' }).eq('id', tg.dataset.ptToggle); say('pt-msg', error ? error.message : 'تم.'); loadPushTargets(); }
     if (dl && window.confirm('حذف الهدف ده؟ هيتشال من متابعات كل المستخدمين.')) { const { error } = await client.from('push_targets').delete().eq('id', dl.dataset.ptDel); say('pt-msg', error ? error.message : 'تم الحذف.'); loadPushTargets(); }
   });
-
-  /* ---------- مشغّل تجربة صغير + مصدر سبورت سورس ---------- */
-  (() => {
-    const esc2 = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-    const httpsOk = (u) => { try { return new URL(u).protocol === 'https:'; } catch { return false; } };
-    let hlsP = null;
-    const loadHls = () => hlsP || (hlsP = new Promise((ok, no) => { if (window.Hls) return ok(window.Hls); const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js'; s.onload = () => ok(window.Hls); s.onerror = () => { hlsP = null; no(new Error('hls')); }; document.head.appendChild(s); }));
-    // يعرض الرابط في مشغّل صغير (16:9) جوه الصندوق المحدد
-    const pvShow = async (box, url, type, mode) => {
-      box.hidden = false; box.innerHTML = '<div class="pv-top"><span>تجربة الرابط</span><button type="button" class="pv-x" aria-label="إغلاق">✕</button></div><div class="pv-st"></div><p class="pv-msg"></p>';
-      const st = box.querySelector('.pv-st'); const msg = box.querySelector('.pv-msg');
-      box.querySelector('.pv-x').addEventListener('click', () => { box.hidden = true; box.innerHTML = ''; });
-      if (!httpsOk(url)) { msg.textContent = 'الرابط لازم يبدأ بـ https://'; return; }
-      let t = type && type !== 'auto' ? type : guessType(url);
-      const yt = (String(url).match(/(?:youtube\.com\/(?:embed\/|watch\?v=)|youtu\.be\/)([\w-]{11})/) || [])[1];
-      if (yt) { st.innerHTML = `<iframe src="https://www.youtube.com/embed/${yt}?rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`; msg.textContent = 'مشغّل يوتيوب'; return; }
-      if (t === 'mp4' || t === 'hls') {
-        st.innerHTML = '<video controls playsinline></video>'; const v = st.firstChild;
-        v.addEventListener('error', () => { msg.textContent = 'تعذّر تشغيل الرابط (قد يمنعه السيرفر أو الرابط غير مباشر).'; });
-        v.addEventListener('playing', () => { msg.textContent = '✓ الرابط شغّال'; });
-        if (t === 'hls' && !v.canPlayType('application/vnd.apple.mpegurl')) { try { const H = await loadHls(); if (!H.isSupported()) throw 0; const h = new H(); h.on(H.Events.ERROR, (_e, d) => { if (d.fatal) msg.textContent = 'تعذّر تشغيل البث (بث مباشر).'; }); h.loadSource(url); h.attachMedia(v); } catch { msg.textContent = 'المتصفح لا يدعم هذا البث.'; } } else v.src = url;
-        return;
-      }
-      st.innerHTML = `<iframe src="${esc2(url)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="${mode === 'noref' ? 'no-referrer' : 'strict-origin-when-cross-origin'}"${!mode || mode === 'safe' ? ' sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox allow-forms"' : ''}></iframe>`;
-      msg.textContent = 'لو ظهرت صفحة فاضية، ممكن الموقع المصدر يمنع التضمين.';
-    };
-    window.__pvShow = pvShow;
-    const tryBtn = $('ws-try');
-    if (tryBtn) tryBtn.addEventListener('click', () => pvShow($('pv-ws'), $('ws-url').value.trim(), $('ws-type').value, $('ws-mode').value));
-    const on = $('src-on'); if (!on) return;
-    const st = $('src-status'); const out = $('src-out'); const list = $('src-srcs');
-    const call = (b) => callFn('sportsrc', b);
-    const load = async () => { try { const r = await call({ action: 'status' }); on.checked = Boolean(r.enabled); st.textContent = r.hasKey ? (r.enabled ? 'مفعّل ✓' : 'مقفول') : 'السر SPORTSRC_KEY غير مضاف في Supabase بعد.'; } catch (e) { st.textContent = 'الدالة sportsrc غير منشورة بعد: ' + (e.message || ''); } };
-    on.addEventListener('change', async () => { on.disabled = true; try { const r = await call({ action: 'set', on: on.checked }); on.checked = Boolean(r.enabled); st.textContent = r.enabled ? 'مفعّل ✓' : 'مقفول'; toast(r.enabled ? 'تم تفعيل سبورت سورس' : 'تم إيقاف سبورت سورس'); } catch (e) { on.checked = !on.checked; st.textContent = e.message || 'تعذّر الحفظ'; } on.disabled = false; });
-    const test = async (b) => {
-      out.hidden = false; out.textContent = '…'; list.innerHTML = '';
-      try {
-        const r = await call({ action: 'test', ...b });
-        out.textContent = `HTTP ${r.status} • المتبقي اليوم: ${r.remaining ?? '—'} / ${r.limit ?? '—'}\n\n` + r.body;
-        if (b.action === 'test_detail') {
-          try { const d = JSON.parse(String(r.body).replace(/^\/\/.*\n/, '')); const s = (d && d.data && d.data.sources) || [];
-            list.innerHTML = s.map((x, i) => `<button type="button" class="btn ghost" data-u="${esc2(x.embedUrl)}">▶ بث ${esc2(x.streamNo ?? i + 1)} · ${esc2(x.source || '')}${x.hd ? ' HD' : ''}</button>`).join('') || '<p class="note">المباراة دي ملهاش مصادر بث.</p>'; } catch { /* */ }
-        }
-      } catch (e) { out.textContent = e.message || 'فشل'; }
-    };
-    list.addEventListener('click', (e) => { const b = e.target.closest('[data-u]'); if (b) pvShow($('pv-src'), b.dataset.u, 'embed'); });
-    $('src-test-m').addEventListener('click', () => test({ type: 'matches', sport: 'football', date: new Date().toISOString().slice(0, 10) }));
-    $('src-test-a').addEventListener('click', () => test({ type: 'account' }));
-    $('src-test-d').addEventListener('click', () => test({ action: 'test_detail' }));
-    const tf = $('src-test-f');
-    if (tf) tf.addEventListener('click', async () => {
-      out.hidden = false; out.textContent = '…'; list.innerHTML = '';
-      try {
-        const r = await call({ action: 'fixtures', date: new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }) });
-        const n = (r.fixtures || []).length;
-        out.textContent = r.enabled === false ? 'سبورت سورس مقفول (فعّل الزر فوق) أو السر مش مضاف.' : r.error ? 'خطأ من سبورت سورس: ' + r.error : n ? `✓ المصدر الاحتياطي شغّال — لقيت ${n} مباراة النهارده.\n\n` + r.fixtures.slice(0, 12).map((f) => `${f.home_team} × ${f.away_team}  (${f.league_label})`).join('\n') : 'الرد فاضي — مفيش مباريات النهارده في سبورت سورس.';
-      } catch (e) { out.textContent = 'فشل: ' + (e.message || '') + '\n(لو الرسالة «إجراء غير معروف» يبقى لازم تنشر دالة sportsrc الجديدة).'; }
-    });
-    const tx = $('src-test-x');
-    if (tx) { const td = $('src-td'); if (td) td.value = new Date().toISOString().slice(0, 10);
-      tx.addEventListener('click', async () => {
-        out.hidden = false; out.textContent = '…'; list.innerHTML = '';
-        try {
-          const r = await call({ action: 'streams', home: $('src-th').value.trim(), away: $('src-ta').value.trim(), date: $('src-td').value });
-          const n = (r.sources || []).length;
-          out.textContent = r.enabled === false ? 'سبورت سورس مقفول (فعّل الزر فوق) أو السر مش مضاف.' : r.error ? 'خطأ: ' + r.error : !r.matched ? 'مالقيتش المباراة دي في سبورت سورس — جرّب اسم الفريق بشكل تاني أو تاريخ تاني.' : `لقيت المباراة: ${r.matched_title || ''}\nعدد روابط البث: ${n}${r.has_stream === false ? ' (المصدر بيقول مفيش بث لها)' : ''}`;
-          list.innerHTML = (r.sources || []).map((x) => `<button type="button" class="btn ghost" data-u="${esc2(x.url)}">▶ ${esc2(x.title || 'بث')}</button>`).join('');
-        } catch (e) { out.textContent = e.message || 'فشل'; }
-      }); }
-    window.__srcLoad = load;
-  })();
 })();

@@ -4,7 +4,7 @@
   const db = window.yrSupabase; const host = document.getElementById('my-notifs');
   if (!db || !host) return;
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const nAr = (n) => Number(n).toLocaleString('ar-EG-u-nu-latn');
+  const nAr = (n) => Number(n).toLocaleString('ar-EG');
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
@@ -28,7 +28,13 @@
     swap: sv('<path d="M4 8h14l-3-3M20 16H6l3 3"/>'),
   };
   /* أنواع الإشعارات — المفتاح بيتخزّن في push_prefs.kinds ويتفلتر به الإرسال من الإدارة */
-  const KINDS = (window.YR_PUSH_KINDS || []).map(([k, t, d, ik]) => [k, t, d, I[ik]]);
+  const KINDS = [
+    ['match_start', 'بداية المباريات', 'تنبيه عند اقتراب أو انطلاق المباراة.', I.timer],
+    ['goals', 'الأهداف والنتائج', 'تنبيه عند تسجيل هدف أو انتهاء المباراة.', I.ball],
+    ['team_news', 'أخبار الفرق', 'أحدث أخبار الفرق التي تتابعها.', I.news],
+    ['player_news', 'أخبار اللاعبين', 'آخر أخبار اللاعبين المفضلين لديك.', I.user],
+    ['transfers', 'الانتقالات', 'أخبار الانتقالات والتعاقدات المتعلقة بمفضلاتك.', I.swap],
+  ];
   const b64 = (s) => { const p = '='.repeat((4 - (s.length % 4)) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map((c) => c.charCodeAt(0))); };
   async function currentSub() { if (!supported) return null; try { const reg = await navigator.serviceWorker.ready; return await reg.pushManager.getSubscription(); } catch { return null; } }
 
