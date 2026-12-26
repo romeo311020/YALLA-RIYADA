@@ -340,7 +340,7 @@
   const usableEvents = (res) => (res.events || []).map((e) => ({ e, K: evKind(e) })).filter((x) => x.K && (x.K.k !== 'per' || x.K.lb) && (x.K.k === 'per' || x.e.team_id != null));
   const renderEvents = (m, res) => {
     const list = usableEvents(res);
-    if (!list.length) return `<div class="mc-empty"><span class="mc-empty-ic">${IC.clock}</span><b>${m.status === 'scheduled' ? 'المباراة لم تبدأ بعد' : 'لا توجد أحداث مسجّلة'}</b><small>${m.status === 'scheduled' ? 'الأحداث بتظهر هنا لحظة بلحظة بعد صافرة البداية.' : 'المصدر لم يرسل أحداثًا لهذه المباراة حتى الآن.'}</small></div>`;
+    if (!list.length) return `<div class="mc-empty"><span class="mc-empty-ic">${IC.clock}</span><b>${m.status === 'scheduled' ? 'المباراة لم تبدأ بعد' : 'لا توجد أحداث مسجّلة'}</b><small>${m.status === 'scheduled' ? 'الأحداث بتظهر هنا لحظة بلحظة بعد صافرة البداية.' : 'المصدر لم يرسل أحداثًا لهذه المباراة حتى الآن.'}</small>${aiAsk(m, [m.status === 'scheduled' ? 'about' : 'events'], { hero: true })}</div>`;
     const has = (g) => list.some((x) => x.K.g === g);
     const chips = [['all', 'الكل'], ['goals', 'الأهداف'], ['cards', 'البطاقات'], ['subs', 'التبديلات']].filter(([g]) => g === 'all' || has(g));
     const hasFT = list.some((x) => x.K.k === 'per' && x.e.detail === 'full_time');
@@ -365,7 +365,7 @@
     const evChip = `<button type="button" class="mc-st ${evN ? 'ok' : 'off'}" data-goto-tab="events"><b>الأحداث</b><span>${evN ? `${evN} حدث` : m.status === 'scheduled' ? 'بعد البداية' : 'غير متاحة'}</span></button>`;
     const rows = [['البطولة', lgn(m.league_label || m.league)], ['الجولة', i.round], ['الملعب', [i.venue, i.city].filter(Boolean).map((x) => tn(x)).join(' — ')], ['الحكم', i.referee ? pn(i.referee) : ''], ['الموعد', formatDate(m.kickoff)], ['القناة الناقلة', mi.channel], ['المعلّق', mi.commentator]].filter(([, v]) => v);
     const sc = (hs || as) ? `<div class="mc-card"><h3>مجريات الأهداف</h3><div class="mc-sc"><ul>${hs || '<li class="mc-none">—</li>'}</ul><ul>${as || '<li class="mc-none">—</li>'}</ul></div></div>` : (m.status === 'finished' && m.home_score === 0 && m.away_score === 0 ? '<div class="mc-card"><h3>مجريات الأهداف</h3><p class="mc-p">انتهت المباراة بدون أهداف.</p></div>' : '');
-    return `<div class="mc-ov"><div class="mc-sts">${lineChip}${evChip}</div>${sc}${rows.length ? `<div class="mc-card"><h3>معلومات المباراة</h3><dl class="mc-info">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${escapeHtml(v)}</dd></div>`).join('')}</dl>${mi.notes ? `<p class="mc-p">${escapeHtml(mi.notes)}</p>` : ''}</div>` : ''}</div>`;
+    return `<div class="mc-ov"><div class="mc-sts">${lineChip}${evChip}</div>${aiAsk(m, lst === 'official' ? ['events', 'about', 'news'] : ['lineup', 'about', 'news'])}${sc}${rows.length ? `<div class="mc-card"><h3>معلومات المباراة</h3><dl class="mc-info">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${escapeHtml(v)}</dd></div>`).join('')}</dl>${mi.notes ? `<p class="mc-p">${escapeHtml(mi.notes)}</p>` : ''}</div>` : ''}</div>`;
   };
   document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-goto-tab]'); if (b && window.yrSelectTab) window.yrSelectTab(b.dataset.gotoTab); });
 
@@ -459,7 +459,22 @@
   const listBox = (l, isHome, hidden, name) => `<div class="pitch-wrap" data-team="${isHome ? 'home' : 'away'}"${hidden ? ' hidden' : ''}>${luBanner(l)}<div class="bench mc-list"><h3>${escapeHtml(name)} <small dir="ltr">${escapeHtml(l.formation || '')}</small></h3><ul>${l.start.map((p) => `<li${pAttrs(p)} class="${p.id > 0 ? 'clickable' : ''}"><span class="sq-img sm">${photoImgP(p)}</span><span class="pl-no sm">${escapeHtml(p.number ?? '')}</span>${escapeHtml(shortName(p.name))}${p.captain ? ' <i class="pl-cap sm">C</i>' : ''}</li>`).join('')}</ul></div>${coachCard(l)}</div>`;
   const benchList = (title, lineup) => `<div class="bench"><h3>${escapeHtml(title)}</h3>
       <ul>${lineup.subs.map((p) => `<li${pAttrs(p)} class="${p.id > 0 ? 'clickable' : ''}"><span class="sq-img sm">${photoImgP(p)}</span><span class="pl-no sm">${escapeHtml(p.number ?? '')}</span>${escapeHtml(shortName(p.name))}</li>`).join('') || '<li class="note">لا يوجد احتياط معلن.</li>'}</ul></div>`;
-  const luEmpty = (m) => `<div class="mc-empty"><span class="mc-empty-ic">${svg('<circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M17 14c2.4.2 3.7 1.7 4 4"/>')}</span><b>${m.status === 'finished' ? 'التشكيلة غير متوفرة لهذه المباراة' : 'لم يتم الإعلان عن التشكيلة بعد'}</b><small>${m.status === 'finished' ? 'المصدر لم يرسل تشكيلة لهذه المباراة.' : 'التشكيلة بتظهر عادةً قبل المباراة بحوالي ساعة، وهتظهر هنا تلقائيًا.'}</small></div>`;
+
+  /* أزرار «اسأل YALLA AI»: بتفتح الشات وترسل الرسالة تلقائيًا مع رقم المباراة (السياق) عشان المساعد يجيب بيانات المباراة دي */
+  const AI_IC = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path d="M19 15l.9 2.6 2.6.9-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9z" opacity=".7"/></svg>';
+  const aiHref = (m, text) => { const id = Number(m.fixture_id) || Number(new URLSearchParams(location.search).get('fixture')) || 0; return `ai.html?q=${encodeURIComponent(text.slice(0, 280))}${id > 0 ? `&fx=${id}` : ''}`; };
+  const aiAsk = (m, kinds, o = {}) => {
+    const H = tn(m.home_team); const A = tn(m.away_team); const vs = `${H} ضد ${A}`;
+    const T = {
+      lineup: [m.status === 'finished' ? 'اسأل YALLA AI عن التشكيلة' : 'اسأل عن التشكيلة المتوقعة', m.status === 'finished' ? `إيه كانت تشكيلة مباراة ${vs}؟` : `إيه التشكيلة المتوقعة لمباراة ${vs}؟`],
+      events: ['اسأل عن أحداث المباراة', `لخّصلي أحداث مباراة ${vs}`],
+      about: ['اعرف أكتر عن المباراة', `عرّفني أكتر عن مباراة ${vs}: الفريقين وأهمية المباراة وأبرز اللاعبين`],
+      news: ['أخبار الفريقين', `إيه آخر أخبار ${H} و${A} قبل المباراة دي؟`],
+    };
+    const btns = kinds.map((k, i) => `<a class="mc-ai-b${i === 0 && o.hero ? ' hero' : ''}" href="${escapeHtml(aiHref(m, T[k][1]))}">${AI_IC}<span>${escapeHtml(T[k][0])}</span></a>`).join('');
+    return `<div class="mc-ai${o.hero ? ' big' : ''}"><div class="mc-ai-h"><span class="mc-ai-ic">${AI_IC}</span><div><b>YALLA AI</b><small>${escapeHtml(o.sub || 'اسأل المساعد الذكي وهيجاوبك في ثواني')}</small></div></div><div class="mc-ai-bs">${btns}</div></div>`;
+  };
+  const luEmpty = (m) => `<div class="mc-empty"><span class="mc-empty-ic">${svg('<circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M17 14c2.4.2 3.7 1.7 4 4"/>')}</span><b>${m.status === 'finished' ? 'التشكيلة غير متوفرة لهذه المباراة' : 'لم يتم الإعلان عن التشكيلة بعد'}</b><small>${m.status === 'finished' ? 'المصدر لم يرسل تشكيلة لهذه المباراة.' : 'التشكيلة بتظهر عادةً قبل المباراة بحوالي ساعة، وهتظهر هنا تلقائيًا.'}</small>${aiAsk(m, ['lineup'], { hero: true, sub: 'لو التشكيلة مش عندنا، YALLA AI بيدوّر عليها ويرسمها لك على الملعب' })}</div>`;
   const renderLineup = (m, res) => {
     const lineups = res.lineups || [];
     const home = lineups.find((l) => l.team_id === m.home_id);
