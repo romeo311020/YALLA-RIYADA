@@ -5,3 +5,4 @@ Disallow: /account.html
 Disallow: /password-reset.html
 
 Sitemap: https://yalla-riyada-embd.vercel.app/sitemap.xml
+Sitemap: https://yalla-riyada-embd.vercel.app/news-sitemap.xml
