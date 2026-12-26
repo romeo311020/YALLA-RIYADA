@@ -17,6 +17,21 @@
     a.append(t, s, b); return a;
   }
 
+
+  /* أسماء اللاعبين: عربي من قاموس الموقع (names-ar.js) + اختصار ذكي للاسم الطويل (بنعرض اسم العيلة) */
+  const NM = window.YR_NAMES;
+  const arPl = (n) => { try { return (NM && NM.player ? NM.player(String(n || '')) : String(n || '')) || String(n || ''); } catch { return String(n || ''); } };
+  const arTm = (n) => { try { return (NM && NM.team ? NM.team(String(n || '')) : String(n || '')) || String(n || ''); } catch { return String(n || ''); } };
+  const LINK = new Set(['دي', 'دا', 'دو', 'دل', 'فان', 'فون', 'دي', 'ال', 'بن', 'ابن', 'أبو', 'ابو', 'عبد', 'de', 'da', 'do', 'dos', 'van', 'von', 'der', 'den', 'di', 'del', 'la', 'le', 'el', 'al', 'bin', 'ben', 'abu', 'mc', 'st', 'ter']);
+  const shortName = (full) => {
+    const w = String(full || '').trim().split(/\s+/).filter(Boolean); if (!w.length) return '';
+    if (w.length === 1 || String(full).length <= 11) return w.join(' ');
+    const out = [w[w.length - 1]]; let i = w.length - 1;
+    while (i > 0 && out.length < 3 && (LINK.has(w[i - 1].toLowerCase()) || out[0].length <= 2)) out.unshift(w[--i]);
+    const r = out.join(' '); return r.length > 16 ? w[w.length - 1] : r;
+  };
+  const SIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="4" fill="currentColor"/><path d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5z" fill="currentColor"/></svg>';
+  const safeImg = (u) => { try { const x = new URL(String(u || '')); return x.protocol === 'https:' ? x.href : ''; } catch { return ''; } };
   /* تشكيلة على ملعب جوه رد الشات (بيانات حقيقية من مصادر الموقع بس). بتتبني بـ textContent فقط. */
   function lineupCard(L) {
     const has = (t) => t && Array.isArray(t.start) && t.start.length; const ok = L && (has(L.home) || has(L.away));
@@ -44,24 +59,30 @@
           arr.forEach((p, i) => {
             const x = arr.length === 1 ? 50 : 14 + (i / (arr.length - 1)) * 72; const y = rmax === 1 ? 50 : 88 - ((r - 1) / (rmax - 1)) * 76;
             const d = el('div', 'ai-pl ' + (key === 'home' ? 'h' : 'a')); d.style.left = x.toFixed(1) + '%'; d.style.top = y.toFixed(1) + '%'; d.style.setProperty('--d', (k++ * 55) + 'ms');
-            const n = el('span', 'ai-pl-n' + (p.number === '' || p.number == null ? ' nn' : ''), String(p.number ?? '')); if (p.captain) n.append(el('i', 'ai-pl-c', 'C'));
-            d.append(n, el('span', 'ai-pl-t', String(p.name || '')));
+            const hasNo = !(p.number === '' || p.number == null); const img = safeImg(p.photo);
+            const n = el('span', 'ai-pl-n' + (img ? ' ph' : ''));
+            const fallback = () => { n.classList.remove('ph'); n.replaceChildren(); if (hasNo) n.textContent = String(p.number); else n.innerHTML = SIL; };
+            if (img) { const im = new Image(); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.referrerPolicy = 'no-referrer'; im.onerror = fallback; im.src = img; n.append(im); if (hasNo) n.append(el('b', 'ai-pl-no', String(p.number))); }
+            else if (hasNo) n.textContent = String(p.number); else n.innerHTML = SIL;
+            if (p.captain) n.append(el('i', 'ai-pl-c', 'C'));
+            const full = arPl(p.name); const nm = el('span', 'ai-pl-t', shortName(full)); nm.title = full;
+            d.append(n, nm);
             pitch.append(d);
           });
         });
         pitch.append(el('span', 'ai-pitch-f', t.formation || ''), el('span', 'ai-pitch-b', 'YALLA RIYADA'));
         w.append(pitch);
       } else {
-        const ul = el('ul', 'ai-lu-list'); t.start.forEach((p) => { const li = el('li'); li.append(el('b', '', String(p.number ?? '')), document.createTextNode(' ' + (p.name || ''))); ul.append(li); }); w.append(ul);
+        const ul = el('ul', 'ai-lu-list'); t.start.forEach((p) => { const li = el('li'); li.append(el('b', '', String(p.number ?? '')), document.createTextNode(' ' + arPl(p.name))); ul.append(li); }); w.append(ul);
       }
       const meta = el('div', 'ai-lu-meta'); if (t.coach) meta.append(el('span', '', 'المدرب: ' + t.coach));
-      if (t.subs && t.subs.length) meta.append(el('span', '', 'الاحتياط: ' + t.subs.map((p) => (p.number ? p.number + ' ' : '') + p.name).join('، ')));
+      if (t.subs && t.subs.length) meta.append(el('span', '', 'الاحتياط: ' + t.subs.map((p) => (p.number ? p.number + ' ' : '') + shortName(arPl(p.name))).join('، ')));
       if (meta.childNodes.length) w.append(meta);
       stage.append(w);
     };
     sides.forEach(([key, t]) => {
       const b = el('button', 'ai-lu-tab' + (key === first ? ' on' : '')); b.type = 'button'; b.dataset.k = key;
-      b.append(el('span', '', t.name || (key === 'home' ? 'الفريق الأول' : 'الفريق الثاني')), el('em', '', t.formation || '')); sw.append(b); build(key, t);
+      b.append(el('span', '', arTm(t.name) || (key === 'home' ? 'الفريق الأول' : 'الفريق الثاني')), el('em', '', t.formation || '')); sw.append(b); build(key, t);
     });
     sw.addEventListener('click', (e) => {
       const b = e.target.closest('.ai-lu-tab'); if (!b) return;
