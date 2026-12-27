@@ -17,88 +17,83 @@
     a.append(t, s, b); return a;
   }
 
-
-  /* أسماء اللاعبين: عربي من قاموس الموقع (names-ar.js) + اختصار ذكي للاسم الطويل (بنعرض اسم العيلة) */
-  const NM = window.YR_NAMES;
-  const arPl = (n) => { try { return (NM && NM.player ? NM.player(String(n || '')) : String(n || '')) || String(n || ''); } catch { return String(n || ''); } };
-  const arTm = (n) => { try { return (NM && NM.team ? NM.team(String(n || '')) : String(n || '')) || String(n || ''); } catch { return String(n || ''); } };
-  const LINK = new Set(['دي', 'دا', 'دو', 'دل', 'فان', 'فون', 'دي', 'ال', 'بن', 'ابن', 'أبو', 'ابو', 'عبد', 'de', 'da', 'do', 'dos', 'van', 'von', 'der', 'den', 'di', 'del', 'la', 'le', 'el', 'al', 'bin', 'ben', 'abu', 'mc', 'st', 'ter']);
-  const shortName = (full) => {
-    const w = String(full || '').trim().split(/\s+/).filter(Boolean); if (!w.length) return '';
-    if (w.length === 1 || String(full).length <= 11) return w.join(' ');
+  /* ---------- التشكيلة على الملعب (من مصادر الموقع، أو بحث الويب كبديل) ---------- */
+  const LINKW = new Set(['\u062f\u064a', '\u062f\u0627', '\u062f\u0648', '\u062f\u0644', '\u0641\u0627\u0646', '\u0641\u0648\u0646', '\u0627\u0644', '\u0628\u0646', '\u0627\u0628\u0646', '\u0623\u0628\u0648', '\u0627\u0628\u0648', '\u0639\u0628\u062f', 'de', 'da', 'do', 'dos', 'van', 'von', 'der', 'den', 'di', 'del', 'la', 'le', 'el', 'al', 'bin', 'ben', 'abu', 'mc', 'st', 'ter']);
+  const arName = (kind, n) => { const N = window.YR_NAMES; try { const f = N && N[kind]; const r = typeof f === 'function' ? f(n) : null; return r || n; } catch { return n; } };
+  const shortName = (name) => {
+    const full = String(arName('player', name) || '').trim(); const w = full.split(/\s+/).filter(Boolean);
+    if (w.length <= 1 || full.length <= 11) return full;
     const out = [w[w.length - 1]]; let i = w.length - 1;
-    while (i > 0 && out.length < 3 && (LINK.has(w[i - 1].toLowerCase()) || out[0].length <= 2)) out.unshift(w[--i]);
+    while (i > 0 && out.length < 3 && (LINKW.has(w[i - 1].toLowerCase()) || out[0].length <= 2)) out.unshift(w[--i]);
     const r = out.join(' '); return r.length > 16 ? w[w.length - 1] : r;
   };
-  const SIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="4" fill="currentColor"/><path d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5z" fill="currentColor"/></svg>';
-  const safeImg = (u) => { try { const x = new URL(String(u || '')); return x.protocol === 'https:' ? x.href : ''; } catch { return ''; } };
-  /* تشكيلة على ملعب جوه رد الشات (بيانات حقيقية من مصادر الموقع بس). بتتبني بـ textContent فقط. */
-  function lineupCard(L) {
-    const has = (t) => t && Array.isArray(t.start) && t.start.length; const ok = L && (has(L.home) || has(L.away));
-    if (!ok) return null;
-    const card = el('section', 'ai-lu'); const pred = L.status === 'predicted';
-    const sides = [['home', L.home], ['away', L.away]].filter(([, t]) => has(t)); const wraps = {}; const first = sides[0][0];
-    const ban = el('div', 'ai-lu-ban ' + (pred ? 'pred' : 'off'));
-    const bt = el('div'); const web = L.src === 'web';
-    bt.append(el('b', '', (web ? 'من الويب · ' : '') + (pred ? 'تشكيلة متوقعة — غير رسمية' : 'التشكيلة الرسمية')), el('small', '', web ? (sides.length < 2 ? 'تشكيلة فريق واحد بس لقيناها. ' : '') + 'مش من مصادر الموقع. تأكد منها من المصادر تحت لأنها ممكن تتغيّر.' : pred ? 'بتتغيّر أول ما تتعلن التشكيلة الرسمية.' : 'تم الإعلان عنها رسميًا.'));
-    ban.append(el('i'), bt);
-    const head = el('div', 'ai-lu-head');
-    const sw = el('div', 'ai-lu-sw'); sw.setAttribute('role', 'tablist');
-    
-    const stage = el('div', 'ai-lu-stage');
-    const build = (key, t) => {
-      const w = el('div', 'ai-lu-side'); w.hidden = key !== first; wraps[key] = w;
-      const grid = t.start.every((p) => /^\d+:\d+$/.test(String(p.grid || '')));
-      if (grid) {
-        const pitch = el('div', 'ai-pitch'); pitch.dir = 'ltr';
-        ['mid', 'circle', 'box top', 'box bottom'].forEach((c) => pitch.append(el('i', 'ap-' + c.replace(' ', ' ap-'))));
-        const rows = new Map(); t.start.forEach((p) => { const [r, c] = String(p.grid).split(':').map(Number); if (!rows.has(r)) rows.set(r, []); rows.get(r).push({ ...p, c }); });
-        const rmax = Math.max(...rows.keys(), 1); let k = 0;
-        [...rows.keys()].sort((a, b) => a - b).forEach((r) => {
-          const arr = rows.get(r).sort((a, b) => a.c - b.c);
-          arr.forEach((p, i) => {
-            const x = arr.length === 1 ? 50 : 14 + (i / (arr.length - 1)) * 72; const y = rmax === 1 ? 50 : 88 - ((r - 1) / (rmax - 1)) * 76;
-            const d = el('div', 'ai-pl ' + (key === 'home' ? 'h' : 'a')); d.style.left = x.toFixed(1) + '%'; d.style.top = y.toFixed(1) + '%'; d.style.setProperty('--d', (k++ * 55) + 'ms');
-            const hasNo = !(p.number === '' || p.number == null); const img = safeImg(p.photo);
-            const n = el('span', 'ai-pl-n' + (img ? ' ph' : ''));
-            const fallback = () => { n.classList.remove('ph'); n.replaceChildren(); if (hasNo) n.textContent = String(p.number); else n.innerHTML = SIL; };
-            if (img) { const im = new Image(); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.referrerPolicy = 'no-referrer'; im.onerror = fallback; im.src = img; n.append(im); if (hasNo) n.append(el('b', 'ai-pl-no', String(p.number))); }
-            else if (hasNo) n.textContent = String(p.number); else n.innerHTML = SIL;
-            if (p.captain) n.append(el('i', 'ai-pl-c', 'C'));
-            const full = arPl(p.name); const nm = el('span', 'ai-pl-t', shortName(full)); nm.title = full;
-            d.append(n, nm);
-            pitch.append(d);
-          });
-        });
-        pitch.append(el('span', 'ai-pitch-f', t.formation || ''), el('span', 'ai-pitch-b', 'YALLA RIYADA'));
-        w.append(pitch);
-      } else {
-        const ul = el('ul', 'ai-lu-list'); t.start.forEach((p) => { const li = el('li'); li.append(el('b', '', String(p.number ?? '')), document.createTextNode(' ' + arPl(p.name))); ul.append(li); }); w.append(ul);
-      }
-      const meta = el('div', 'ai-lu-meta'); if (t.coach) meta.append(el('span', '', 'المدرب: ' + t.coach));
-      if (t.subs && t.subs.length) meta.append(el('span', '', 'الاحتياط: ' + t.subs.map((p) => (p.number ? p.number + ' ' : '') + shortName(arPl(p.name))).join('، ')));
-      if (meta.childNodes.length) w.append(meta);
-      stage.append(w);
-    };
-    sides.forEach(([key, t]) => {
-      const b = el('button', 'ai-lu-tab' + (key === first ? ' on' : '')); b.type = 'button'; b.dataset.k = key;
-      b.append(el('span', '', arTm(t.name) || (key === 'home' ? 'الفريق الأول' : 'الفريق الثاني')), el('em', '', t.formation || '')); sw.append(b); build(key, t);
-    });
-    sw.addEventListener('click', (e) => {
-      const b = e.target.closest('.ai-lu-tab'); if (!b) return;
-      sw.querySelectorAll('.ai-lu-tab').forEach((x) => x.classList.toggle('on', x === b));
-      Object.keys(wraps).forEach((k2) => { wraps[k2].hidden = k2 !== b.dataset.k; });
-      const side = wraps[b.dataset.k]; side.classList.remove('re'); void side.offsetWidth; side.classList.add('re');
-    });
-    if (sides.length > 1) head.append(sw);
-    card.append(ban, head, stage);
-    if (L.url && /^match\.html\?[a-z0-9=&_.-]+$/i.test(L.url)) { const a = el('a', 'ai-lu-go', 'افتح صفحة المباراة ←'); a.href = L.url; card.append(a); }
-    return card;
+  const SIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.7-4.4 4-6.5 8-6.5s7.3 2.1 8 6.5z"/></svg>';
+  const httpsOnly = (u) => (/^https:\/\//i.test(u || '') ? u : '');
+
+  function playerDot(p, i) {
+    const d = el('div', 'ai-pl'); d.style.setProperty('--d', `${i * 45}ms`);
+    const ph = el('span', 'ai-pl-ph'); const src = httpsOnly(p.photo);
+    const fb = () => { const sm = d.querySelector('small'); if (sm) sm.remove(); ph.replaceChildren(); ph.classList.add('no'); ph.textContent = p.number != null && p.number !== '' ? String(p.number) : ''; if (ph.textContent === '') ph.innerHTML = SIL; };
+    if (src) { const im = document.createElement('img'); im.alt = ''; im.loading = 'lazy'; im.referrerPolicy = 'no-referrer'; im.src = src; im.onerror = fb; ph.append(im); } else fb();
+    if (p.captain) ph.append(el('i', 'ai-pl-c', 'C'));
+    d.append(ph, el('b', '', shortName(p.name)));
+    if (p.number != null && p.number !== '' && src) d.append(el('small', '', String(p.number)));
+    return d;
   }
+
+  function placePitch(pitch, start, formation) {
+    // grid = "صف:عمود" (صف 1 = الحارس). لو مفيش grid نوزّع حسب الرسم (4-3-3 ...)
+    let rows = new Map();
+    const ok = start.every((p) => /^\d+:\d+$/.test(p.grid || ''));
+    if (ok) start.forEach((p) => { const [r, c] = p.grid.split(':').map(Number); if (!rows.has(r)) rows.set(r, []); rows.get(r).push({ p, c }); });
+    else {
+      const parts = String(formation || '').split('-').map(Number).filter((n) => n > 0); let k = 0;
+      const gk = start.findIndex((p) => /^G/i.test(p.pos || '')); const order = start.slice(); if (gk > 0) order.unshift(order.splice(gk, 1)[0]);
+      rows.set(1, [{ p: order[k++], c: 1 }]);
+      parts.forEach((n, ri) => { const row = []; for (let c = 1; c <= n && k < order.length; c++) row.push({ p: order[k++], c }); rows.set(ri + 2, row); });
+      while (k < order.length) { const r = rows.get(rows.size) || []; r.push({ p: order[k], c: r.length + 1 }); rows.set(rows.size, r); k++; }
+    }
+    const keys = [...rows.keys()].sort((a, b) => a - b); let i = 0;
+    keys.forEach((r, ri) => {
+      const row = rows.get(r).sort((a, b) => a.c - b.c); const y = keys.length > 1 ? 90 - (ri / (keys.length - 1)) * 80 : 50;
+      row.forEach((o, ci) => { const d = playerDot(o.p, i++); d.style.left = `${((ci + 1) / (row.length + 1)) * 100}%`; d.style.top = `${y}%`; pitch.append(d); });
+    });
+  }
+
+  function lineupCard(L) {
+    const sides = ['home', 'away'].filter((k) => L[k] && Array.isArray(L[k].start) && L[k].start.length >= 11);
+    if (!sides.length) return null;
+    const wrap = el('section', 'ai-lu');
+    const kindTxt = L.src === 'web' ? ['web', '\u062a\u0634\u0643\u064a\u0644\u0629 \u0645\u0646 \u0627\u0644\u0628\u062d\u062b \u0639\u0644\u0649 \u0627\u0644\u0648\u064a\u0628'] : L.status === 'predicted' ? ['pred', '\u062a\u0634\u0643\u064a\u0644\u0629 \u0645\u062a\u0648\u0642\u0651\u0639\u0629'] : ['off', '\u062a\u0634\u0643\u064a\u0644\u0629 \u0631\u0633\u0645\u064a\u0629'];
+    const top = el('div', 'ai-lu-top'); top.append(el('span', 'ai-lu-bn ' + kindTxt[0], kindTxt[1]));
+    if (L.match && (L.match.home || L.match.away)) top.append(el('b', '', `${arName('team', L.match.home || '')} \u0636\u062f ${arName('team', L.match.away || '')}`));
+    wrap.append(top);
+    const tabs = el('div', 'ai-lu-tabs'); const stage = el('div', 'ai-lu-stage'); const foot = el('div', 'ai-lu-foot');
+    const show = (k) => {
+      const T = L[k]; stage.replaceChildren(); foot.replaceChildren();
+      [...tabs.children].forEach((b) => b.setAttribute('aria-selected', String(b.dataset.k === k)));
+      const hd = el('div', 'ai-lu-hd'); hd.append(el('b', '', arName('team', T.name || '')));
+      if (T.formation) { const f = el('span', 'ai-lu-fm', T.formation); f.dir = 'ltr'; hd.append(f); }
+      const pitch = el('div', 'ai-pitch'); const ln = el('i', 'ai-pitch-ln'); pitch.append(ln);
+      placePitch(pitch, T.start, T.formation); stage.append(hd, pitch);
+      if (T.coach) { const c = el('div', 'ai-lu-co'); c.append(el('small', '', '\u0627\u0644\u0645\u062f\u0631\u0628'), el('b', '', arName('player', T.coach))); foot.append(c); }
+      if (Array.isArray(T.subs) && T.subs.length) {
+        const b = el('div', 'ai-lu-bench'); b.append(el('small', '', '\u0627\u0644\u0627\u062d\u062a\u064a\u0627\u0637\u064a'));
+        const l = el('div', 'ai-lu-bl'); T.subs.slice(0, 15).forEach((p) => { const s = el('span', 'ai-lu-b'); if (p.number != null && p.number !== '') s.append(el('i', '', String(p.number))); s.append(document.createTextNode(shortName(p.name))); l.append(s); });
+        b.append(l); foot.append(b);
+      }
+    };
+    if (sides.length > 1) sides.forEach((k) => { const b = el('button', 'ai-lu-tab', arName('team', L[k].name || (k === 'home' ? '\u0627\u0644\u0645\u0636\u064a\u0641' : '\u0627\u0644\u0636\u064a\u0641'))); b.type = 'button'; b.dataset.k = k; b.setAttribute('role', 'tab'); b.onclick = () => show(k); tabs.append(b); });
+    if (sides.length > 1) wrap.append(tabs);
+    wrap.append(stage, foot);
+    if (L.url) { const a = el('a', 'ai-lu-link', '\u0627\u0641\u062a\u062d \u0635\u0641\u062d\u0629 \u0627\u0644\u0645\u0628\u0627\u0631\u0627\u0629 \u2190'); a.href = safeHref(L.url); wrap.append(a); }
+    show(sides[0]); return wrap;
+  }
+
   /* بطاقات تحت الرد: مباريات + أقسام + مصادر */
   function extras(h) {
     const frag = document.createDocumentFragment();
-    if (h.lineup) { const lc = lineupCard(h.lineup); if (lc) frag.append(lc); }
+    if (h.lineup) { const c = lineupCard(h.lineup); if (c) frag.append(c); }
     if (h.matches && h.matches.length) { const w = el('div', 'ai-cards'); h.matches.forEach((m) => w.append(matchCard(m))); frag.append(w); }
     if (h.links && h.links.length) {
       const w = el('div', 'ai-cards');

@@ -85,6 +85,10 @@
       "destination": "/api/seo?type=home"
     },
     {
+      "source": "/live",
+      "destination": "/api/seo?type=live"
+    },
+    {
       "source": "/match/:id",
       "destination": "/api/seo?type=match&id=:id"
     },
