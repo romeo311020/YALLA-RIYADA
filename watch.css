@@ -210,3 +210,13 @@ html.ws-lock,html.ws-lock body{overflow:hidden}
 .page-match .pd-open svg{background:var(--acc);color:var(--on-acc)}
 .page-match .pd-open small{color:var(--muted)}
 .page-match .mh .mh-league{background:none;border:0;padding:0}
+
+/* ===== v149: مشغّل مشاهدة المباراة — 16:9 ثابتة على كل الأجهزة =====
+   العرض = أقل من (عرض اللوحة / 1280px / اللي يسمح به ارتفاع الشاشة)، والارتفاع تلقائي من النسبة،
+   فمفيش مساحة سوداء ولا تمدد، وتبديل السيرفر مبيغيّرش الارتفاع. */
+@media(min-width:1300px){.ws{--pw:min(100vw,1280px)}}
+.ws{--vw:min(var(--pw),max(calc((100dvh - var(--pt) - 52px - 150px) * 16 / 9),calc(70dvh * 16 / 9)))}
+.ws .ws-spacer{width:var(--vw);max-width:100%;margin-inline:auto;aspect-ratio:16/9;max-height:none;flex:0 0 auto}
+.ws .ws-vid{width:var(--vw);left:calc((100vw - var(--vw)) / 2);aspect-ratio:16/9;max-height:none}
+.ws .ws-vid .wp,.ws .ws-vid>iframe,.ws .ws-vid>video{width:100%;height:100%}
+@media(max-width:700px){.ws .ws-vid{border-radius:0}}
