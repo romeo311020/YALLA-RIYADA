@@ -220,3 +220,16 @@ html.ws-lock,html.ws-lock body{overflow:hidden}
 .ws .ws-vid{width:var(--vw);left:calc((100vw - var(--vw)) / 2);aspect-ratio:16/9;max-height:none}
 .ws .ws-vid .wp,.ws .ws-vid>iframe,.ws .ws-vid>video{width:100%;height:100%}
 @media(max-width:700px){.ws .ws-vid{border-radius:0}}
+
+/* ===== v150: شاشات الكمبيوتر العريضة — المشغّل على جنب والمعلومات والتعليقات في عمود ثابت (زي المنصات الكبيرة) ===== */
+@media(min-width:1200px){
+  .ws{--pw:min(100vw,1720px);--side:410px;--hh:calc(100dvh - var(--pt) - 52px);--vw:min(1280px,calc(var(--pw) - var(--side) - 40px),calc((var(--hh) - 40px) * 16 / 9));--vh:calc(var(--vw) * 9 / 16)}
+  .ws .ws-panel{display:grid;grid-template-columns:minmax(0,1fr) var(--side);grid-template-rows:52px minmax(0,1fr);background:#05080d}
+  .ws .ws-hd{grid-column:1 / -1}
+  .ws .ws-spacer{grid-column:1;grid-row:2;align-self:center;justify-self:center;width:var(--vw);height:auto;margin:0;aspect-ratio:16/9;max-height:none}
+  .ws .ws-scroll{grid-column:2;grid-row:2;min-height:0;background:var(--bg);border-inline-start:1px solid var(--line);padding:16px 16px 40px}
+  .ws .ws-vid{width:var(--vw);left:calc((100vw - var(--pw)) / 2 + var(--side) + (var(--pw) - var(--side) - var(--vw)) / 2);top:calc(var(--pt) + 52px + (var(--hh) - var(--vh)) / 2);box-shadow:0 30px 80px -30px #000;border-radius:14px}
+}
+
+/* تلميح إن تحت المشغّل تفاصيل وتعليقات (الشاشات الأصغر من 1200px بيكون الكل في عمود واحد) */
+@media(max-width:1199px){.ws .ws-scroll::before{content:"▾  التفاصيل والتعليقات تحت";display:block;text-align:center;margin:-4px 0 10px;padding:6px 10px;border-radius:99px;font-size:12px;font-weight:800;color:var(--muted);background:var(--soft);border:1px solid var(--line);width:max-content;margin-inline:auto}}
