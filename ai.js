@@ -19,7 +19,7 @@
   };
 
   /* ---------- الحالة ---------- */
-  const S = { boot: null, models: [], sel: '', user: null, conv: null, msgs: [], older: null, busy: false, abort: null, atts: [], guest: [], rowsById: new Map() };
+  const S = { boot: null, models: [], sel: '', user: null, conv: null, msgs: [], older: null, busy: false, abort: null, atts: [], guest: [], rowsById: new Map(), ctxFx: 0 };
   const root = $('yai'); const scroller = $('yScroll'); const thread = $('yThread'); const q = $('yQ'); const sendBtn = $('ySend');
 
   /* ---------- مقاسات الصفحة (الهيدر / الشريط السفلي / الكيبورد) ---------- */
@@ -344,7 +344,7 @@
     const paint = () => { raf = 0; if (!started) { started = true; } live.t.innerHTML = md(buf) + ''; down(); };
     S.abort = new AbortController(); let res; let final = null; let err = null;
     try {
-      res = await post({ action: 'chat', conversation_id: S.conv ? S.conv.id : undefined, message: text, attachments: atts, model_id: S.sel, regenerate: regen, context: S.ctxFx ? { fixture_id: S.ctxFx } : undefined, guest_history: S.user ? undefined : S.guest.slice(0, -1).slice(-10) }, S.abort.signal);
+      res = await post({ action: 'chat', conversation_id: S.conv ? S.conv.id : undefined, message: text, attachments: atts, model_id: S.sel, regenerate: regen, guest_history: S.user ? undefined : S.guest.slice(0, -1).slice(-10), context: S.ctxFx > 0 ? { fixture_id: S.ctxFx } : undefined }, S.abort.signal);
       const ct = res.headers.get('content-type') || '';
       if (!/event-stream/.test(ct)) { const j = await res.json().catch(() => null); err = { pre: true, code: j?.error, message: j?.message || 'المساعد مش متاح دلوقتي. جرّب بعد شوية.', suggest: j?.suggest }; }
       else {
@@ -409,7 +409,8 @@
     if (S.user) {
       const last = LS.get('yr_ai_last'); if (last) await openConv(last);
     } else { try { const g = JSON.parse(sessionStorage.getItem('yr_ai_guest') || '[]'); if (Array.isArray(g) && g.length) { S.guest = g; S.msgs = g.map((m) => ({ role: m.role, content: m.text })); renderThread(); } } catch { /* */ } }
-    const qs = new URLSearchParams(location.search); const fxp = Number(qs.get('fx')); if (Number.isSafeInteger(fxp) && fxp > 0) S.ctxFx = fxp; const pre = qs.get('q'); if (pre && S.models.length) setTimeout(() => send(pre.slice(0, 300)), 500);
+    const qp = new URLSearchParams(location.search); const fx = Number(qp.get('fx')); if (Number.isInteger(fx) && fx > 0) S.ctxFx = fx;
+    const pre = (qp.get('q') || '').slice(0, 300); if (pre && S.models.length) setTimeout(() => send(pre), 500);
   }
   paintModel(); renderThread(); boot();
 })();
