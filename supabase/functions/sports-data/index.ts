@@ -111,19 +111,35 @@ const mapStats = (raw: Any, hid: number, aid: number): Record<string, Record<str
   else if (Array.isArray(raw)) for (const r of raw) { if (r && (r.home !== undefined || r.away !== undefined)) { const k = String(r.type ?? r.name ?? r.stat ?? ''); put(H, k, r.home); put(A, k, r.away); } }
   return Object.keys(H).length || Object.keys(A).length ? { [String(hid)]: H, [String(aid)]: A } : {};
 };
-const LEAGUE_TARGETS: Record<number, [RegExp, RegExp]> = { 39: [/^premier league$/i, /england/i], 140: [/la ?liga|primera divisi/i, /spain/i], 135: [/^serie a$/i, /italy/i], 78: [/^bundesliga$/i, /german/i], 61: [/^ligue 1$/i, /france/i], 2: [/champions league/i, /uefa|europe|world/i], 1: [/^world cup$|fifa world cup/i, /world|fifa/i], 4: [/^euro|european championship/i, /europe|uefa|world/i], 233: [/premier league/i, /egypt/i] };
+// أسماء SportAPI.ai فيها الجنسية («Italian Serie A») والدولة على الكائن الأب، فنطابق الاسم من آخره + الدولة (من الكائن نفسه أو أبيه)
+const LEAGUE_TARGETS: Record<number, [RegExp, RegExp]> = {
+  39: [/(^|\s)premier league$/i, /engl|united kingdom|great britain|\buk\b/i],
+  140: [/(^|\s)(la ?liga|primera divisi[oó]n)( ea sports| santander)?$/i, /spain|spanish|espa/i],
+  135: [/(^|\s)serie a( tim| enilive)?$/i, /ital/i],
+  78: [/(^|\s)bundesliga$/i, /german|deutsch/i],
+  61: [/(^|\s)ligue 1( uber eats| mcdonald'?s)?$/i, /franc|french/i],
+  2: [/(^|\s)champions league$/i, /uefa|europe|world|international/i],
+  1: [/(^|\s)world cup$/i, /fifa|world|international/i],
+  4: [/(^|\s)(european championship|euro)$/i, /uefa|europe|world|international/i],
+  233: [/(^|\s)premier league$/i, /egypt/i],
+};
+const LEAGUE_EXCLUDE = /women|femin|youth|junior|\bu-?\d{2}\b|reserve|primavera|\bii\b|\b[23]\b|qualif|play-?off|super ?cup|friendl/i;
 const findLeagues = (root: Any): Record<number, number> => {
   const out: Record<number, number> = {};
-  const walk = (v: Any, ctx: string, depth: number) => {
+  const cname = (v: Any): string => [typeof v.country === 'string' ? v.country : v.country?.name, v.country_name, v.category?.name, typeof v.zone === 'string' ? v.zone : v.zone?.name].filter((x) => typeof x === 'string').join(' ');
+  const walk = (v: Any, ctx: string, cn: string, depth: number) => {
     if (!v || typeof v !== 'object' || depth > 6) return;
-    if (Array.isArray(v)) { for (const x of v) walk(x, ctx, depth + 1); return; }
+    if (Array.isArray(v)) { for (const x of v) walk(x, ctx, cn, depth + 1); return; }
+    const own = cname(v); const here = `${own} ${cn}`.trim();
     if (v.id != null && typeof (v.name ?? v.league_name) === 'string') {
-      const nm = String(v.name ?? v.league_name); const c = `${ctx} ${typeof v.country === 'string' ? v.country : v.country?.name ?? ''} ${v.country_name ?? ''}`;
-      for (const [lid, [n, cc]] of Object.entries(LEAGUE_TARGETS)) if (!(Number(lid) in out) && n.test(nm) && cc.test(c)) out[Number(lid)] = v.id;
+      const nm = String(v.name ?? v.league_name).trim();
+      if (!LEAGUE_EXCLUDE.test(nm)) for (const [lid, [n, cc]] of Object.entries(LEAGUE_TARGETS)) if (!(Number(lid) in out) && n.test(nm) && cc.test(`${here} ${ctx} ${nm}`)) out[Number(lid)] = v.id;
     }
-    for (const [k, x] of Object.entries(v)) walk(x, typeof x === 'object' && !/^\d+$/.test(k) ? `${ctx} ${k}` : ctx, depth + 1);
+    // الأب بيورّث دولته لأبنائه (الدولة غالبًا على الأب لا على الدوري نفسه)
+    const parentName = typeof v.name === 'string' && !v.id ? v.name : '';
+    for (const [k, x] of Object.entries(v)) walk(x, typeof x === 'object' && !/^\d+$/.test(k) ? `${ctx} ${k}` : ctx, `${here} ${parentName}`.trim(), depth + 1);
   };
-  walk(root, '', 0); return out;
+  walk(root, '', '', 0); return out;
 };
 const mapStandings = (raw: Any) => {
   const groups: Any[][] = [];

@@ -46,6 +46,17 @@ const fnCall = async (name, body, ms = 9000) => {
   } finally { to.done(); }
 };
 
+
+/* المباريات اللي ليها بث في الموقع (RPC عام للزائر). لو فشل الطلب نرجّع null: ما نقولش «بث» من غير تأكيد. */
+const streamIds = (ids) => cached('st:' + ids.slice(0, 80).join(','), 120e3, async () => {
+  const { url, key } = config(); if (!url || !key || !ids.length) return null;
+  const to = withTimeout(6000);
+  try {
+    const r = await fetch(`${url}/rest/v1/rpc/stream_fixture_ids`, { method: 'POST', headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_ids: ids }), signal: to.signal });
+    if (!r.ok) return null; const j = await r.json(); return Array.isArray(j) ? j.map(Number) : null;
+  } catch { return null; } finally { to.done(); }
+});
+
 const rest = async (table, query, ms = 8000) => {
   const { url, key } = config(); if (!url || !key) throw new Error('no-config');
   const to = withTimeout(ms);
@@ -152,4 +163,4 @@ const send = (res, status, body, type, cacheCtl) => {
   res.end(body);
 };
 
-module.exports = { SITE, BRAND, config, cached, fnCall, rest, dayStr, arDate, arTime, tn, ln, fixturesOf, findFixture, esc, jsonLd, httpsUrl, clip, shell, setHead, send, cairoYMD };
+module.exports = { streamIds, SITE, BRAND, config, cached, fnCall, rest, dayStr, arDate, arTime, tn, ln, fixturesOf, findFixture, esc, jsonLd, httpsUrl, clip, shell, setHead, send, cairoYMD };

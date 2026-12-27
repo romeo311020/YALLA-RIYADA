@@ -499,9 +499,90 @@ const TOOLS: ToolDecl[] = [
   { name: 'get_standings', description: 'جدول ترتيب دوري من بيانات الموقع.', params: { type: 'object', properties: { league: { type: 'string', enum: LEAGUE_ENUM, description: 'البطولة' } }, required: ['league'] } },
   { name: 'get_scorers', description: 'قائمة هدافي دوري من بيانات الموقع (أفضل 10).', params: { type: 'object', properties: { league: { type: 'string', enum: LEAGUE_ENUM.filter((x) => x !== 'egypt') } }, required: ['league'] } },
   { name: 'site_page', description: 'يعرض للمستخدم زر يفتح قسم من أقسام الموقع.', params: { type: 'object', properties: { page: { type: 'string', enum: Object.keys(PAGES) } }, required: ['page'] } },
+  { name: 'get_match_details', description: 'يجيب تفاصيل مباراة واحدة من الموقع: التشكيلة (رسمية أو متوقعة) والأحداث. لأي سؤال عن تشكيلة أو أحداث أو تفاصيل مباراة بعينها. لو المحادثة مفتوحة من صفحة مباراة مش لازم تبعت أي حاجة.', params: { type: 'object', properties: { fixture_id: { type: 'number', description: 'رقم المباراة لو معروف.' }, team: { type: 'string', description: 'اسم أحد الفريقين بالإنجليزي.' }, team_ar: { type: 'string', description: 'اسم الفريق بالعربي (اختياري).' }, date: { type: 'string', description: 'تاريخ المباراة YYYY-MM-DD بتوقيت القاهرة (اختياري).' } } } },
   { name: 'web_search', description: 'بحث حي على الويب للأسئلة الكروية العامة أو الحديثة (إصابات، انتقالات، تاريخ، قواعد، أخبار، بطولات غير مدعومة).', params: { type: 'object', properties: { query: { type: 'string', description: 'استعلام البحث، يفضّل بالإنجليزي.' } }, required: ['query'] } },
 ];
-type ToolState = { cards: Card[]; links: Link[]; sources: Src[] };
+
+/* ---------- تشكيلة المباراة: من مصادر الموقع، وبحث الويب كبديل ---------- */
+type LUSide = { name: string; formation: string; coach: string; status: string; coach_photo: string | null; start: Any[]; subs: Any[] };
+type LUOut = { status: 'official' | 'predicted'; src: 'site' | 'web'; match: { home: string; away: string }; url: string; home: LUSide | null; away: LUSide | null };
+const httpsImg = (u: Any) => (typeof u === 'string' && /^https:\/\//i.test(u) ? u : null);
+const luSide = (l: Any, name: string): LUSide | null => {
+  if (!l || !Array.isArray(l.start) || l.start.length < 11) return null;
+  const P = (p: Any) => ({ name: String(p?.name ?? '').slice(0, 60), number: p?.number ?? null, pos: p?.pos ?? null, grid: typeof p?.grid === 'string' ? p.grid : null, captain: p?.captain === true, photo: httpsImg(p?.photo) });
+  return { name, formation: String(l.formation ?? ''), coach: String(l.coach ?? ''), status: l.status === 'predicted' ? 'predicted' : 'official', coach_photo: httpsImg(l.coach_photo), start: l.start.slice(0, 11).map(P), subs: (Array.isArray(l.subs) ? l.subs : []).slice(0, 15).map(P) };
+};
+const lineupFromFixture = (d: Any): LUOut | null => {
+  const fx = d?.fixture; const L: Any[] = Array.isArray(d?.lineups) ? d.lineups : []; if (!fx || !L.length) return null;
+  const h = luSide(L.find((x) => x.team_id === fx.home_id) ?? L[0], String(fx.home_team ?? '')); const a = luSide(L.find((x) => x.team_id === fx.away_id) ?? (L[1] ?? null), String(fx.away_team ?? ''));
+  if (!h && !a) return null;
+  const home = h; const away = a && a !== home ? a : null;
+  return { status: d.lineup_status === 'predicted' ? 'predicted' : 'official', src: 'site', match: { home: String(fx.home_team ?? ''), away: String(fx.away_team ?? '') }, url: `match.html?fixture=${Number(fx.fixture_id)}&sport=football`, home, away };
+};
+// توزيع شبكي ثابت من الرسم (4-3-3 ...): صف 1 = الحارس، والأعمدة بالترتيب
+const gridFromFormation = (formation: string, n: number): string[] | null => {
+  const parts = formation.split('-').map(Number); if (parts.length < 2 || parts.some((x) => !(x > 0)) || parts.reduce((a, b) => a + b, 0) !== n - 1) return null;
+  const out = ['1:1']; parts.forEach((c, r) => { for (let i = 1; i <= c; i++) out.push(`${r + 2}:${i}`); }); return out;
+};
+async function webLineup(key: string, home: string, away: string, date: string, sources: Src[]): Promise<LUOut | null> {
+  if (!key || !home || !away) return null;
+  const dk = cairoDate(0); if (dk !== webDay) { webDay = dk; webCount = 0; }
+  if (++webCount > WEB_CAP) return null;
+  const prompt = `Find the starting XI (confirmed, or the predicted/probable lineup if the match has not started) for the football match ${home} vs ${away}${date ? ` on ${date}` : ''}. Use only what Google Search results actually show. Reply with ONE JSON object and nothing else, in this exact shape: {"found":boolean,"status":"official"|"predicted","teams":[{"side":"home"|"away","name":string,"formation":"4-3-3","players":[11 full player names in order goalkeeper first, then defenders, midfielders, forwards]}]}. If you are not sure, return {"found":false}. Never invent players.`;
+  const payload = { contents: [{ role: 'user', parts: [{ text: prompt }] }], tools: [{ google_search: {} }], generationConfig: { temperature: 0.1, maxOutputTokens: 900 } };
+  const models = [...new Set([groundModel, goodModel, MODEL, 'gemini-2.5-flash'].filter(Boolean))].slice(0, 3);
+  for (const model of models) {
+    try {
+      const r = await fetch(GEMINI(model, false), { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(payload), signal: AbortSignal.timeout(25000) });
+      const j = await r.json().catch(() => null); if (!r.ok) { if (r.status === 401 || r.status === 403) break; continue; }
+      const cand = j?.candidates?.[0]; const text = (cand?.content?.parts ?? []).filter((p: Any) => !p.thought).map((p: Any) => p.text ?? '').join('');
+      const chunks = (cand?.groundingMetadata?.groundingChunks ?? []) as Any[]; if (!chunks.length) continue; // لازم يكون في مصادر فعلية
+      const m = /\{[\s\S]*\}/.exec(text); if (!m) continue; let o: Any; try { o = JSON.parse(m[0]); } catch { continue; }
+      if (!o?.found || !Array.isArray(o.teams)) return null;
+      const mk = (side: 'home' | 'away'): LUSide | null => {
+        const t = o.teams.find((x: Any) => x?.side === side); if (!t) return null;
+        const names: string[] = (Array.isArray(t.players) ? t.players : []).map((x: Any) => String(x ?? '').trim()).filter(Boolean);
+        const formation = String(t.formation ?? '').trim();
+        if (names.length !== 11 || new Set(names.map((x) => x.toLowerCase())).size !== 11) return null;
+        if (names.some((x) => /https?:|www\./i.test(x) || x.length > 60)) return null;
+        if (!/^\d(-\d){1,4}$/.test(formation)) return null; const grid = gridFromFormation(formation, 11); if (!grid) return null;
+        return { name: side === 'home' ? home : away, formation, coach: '', status: o.status === 'official' ? 'official' : 'predicted', coach_photo: null, start: names.map((nm, i) => ({ name: nm, number: null, pos: i === 0 ? 'G' : null, grid: grid[i], captain: false, photo: null })), subs: [] };
+      };
+      const h = mk('home'); const a = mk('away'); if (!h && !a) return null;
+      groundModel = model; chunks.forEach((c) => addSrc(sources, String(c?.web?.title ?? ''), String(c?.web?.uri ?? '')));
+      return { status: o.status === 'official' ? 'official' : 'predicted', src: 'web', match: { home, away }, url: '', home: h, away: a };
+    } catch { /* نجرّب الموديل التالي */ }
+  }
+  return null;
+}
+async function matchDetails(admin: Any, url: string, sk: string, gKey: string, st: ToolState, args: Any): Promise<Any> {
+  let fid = Number(args?.fixture_id) || 0; let hint: Card | null = null;
+  if (!fid && (args?.team || args?.team_ar)) {
+    const o = await findMatches(admin, url, sk, { team: args.team, team_ar: args.team_ar, date: args.date });
+    hint = o.matches.find((m) => m.fixture_id) ?? o.matches[0] ?? null; fid = Number(hint?.fixture_id) || 0;
+    if (hint) st.cards = [hint];
+  }
+  if (!fid && st.ctxFx) fid = st.ctxFx;
+  if (!fid) return { error: 'محتاج اسم الفريق أو رقم المباراة.', hint: 'اسأل المستخدم أو نادي find_matches الأول.' };
+  const d = await callFn(url, sk, 'sports-data', { action: 'fixture', sport: 'football', fixtureId: fid, date: /^\d{4}-\d{2}-\d{2}$/.test(String(args?.date ?? '')) ? args.date : undefined });
+  const fx = d?.fixture;
+  if (!fx) return { error: 'المباراة مش متاحة في بيانات الموقع دلوقتي.' };
+  const kickDay = cairoDateOf(String(fx.kickoff ?? '')) || cairoDate(0);
+  const out: Any = { match: { home: fx.home_team, away: fx.away_team, league: fx.league_label || fx.league || '', status: fx.status, score: fx.status === 'scheduled' ? '' : `${fx.home_score ?? 0}-${fx.away_score ?? 0}`, when: fx.kickoff ? whenAr(String(fx.kickoff)) : '' } };
+  const evs: Any[] = Array.isArray(d.events) ? d.events : [];
+  out.events = evs.filter((e) => e.type !== 'period').slice(0, 14).map((e) => ({ minute: e.minute, type: e.type, detail: e.detail, player: e.player, assist: e.assist, team: e.team_id === fx.home_id ? fx.home_team : fx.away_team }));
+  let lu = lineupFromFixture(d); let via = lu ? 'site' : '';
+  if (!lu) { lu = await webLineup(gKey, String(fx.home_team ?? ''), String(fx.away_team ?? ''), kickDay, st.sources); via = lu ? 'web' : ''; if (lu) lu.url = `match.html?fixture=${fid}&sport=football`; }
+  if (lu) {
+    st.lineup = lu;
+    const brief = (s: LUSide | null) => (s ? { team: s.name, formation: s.formation, coach: s.coach, players: s.start.map((p) => p.name) } : null);
+    out.lineup = { status: lu.status, source: via === 'web' ? 'بحث الويب (مش من مصادر الموقع) — اذكر ده بصراحة' : 'مصادر الموقع', home: brief(lu.home), away: brief(lu.away) };
+    out.note = 'البطاقة بتتعرض للمستخدم تلقائيًا على شكل ملعب. متكرّرش الأسماء كلها في ردك: كفاية رسم التشكيل وجملة أو اتنين.';
+  } else out.note = 'التشكيلة مش متاحة لا في مصادر الموقع ولا في بحث الويب دلوقتي. قول ده بصراحة.';
+  return out;
+}
+
+type ToolState = { cards: Card[]; links: Link[]; sources: Src[]; ctxFx: number; lineup: LUOut | null };
 async function runTool(admin: Any, url: string, sk: string, gKey: string, st: ToolState, name: string, args: Any): Promise<Any> {
   try {
     if (name === 'find_matches') {
@@ -516,6 +597,7 @@ async function runTool(admin: Any, url: string, sk: string, gKey: string, st: To
       }
       return out;
     }
+    if (name === 'get_match_details') return await matchDetails(admin, url, sk, gKey, st, args);
     if (name === 'get_standings') return await getStandings(url, sk, args, st.links);
     if (name === 'get_scorers') return await getScorers(url, sk, args, st.links);
     if (name === 'site_page') { const pg = PAGES[String(args?.page ?? '')]; if (pg) { st.links.push(pg); return { shown: pg.title }; } return { error: 'صفحة غير معروفة' }; }
@@ -523,7 +605,7 @@ async function runTool(admin: Any, url: string, sk: string, gKey: string, st: To
     return { error: 'أداة غير معروفة' };
   } catch (e) { console.error('tool failed', name, clean(e)); return { error: 'الأداة مش متاحة دلوقتي.' }; }
 }
-const SYSTEM = (now: string, o: { tools: boolean; vision: boolean }) => `أنت «YALLA AI»: مساعد ذكاء اصطناعي متخصص في كرة القدم، جوه موقع «يلا رياضة | YALLA RIYADA» (منصة رياضية عربية). اتكلم بالعامية المصرية المهذبة وبأسلوب ودود وذكي ومختصر (2-6 جمل في الغالب) إلا لو السؤال محتاج تفصيل أو تحليل. لو المستخدم كتب بالإنجليزي رد بالإنجليزي، وافهم باقي اللهجات العربية.
+const SYSTEM = (now: string, o: { tools: boolean; vision: boolean; fx?: number }) => `أنت «YALLA AI»: مساعد ذكاء اصطناعي متخصص في كرة القدم، جوه موقع «يلا رياضة | YALLA RIYADA» (منصة رياضية عربية). اتكلم بالعامية المصرية المهذبة وبأسلوب ودود وذكي ومختصر (2-6 جمل في الغالب) إلا لو السؤال محتاج تفصيل أو تحليل. لو المستخدم كتب بالإنجليزي رد بالإنجليزي، وافهم باقي اللهجات العربية.
 الوقت الحالي بتوقيت القاهرة: ${now}.
 
 اختصاصك: اللاعبين (مسيرة، إحصائيات، مقارنات، إنجازات) والأندية (تاريخ، بطولات، مدربين) والبطولات (ترتيب، نتائج، هدافين، نظام) والمباريات (مواعيد، نتائج، تحليل، مواجهات سابقة، تشكيلات عند توفرها) والأخبار والانتقالات.
@@ -537,11 +619,13 @@ const SYSTEM = (now: string, o: { tools: boolean; vision: boolean }) => `أنت 
 
 ${o.tools ? `الأدوات:
 - find_matches: أي سؤال عن موعد/نتيجة/حالة مباراة أو «إزاي أتفرج». لازم تناديها ومتجاوبش من ذاكرتك.
+- get_match_details: لأي سؤال عن تشكيلة أو أحداث أو تفاصيل مباراة بعينها. لازم تناديها ومتجاوبش من ذاكرتك. بترجّع التشكيلة (من الموقع، أو من بحث الويب لو الموقع ملوش) والموقع بيعرضها للمستخدم على ملعب تلقائيًا.
 - get_standings / get_scorers: الترتيب والهدافين للبطولات المدعومة بس.
 - site_page: لما حد يسأل عن قسم في الموقع أو عايز يروح لصفحة، افتحله البطاقة.
 - web_search: للأسئلة الكروية العامة أو الحديثة (إصابات، انتقالات، تاريخ، قواعد، ألقاب، أخبار، بطولات مش مدعومة). صيغ الاستعلام واضح وبالإنجليزي لو ده أدق.
 - التحية والشكر و«انت مين» جاوب عليها عادي من غير أدوات.
 
+${o.fx ? `سياق: المستخدم جاي من صفحة مباراة رقمها ${o.fx}. أي سؤال عن «التشكيلة» أو «الأحداث» أو «المباراة دي» يخص المباراة دي: نادي get_match_details من غير بارامترات.\n` : ''}
 قواعد البيانات:
 - «مباريات النهارده/بكرة» من غير فريق: نادي find_matches من غير team، وهترجع أهم 4 مباريات. اعرضهم سطر لكل مباراة (الفريقين + الساعة + هل عليها بث) وقول إن الباقي في صفحة المباريات.
 - لأدوات المباريات اكتب اسم الفريق بالإنجليزي في team والعربي في team_ar. حوّل «النهارده/بكرة/امبارح» لتاريخ YYYY-MM-DD حسب الوقت الحالي.
@@ -699,14 +783,15 @@ async function handleChat(admin: Any, url: string, sk: string, req: Request, bod
   const stream = new ReadableStream({
     async start(ctl) {
       const emit = (e: Any) => { try { ctl.enqueue(enc.encode(`data: ${JSON.stringify(e)}\n\n`)); } catch { /* العميل قطع */ } };
+      const ctxFx = Number(body?.context?.fixture_id) > 0 ? Math.floor(Number(body.context.fixture_id)) : 0;
       emit({ t: 'meta', conversation_id: convId || null, user_message_id: userMsgId || null, model: { id: m.id, label: m.label } });
-      const st: ToolState = { cards: [], links: [], sources: [] };
+      const st: ToolState = { cards: [], links: [], sources: [], ctxFx: ctxFx, lineup: null };
       const converse = async (mm: Mod, isFb: boolean): Promise<string> => {
         const P = provOf(cfg, mm)!; const key = await getKey(admin, P); if (!key) throw new PErr(401, 'no key');
         const useTools = mm.tools; const ad = ADAPTERS[P.kind]; const msgs = [...turns];
         for (let round = 0; round < 4; round++) {
           let sent = false;
-          const ctx: AdCtx = { p: P, key, model: mm.model_id, stream: mm.streaming, system: SYSTEM(cairoNow(), { tools: useTools, vision: mm.vision }), turns: msgs, tools: useTools ? TOOLS : null, maxTokens: 2048 };
+          const ctx: AdCtx = { p: P, key, model: mm.model_id, stream: mm.streaming, system: SYSTEM(cairoNow(), { tools: useTools, vision: mm.vision, fx: ctxFx }), turns: msgs, tools: useTools ? TOOLS : null, maxTokens: 2048 };
           let out: AdOut | null = null;
           for (let i = 0; ; i++) {
             const t0 = Date.now();
@@ -748,16 +833,17 @@ async function handleChat(admin: Any, url: string, sk: string, req: Request, bod
       if (!reply && !st.cards.length) { emit({ t: 'error', code: 'empty', message: 'الموديل رجّع رد فاضي. جرّب تاني أو غيّر الموديل.' }); try { ctl.close(); } catch { /* */ } return; }
       if (!reply) reply = 'دي المباريات اللي لقيتها 👇';
       const uniq = st.links.filter((l, i) => st.links.findIndex((x) => x.url === l.url) === i).slice(0, 3);
+      const lineup = st.lineup;
       const matches = st.cards.slice(0, 4).map(({ id, home, away, league, when, status, status_ar, score, has_stream, url }) => ({ id, home, away, league, when, status, status_ar, score, has_stream, url }));
       const P = provOf(cfg, usedM)!; let msgId: string | null = null;
       if (who.uid) {
         try {
-          const { data } = await admin.from('ai_messages').insert({ conversation_id: convId, user_id: who.uid, role: 'assistant', content: reply, meta: { matches, links: uniq, sources: st.sources }, model_label: usedM.label, provider_kind: P.kind }).select('id').single();
+          const { data } = await admin.from('ai_messages').insert({ conversation_id: convId, user_id: who.uid, role: 'assistant', content: reply, meta: { matches, links: uniq, sources: st.sources, lineup }, model_label: usedM.label, provider_kind: P.kind }).select('id').single();
           msgId = data?.id ?? null;
           await admin.from('ai_conversations').update({ updated_at: new Date().toISOString() }).eq('id', convId).eq('user_id', who.uid);
         } catch (e) { console.error('save reply failed', clean(e)); }
       }
-      emit({ t: 'done', reply, matches, links: uniq, sources: st.sources, message_id: msgId, conversation_id: convId || null, model: { id: usedM.id, label: usedM.label, provider: P.name }, fallback: fb });
+      emit({ t: 'done', reply, matches, links: uniq, sources: st.sources, lineup, message_id: msgId, conversation_id: convId || null, model: { id: usedM.id, label: usedM.label, provider: P.name }, fallback: fb });
       try { ctl.close(); } catch { /* */ }
     },
   });

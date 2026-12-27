@@ -33,12 +33,12 @@ const home = async (req, res) => {
     return `<li><a href="/match/${encodeURIComponent(f.fixture_id)}">${esc(h)} ضد ${esc(a)}</a> — ${esc(mid)} — ${esc(statusAr[f.status] || '')}</li>`;
   }).join('')}</ul>`).join('');
   const ssr = list.length
-    ? `<section class="sr-only" id="ssr-today" aria-label="مباريات اليوم"><h2>مباريات اليوم ${esc(L.arDate(new Date()))}</h2>${items}</section>`
+    ? `<section class="sr-only" id="ssr-today" aria-label="مباريات اليوم"><h2>مباريات اليوم ${esc(L.arDate(new Date()))}</h2><p><a href="/live">بث مباشر مباريات اليوم</a></p>${items}</section>`
     : '';
   const n = list.length;
   const title = `مباريات اليوم ${L.arDate(new Date())} - جدول المباريات والنتائج مباشر | ${BRAND}`;
   const desc = n ? `جدول ${n} مباراة اليوم في ${groups.size} بطولة: مواعيد المباريات والنتائج المباشرة والقنوات الناقلة والتشكيلة لحظة بلحظة على ${BRAND}.` : `جدول مباريات اليوم والنتائج المباشرة ومواعيد المباريات والتشكيلة لحظة بلحظة على ${BRAND}.`;
-  let html = setHead(html0, { title, desc, canonical: `${SITE}/`, ld: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: `${BRAND} | YALLA RIYADA`, url: `${SITE}/`, inLanguage: 'ar' }] });
+  let html = setHead(html0, { title, desc, canonical: `${SITE}/`, ld: [{ '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${SITE}/#site`, name: BRAND, alternateName: ['YALLA RIYADA', 'Yalla Riyada', 'يلا رياضه'], url: `${SITE}/`, inLanguage: 'ar' }, { '@context': 'https://schema.org', '@type': 'Organization', '@id': `${SITE}/#org`, name: BRAND, alternateName: 'YALLA RIYADA', url: `${SITE}/`, logo: `${SITE}/icon-512.png` }] });
   html = html.replace(/(<div id="matches-list")/, ssr + '$1');
   send(res, 200, html, null, n ? undefined : 'public, max-age=0, s-maxage=60, stale-while-revalidate=300');
 };
@@ -64,15 +64,18 @@ const match = async (req, res, qs) => {
   const kt = validDate(f.kickoff); const isToday = kt && L.cairoYMD(kt) === L.dayStr(0);
   const whenTxt = kt ? (isToday ? 'اليوم' : `يوم ${L.arDate(kt)}`) : '';
   const fin = f.status === 'finished'; const live = f.status === 'live';
+  const sIds = await L.streamIds([Number(id)]).catch(() => null); const hasStream = Array.isArray(sIds) && sIds.includes(Number(id));
   let title;
   if (fin && hasScore(f)) title = `نتيجة مباراة ${h} ضد ${a} ${scoreTxt(f)} - ${lg ? lg + ' - ' : ''}ملخص وتفاصيل | ${BRAND}`;
-  else if (live) title = `مباراة ${h} ضد ${a} مباشر الآن - البث المباشر والتشكيلة والنتيجة | ${BRAND}`;
-  else title = `مباراة ${h} ضد ${a} ${whenTxt} - البث المباشر والتشكيلة والنتيجة | ${BRAND}`.replace(/\s{2,}/g, ' ');
+  else if (live && hasStream) title = `بث مباشر مباراة ${h} ضد ${a} الآن - ${lg ? lg + ' - ' : ''}مشاهدة المباراة | ${BRAND}`;
+  else if (live) title = `مباراة ${h} ضد ${a} مباشر الآن - النتيجة والتشكيلة والأحداث | ${BRAND}`;
+  else if (hasStream && !fin) title = `بث مباشر مباراة ${h} ضد ${a} ${whenTxt} - ${lg ? lg + ' - ' : ''}مشاهدة المباراة | ${BRAND}`.replace(/\s{2,}/g, ' ');
+  else title = `مباراة ${h} ضد ${a} ${whenTxt} - الموعد والتشكيلة والنتيجة | ${BRAND}`.replace(/\s{2,}/g, ' ');
   const parts = [`مباراة ${h} ضد ${a}`]; if (lg) parts.push(`في ${lg}`); if (kt) parts.push(`${isToday ? 'اليوم' : 'يوم ' + L.arDate(kt)} الساعة ${L.arTime(kt)} بتوقيت القاهرة`);
   let desc = parts.join(' ') + '.';
   if (fin && hasScore(f)) desc += ` انتهت بنتيجة ${h} ${f.home_score} - ${f.away_score} ${a}.`;
   else if (live && hasScore(f)) desc += ` النتيجة الحالية ${h} ${f.home_score} - ${f.away_score} ${a}.`;
-  desc += ` تابع النتيجة المباشرة والتشكيلة والإحصائيات وتفاصيل المباراة على ${BRAND}.`;
+  desc += hasStream && !fin ? ` شاهد بث مباراة ${h} ضد ${a} مباشر وتابع النتيجة والتشكيلة والأحداث لحظة بلحظة على ${BRAND}.` : ` تابع النتيجة المباشرة والتشكيلة والإحصائيات وتفاصيل المباراة على ${BRAND}.`;
   desc = clip(desc, 300);
   const ev = {
     '@context': 'https://schema.org', '@type': 'SportsEvent', name: `${h} ضد ${a}`, sport: 'Soccer', url: canonical,
@@ -158,12 +161,41 @@ const league = async (req, res, qs) => {
   send(res, 200, html, null, 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400');
 };
 
+
+/* ============================ صفحة «بث مباشر» (مركز المباريات المباشرة واللي ليها بث) ============================ */
+const liveHub = async (req, res) => {
+  const html0 = await shell('matches.html', req);
+  if (!html0) return send(res, 502, 'Service unavailable', 'text/plain; charset=utf-8', 'no-store');
+  const today = L.dayStr(0);
+  let list = []; try { list = await L.fixturesOf(today); } catch { list = []; }
+  list = list.filter((f) => f && f.fixture_id != null && f.home_team && f.away_team && f.status !== 'finished' && f.status !== 'cancelled');
+  list.sort((a, b) => (a.status === 'live' ? 0 : 1) - (b.status === 'live' ? 0 : 1) || String(a.kickoff || '').localeCompare(String(b.kickoff || '')));
+  const sIds = await L.streamIds(list.map((f) => Number(f.fixture_id)).filter(Number.isFinite)).catch(() => null);
+  const withStream = new Set(Array.isArray(sIds) ? sIds : []);
+  const dateTxt = L.arDate(new Date());
+  const li = (f) => {
+    const h = L.tn(f.home_team); const a = L.tn(f.away_team); const kt = validDate(f.kickoff); const lg = leagueOf(f);
+    const tag = f.status === 'live' ? 'مباشر الآن' : (kt ? `الساعة ${L.arTime(kt)}` : 'لم تبدأ');
+    return `<li><a href="/match/${encodeURIComponent(f.fixture_id)}">بث مباشر مباراة ${esc(h)} ضد ${esc(a)}</a> — ${esc(lg)}${lg ? ' — ' : ''}${esc(tag)}${withStream.has(Number(f.fixture_id)) ? ' — البث متاح' : ''}</li>`;
+  };
+  const hasAny = list.length > 0;
+  const ssr = `<section class="sr-only" id="ssr-live"><h1>بث مباشر مباريات اليوم ${esc(dateTxt)}</h1>${hasAny ? `<p>مواعيد ومتابعة مباشرة لمباريات اليوم، وعلى المباريات اللي ليها بث بتلاقي زر المشاهدة جوه صفحة المباراة.</p><ul>${list.map(li).join('')}</ul>` : '<p>لا توجد مباريات قادمة أو مباشرة حاليًا. تابع جدول المباريات.</p>'}<p><a href="/">كل مباريات اليوم</a></p></section>`;
+  const title = `بث مباشر مباريات اليوم ${dateTxt} - مشاهدة المباريات مباشر | ${BRAND}`;
+  const desc = hasAny ? `بث مباشر مباريات اليوم: ${list.length} مباراة مباشرة وقادمة بمواعيدها بتوقيت القاهرة، مع النتيجة والتشكيلة والأحداث لحظة بلحظة على ${BRAND}.` : `بث مباشر مباريات اليوم ومواعيد المباريات والنتائج لحظة بلحظة على ${BRAND}.`;
+  const ld = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: `بث مباشر مباريات اليوم`, url: `${SITE}/live`, inLanguage: 'ar', isPartOf: { '@type': 'WebSite', name: BRAND, url: `${SITE}/` } },
+    { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: list.slice(0, 20).map((f, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/match/${encodeURIComponent(f.fixture_id)}`, name: `${L.tn(f.home_team)} ضد ${L.tn(f.away_team)}` })) }];
+  let html = setHead(html0, { title, desc, canonical: `${SITE}/live`, ld });
+  html = html.replace(/(<div id="matches-list")/, ssr + '$1');
+  send(res, 200, html, null, 'public, max-age=0, s-maxage=60, stale-while-revalidate=300');
+};
+
 module.exports = async (req, res) => {
   const qs = q(req);
   try {
     if (qs.type === 'match') return await match(req, res, qs);
     if (qs.type === 'article') return await article(req, res, qs);
     if (qs.type === 'league') return await league(req, res, qs);
+    if (qs.type === 'live') return await liveHub(req, res);
     return await home(req, res);
   } catch (e) {
     /* أي خطأ: نرجّع الصفحة الأصلية زي ما هي (CSR) بدل ما الزائر يشوف خطأ */

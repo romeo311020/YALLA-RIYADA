@@ -15,6 +15,7 @@ module.exports = async (req, res) => {
 
   /* الصفحات الأساسية */
   add(`${SITE}/`, now, 'hourly', '1.0');
+  add(`${SITE}/live`, now, 'hourly', '0.9');
   add(`${SITE}/news.html`, now, 'daily', '0.8');
   add(`${SITE}/leagues.html`, now, 'daily', '0.8');
   add(`${SITE}/transfers.html`, now, 'daily', '0.7');
