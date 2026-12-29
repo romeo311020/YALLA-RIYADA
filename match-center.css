@@ -351,3 +351,87 @@ body.page-match .mc-src{display:inline-flex;align-items:center;gap:5px;padding:6
  body.page-match .bench{padding:12px}
  body.page-match .mc-foot{margin-top:12px}
 }
+
+
+/* ================================================================
+   YR MATCH CENTER — mobile immersive scale + subtle motion (v150)
+   CSS-only enhancement. Existing match data and interactions untouched.
+   ================================================================ */
+@keyframes yrLivePulse {
+  0%,100% { box-shadow:0 0 0 0 rgba(255,91,116,.30); opacity:1; }
+  50% { box-shadow:0 0 0 7px rgba(255,91,116,0); opacity:.78; }
+}
+@keyframes yrScoreIn {
+  from { opacity:.55; transform:translateY(7px) scale(.96); }
+  to { opacity:1; transform:translateY(0) scale(1); }
+}
+@keyframes yrEventIn {
+  from { opacity:0; transform:translateY(10px); }
+  to { opacity:1; transform:translateY(0); }
+}
+@keyframes yrPlayerFloat {
+  0%,100% { transform:translateY(0); }
+  50% { transform:translateY(-3px); }
+}
+body.page-match .mh .st-live .st-dot{animation:yrLivePulse 1.7s ease-out infinite}
+body.page-match .mh .score{animation:yrScoreIn .48s cubic-bezier(.2,.8,.2,1) both}
+body.page-match .mc-nav .tab{transition:background .22s ease,color .22s ease,transform .22s ease,box-shadow .22s ease}
+body.page-match .mc-nav .tab:active{transform:scale(.97)}
+body.page-match .mc-ev{animation:yrEventIn .42s ease both}
+body.page-match .mc-ev:nth-child(2){animation-delay:.04s}
+body.page-match .mc-ev:nth-child(3){animation-delay:.08s}
+body.page-match .mc-ev:nth-child(4){animation-delay:.12s}
+body.page-match .mc-ev:nth-child(5){animation-delay:.16s}
+body.page-match .mc-ev:nth-child(6){animation-delay:.20s}
+body.page-match .mc-ev:nth-child(7){animation-delay:.24s}
+body.page-match .pitch .pl-img{transition:transform .22s ease,box-shadow .22s ease}
+body.page-match .pitch .pl:hover .pl-img{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.25)}
+@media(max-width:700px){
+  body.page-match main.wrap.page.wide{width:calc(100% - 14px);max-width:none;padding-top:8px}
+  body.page-match .m-split{gap:12px}
+  body.page-match .mh{padding:20px 13px 18px!important;border-radius:22px!important}
+  body.page-match .mh .mh-top{gap:7px;margin-bottom:19px!important}
+  body.page-match .mh .mh-league,body.page-match .mh .st{min-height:29px;padding:5px 11px!important;font-size:12px!important}
+  body.page-match .mh .teams{grid-template-columns:minmax(0,1fr) minmax(100px,.78fr) minmax(0,1fr);gap:7px;padding-top:5px!important}
+  body.page-match .mh .team{gap:9px!important}
+  body.page-match .mh .crest{width:clamp(66px,18vw,86px)!important;height:clamp(66px,18vw,86px)!important;border-radius:20px!important}
+  body.page-match .mh .crest img{padding:10%!important}
+  body.page-match .mh .team-name{font-size:clamp(14px,4vw,17px)!important;line-height:1.35}
+  body.page-match .mh .score{font-size:clamp(38px,10vw,48px)!important;padding:12px 5px;border-radius:17px}
+  body.page-match .mh .kick{font-size:clamp(20px,5.5vw,27px)!important}
+  body.page-match .mh-when{margin-top:16px!important;padding:9px 7px!important;font-size:11.5px!important}
+  body.page-match .mc-nav{top:4px;gap:4px;padding:5px!important;margin-bottom:12px!important;border-radius:15px!important}
+  body.page-match .mc-nav .tab{min-height:48px;padding:9px 5px!important;font-size:clamp(11px,3.2vw,13px)!important;white-space:nowrap}
+  body.page-match .tab-panel{padding:14px 11px!important;border-radius:19px!important}
+  body.page-match .mc-card{padding:14px 12px;border-radius:16px}
+  body.page-match .mc-card h3{font-size:15px;margin-bottom:12px}
+  body.page-match .mc-tl{padding-inline:2px}
+  body.page-match .mc-ev{grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr);gap:5px;padding:12px 0}
+  body.page-match .mc-ev-ic{width:34px;height:34px}
+  body.page-match .mc-ev-m span{min-width:42px;min-height:36px;display:grid;place-items:center;font-size:12px}
+  body.page-match .mc-ev-tx b{font-size:clamp(12px,3.4vw,14px)}
+  body.page-match .mc-ev-tx small{font-size:11px}
+  body.page-match .md-more{padding:13px 11px}
+  body.page-match .md-track:has(>.md-card:only-child) .md-card{min-height:112px;padding:14px 10px}
+  body.page-match .md-track:has(>.md-card:only-child) .md-card .mc-c{width:44px;height:44px}
+  body.page-match .md-track:has(>.md-card:only-child) .md-card .mc-nm{font-size:11.5px}
+  body.page-match .lu-bar .ts-btn{min-height:48px;font-size:12px}
+  body.page-match .mc-lub{padding:13px 12px}
+  body.page-match .pitch{aspect-ratio:3/4.15}
+  body.page-match .pitch .pl{width:68px;min-height:64px}
+  body.page-match .pitch .pl-img{width:40px;height:40px}
+  body.page-match .pitch .pl-name{max-width:68px;font-size:10px}
+}
+@media(max-width:390px){
+  body.page-match main.wrap.page.wide{width:calc(100% - 10px)}
+  body.page-match .mh{padding-inline:9px!important}
+  body.page-match .mh .teams{grid-template-columns:minmax(0,1fr) 88px minmax(0,1fr);gap:4px}
+  body.page-match .mh .crest{width:62px!important;height:62px!important}
+  body.page-match .mh .team-name{font-size:13px!important}
+  body.page-match .mc-nav .tab{font-size:10.5px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  body.page-match .mh .st-live .st-dot,body.page-match .mh .score,
+  body.page-match .mc-ev{animation:none!important}
+  body.page-match .mc-nav .tab,body.page-match .pitch .pl-img{transition:none!important}
+}
