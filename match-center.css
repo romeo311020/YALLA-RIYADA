@@ -435,3 +435,277 @@ body.page-match .pitch .pl:hover .pl-img{transform:translateY(-3px);box-shadow:0
   body.page-match .mc-ev{animation:none!important}
   body.page-match .mc-nav .tab,body.page-match .pitch .pl-img{transition:none!important}
 }
+
+
+/* ================================================================
+   YR MATCH CENTER — immersive mobile layout (v151)
+   Reference-led responsive layout. CSS only; no score/minute ring.
+   ================================================================ */
+@media (max-width:700px){
+  body.page-match{
+    overflow-x:hidden;
+    background:var(--bg,#0D1728);
+  }
+  body.page-match .md-bar{
+    width:100%;
+    max-width:none;
+    margin:0;
+    padding:12px 16px;
+    min-height:64px;
+    border-radius:0;
+    border-inline:0;
+    position:relative;
+    top:auto;
+  }
+  body.page-match main.wrap.page.wide{
+    width:100%!important;
+    max-width:none!important;
+    margin:0!important;
+    padding:0 0 28px!important;
+  }
+  body.page-match .watch-grid.m-split,
+  body.page-match .m-right{
+    display:block;
+    width:100%;
+    max-width:none;
+    margin:0;
+    padding:0;
+  }
+  body.page-match .mh{
+    width:100%;
+    max-width:none;
+    margin:0 0 18px!important;
+    padding:26px 18px 24px!important;
+    border-radius:0 0 24px 24px!important;
+    border-inline:0;
+    border-top:0;
+    min-height:310px;
+    box-shadow:0 18px 36px -28px rgba(0,0,0,.75);
+  }
+  body.page-match .mh .mh-top{
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:9px;
+    margin-bottom:25px!important;
+  }
+  body.page-match .mh .teams{
+    width:100%;
+    grid-template-columns:minmax(0,1fr) minmax(96px,.8fr) minmax(0,1fr)!important;
+    align-items:center;
+    gap:10px!important;
+    padding:8px 0 0!important;
+  }
+  body.page-match .mh .team{
+    min-width:0;
+    gap:10px!important;
+  }
+  body.page-match .mh .crest{
+    width:clamp(76px,22vw,104px)!important;
+    height:clamp(76px,22vw,104px)!important;
+    border-radius:24px!important;
+    padding:8px;
+  }
+  body.page-match .mh .team-name{
+    max-width:100%;
+    font-size:clamp(15px,4.2vw,19px)!important;
+    font-weight:800;
+    line-height:1.4;
+    text-align:center;
+  }
+  body.page-match .mh .score{
+    font-size:clamp(39px,11vw,54px)!important;
+    line-height:1;
+    min-width:0;
+    padding:13px 4px!important;
+    border-radius:20px!important;
+  }
+  body.page-match .mh-when{
+    width:min(100%,420px);
+    margin:22px auto 0!important;
+    padding:12px 14px!important;
+    border-radius:16px;
+    font-size:13px!important;
+  }
+  body.page-match .mh .note{
+    margin-top:14px;
+    text-align:center;
+  }
+
+  /* Tabs: edge-to-edge, large touch targets */
+  body.page-match .mc-nav{
+    width:100%;
+    max-width:none;
+    margin:0 0 18px!important;
+    padding:5px 8px!important;
+    gap:3px!important;
+    border-radius:0!important;
+    border-inline:0!important;
+    display:flex;
+    overflow-x:auto;
+    overflow-y:hidden;
+    scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;
+    background:var(--panel,#152338);
+  }
+  body.page-match .mc-nav::-webkit-scrollbar{display:none}
+  body.page-match .mc-nav .tab{
+    flex:1 0 auto;
+    min-width:max-content;
+    min-height:56px!important;
+    padding:12px 15px!important;
+    border-radius:15px!important;
+    font-size:clamp(13px,3.7vw,15px)!important;
+    font-weight:750;
+    gap:7px;
+  }
+  body.page-match .mc-nav .tab svg{
+    width:19px;
+    height:19px;
+  }
+
+  /* Panels and event feed */
+  body.page-match .tab-panel{
+    width:100%;
+    max-width:none;
+    margin:0!important;
+    padding:22px 16px 28px!important;
+    border-radius:0!important;
+    border-inline:0!important;
+    background:transparent;
+    box-shadow:none;
+  }
+  body.page-match .mc-card{
+    width:100%;
+    padding:18px 16px!important;
+    border-radius:18px!important;
+    margin-bottom:14px;
+  }
+  body.page-match .mc-card h3{
+    font-size:18px!important;
+    margin-bottom:16px!important;
+  }
+  body.page-match .mc-tl{
+    width:100%;
+    padding:0!important;
+  }
+  body.page-match .mc-ev{
+    grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr)!important;
+    gap:8px!important;
+    min-height:76px;
+    padding:15px 5px!important;
+    border-bottom:1px solid color-mix(in srgb,var(--mc-stroke,#31445B) 58%,transparent);
+  }
+  body.page-match .mc-ev:last-child{border-bottom:0}
+  body.page-match .mc-ev-ic{
+    width:40px!important;
+    height:40px!important;
+    flex:0 0 40px;
+  }
+  body.page-match .mc-ev-m span{
+    min-width:48px!important;
+    min-height:42px!important;
+    border-radius:14px;
+    font-size:14px!important;
+    font-weight:800;
+  }
+  body.page-match .mc-ev-tx b{
+    font-size:clamp(13px,3.8vw,15px)!important;
+    line-height:1.5;
+  }
+  body.page-match .mc-ev-tx small{
+    font-size:12px!important;
+    line-height:1.45;
+  }
+
+  /* Formation and team selection */
+  body.page-match .lu-bar{
+    width:100%;
+    padding:0 12px;
+    gap:8px!important;
+    margin:0 0 16px!important;
+  }
+  body.page-match .lu-bar .team-switch{
+    flex:1;
+    min-width:0;
+    display:flex;
+  }
+  body.page-match .lu-bar .ts-btn{
+    flex:1;
+    min-height:54px!important;
+    padding:10px 8px!important;
+    font-size:13px!important;
+  }
+  body.page-match .mc-lub{
+    width:calc(100% - 24px)!important;
+    max-width:none!important;
+    margin:0 12px 16px!important;
+    padding:15px!important;
+    border-radius:16px!important;
+  }
+  body.page-match .pitch-stage{
+    width:100%;
+    max-width:none;
+    padding:0 12px;
+    gap:14px;
+  }
+  body.page-match .pitch-wrap{
+    width:100%;
+    max-width:none;
+  }
+  body.page-match .pitch{
+    width:100%;
+    max-width:none!important;
+    aspect-ratio:3/4.15;
+    border-radius:18px!important;
+  }
+  body.page-match .pitch .pl{
+    width:clamp(60px,17vw,76px)!important;
+    min-height:66px!important;
+  }
+  body.page-match .pitch .pl-img{
+    width:clamp(38px,10vw,46px)!important;
+    height:clamp(38px,10vw,46px)!important;
+  }
+  body.page-match .pitch .pl-name{
+    max-width:76px!important;
+    font-size:clamp(9px,2.8vw,11px)!important;
+    line-height:1.25;
+  }
+  body.page-match .benches{
+    width:100%;
+    max-width:none;
+    padding:0 12px;
+    grid-template-columns:1fr!important;
+    gap:12px!important;
+  }
+  body.page-match .bench{
+    padding:16px!important;
+    border-radius:17px!important;
+  }
+  body.page-match .bench li{
+    min-height:50px!important;
+    padding:10px 12px!important;
+    font-size:13px;
+  }
+
+  /* Hide desktop side column from the mobile content flow */
+  body.page-match .m-left{width:100%;max-width:none}
+}
+@media(max-width:390px){
+  body.page-match .mh{padding-inline:12px!important}
+  body.page-match .mh .teams{
+    grid-template-columns:minmax(0,1fr) 82px minmax(0,1fr)!important;
+    gap:5px!important;
+  }
+  body.page-match .mh .crest{
+    width:68px!important;height:68px!important;border-radius:19px!important;
+  }
+  body.page-match .mc-nav .tab{padding-inline:11px!important}
+  body.page-match .tab-panel{padding-inline:11px!important}
+  body.page-match .mc-ev{grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr)!important}
+}
+@media(prefers-reduced-motion:reduce){
+  body.page-match .mc-nav .tab,
+  body.page-match .mc-ev,
+  body.page-match .mh .score{animation:none!important;transition:none!important}
+}
