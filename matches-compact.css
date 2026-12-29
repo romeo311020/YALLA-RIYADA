@@ -223,3 +223,154 @@
 #matches-list .mx-foot .mx-watch{width:auto;height:auto;min-height:0;padding:4px 14px;font-size:11.5px;font-weight:800;line-height:1.3;border-radius:999px;background:var(--brand);color:var(--on-acc,#fff);letter-spacing:0}
 #matches-list .mx.is-live .mx-foot .mx-watch{background:var(--live);color:#fff}
 @media(max-width:380px){#matches-list .mx .teams{grid-template-columns:minmax(0,1fr) 70px minmax(0,1fr)}#matches-list .mx .team .crest{width:36px;height:36px}#matches-list .mx .team{font-size:12px}}
+
+/* ==========================================================================
+   YR MATCH CENTER — visual refinement (safe CSS-only layer)
+   يحافظ على نفس HTML وJavaScript ومصادر البيانات والهوية الحالية.
+   ========================================================================== */
+#mb{
+  gap:12px;
+  padding:12px 14px 14px;
+  border:1px solid color-mix(in srgb,var(--acc) 16%,var(--mx-line));
+  border-radius:18px;
+  background:color-mix(in srgb,var(--mx-card) 94%,var(--bg));
+  box-shadow:0 14px 32px -25px #000b;
+}
+#mb .mb-row{gap:8px}
+#mb .mb-ic{
+  width:42px;height:42px;min-width:42px;
+  border-radius:14px;
+  background:var(--mx-card2);
+  border-color:color-mix(in srgb,var(--mx-line) 82%,var(--acc));
+}
+#mb .mb-ic:hover{background:var(--soft);border-color:var(--acc)}
+#mb .mb-date{
+  min-height:42px;
+  border-radius:14px;
+  background:var(--mx-card2);
+}
+#mb .st-seg{gap:8px}
+#mb .st-seg button{
+  min-height:40px;
+  border-radius:13px;
+  background:var(--mx-card2);
+  border-color:transparent;
+}
+#mb .st-seg button[aria-pressed="true"]{
+  background:var(--brand);
+  color:var(--on-acc);
+  box-shadow:0 7px 18px -12px var(--brand);
+}
+#mb .mb-panel{border-radius:15px;background:var(--mx-card2)}
+
+#matches-list{gap:22px}
+#matches-list .lgx{gap:9px}
+#matches-list .lgx-h{
+  min-height:48px;
+  padding:5px 9px;
+  border:1px solid var(--mx-line);
+  border-radius:14px;
+  background:color-mix(in srgb,var(--mx-card) 88%,var(--bg));
+}
+#matches-list .lgx-h b{font-size:15px;letter-spacing:-.1px}
+#matches-list .lgx-h small{background:var(--mx-card2);border-color:var(--mx-line);color:var(--muted)}
+#matches-list .lgx.mine .lgx-h{border-color:color-mix(in srgb,var(--star) 38%,var(--mx-line))}
+#matches-list .lgx-b{gap:9px}
+#matches-list .match.mx{
+  min-height:0;
+  overflow:hidden;
+  border-radius:17px;
+  border-color:color-mix(in srgb,var(--mx-line) 88%,var(--acc));
+  background:linear-gradient(145deg,color-mix(in srgb,var(--mx-card2) 30%,var(--mx-card)),var(--mx-card))!important;
+  box-shadow:0 10px 24px -22px #000;
+}
+#matches-list .match.mx:hover{
+  border-color:color-mix(in srgb,var(--acc) 52%,var(--mx-line));
+  box-shadow:0 14px 28px -23px #000;
+}
+#matches-list .match.mx.is-live{
+  border-inline-start:3px solid var(--live);
+  background:linear-gradient(110deg,color-mix(in srgb,var(--live) 7%,var(--mx-card)),var(--mx-card) 68%)!important;
+}
+#matches-list .mx-link{padding:15px 14px 13px;gap:8px}
+#matches-list .mx .teams{
+  grid-template-columns:minmax(0,1fr) 88px minmax(0,1fr);
+  gap:9px;
+}
+#matches-list .mx .team,
+#matches-list .mx .teams>.team:first-child{
+  gap:8px;
+  font-size:13px;
+  font-weight:850;
+}
+#matches-list .mx .team .crest{
+  width:44px;height:44px;
+  padding:3px;
+  border-radius:13px;
+  background:color-mix(in srgb,#fff 7%,var(--mx-card2));
+}
+#matches-list .mx .team-name{max-width:100%;min-height:2.45em}
+#matches-list .mx-mid{gap:5px}
+#matches-list .mx .kick,
+#matches-list .mx .score{
+  min-width:60px;
+  padding:7px 11px;
+  border-radius:11px;
+  background:var(--mx-card2);
+  border-color:var(--mx-line);
+  font-variant-numeric:tabular-nums;
+}
+#matches-list .mx .score{font-size:19px;font-weight:950;letter-spacing:.04em}
+#matches-list .mx .mx-st{font-size:10.5px;font-weight:850}
+#matches-list .mx.is-live .mx-st.live{padding:3px 9px;border-radius:999px;box-shadow:0 0 0 3px color-mix(in srgb,var(--live) 13%,transparent)}
+#matches-list .mx-head{
+  padding:7px 8px;
+  background:color-mix(in srgb,var(--mx-card2) 70%,transparent);
+  border-inline-start:1px solid var(--mx-line);
+}
+#matches-list .mx-fav,#matches-list .mx-bell{width:30px;height:30px;border-radius:10px}
+#matches-list .mx-fav:hover,#matches-list .mx-bell:hover{background:var(--soft)}
+#matches-list .mx-foot{padding-top:8px!important}
+#matches-list .mx-foot .mx-watch{
+  min-height:27px;
+  padding:5px 13px;
+  border-radius:9px;
+  font-size:11px;
+  font-weight:900;
+}
+
+@media(min-width:900px){
+  #matches-list .lgx-b{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  #matches-list .match.mx{min-height:116px}
+  #matches-list .mx-link{padding:15px 16px}
+}
+@media(max-width:759px){
+  #mb{margin:0 0 13px;padding:10px;border-radius:16px;gap:9px}
+  #mb .mb-row{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+  #mb .mb-row>.mb-ic,#mb .mb-row>.sport-dd>.mb-ic{width:40px;height:40px;min-width:40px;min-height:40px}
+  #mb .mb-date{height:47px;min-height:47px}
+  #mb .st-seg{gap:5px}
+  #mb .st-seg button{min-height:38px;padding-inline:5px;border-radius:11px;font-size:12px}
+  #matches-list{gap:18px}
+  #matches-list .lgx-h{min-height:45px;padding-inline:8px}
+  #matches-list .lgx-b{gap:8px}
+  #matches-list .match.mx{border-radius:15px}
+  #matches-list .mx-link{padding:12px 9px 10px}
+  #matches-list .mx .teams{grid-template-columns:minmax(0,1fr) 72px minmax(0,1fr);gap:5px}
+  #matches-list .mx .team,#matches-list .mx .teams>.team:first-child{font-size:12px;gap:6px}
+  #matches-list .mx .team .crest{width:38px;height:38px;border-radius:11px}
+  #matches-list .mx .score{min-width:55px;padding:6px 7px;font-size:17px}
+  #matches-list .mx .kick{min-width:55px;padding:6px 7px;font-size:12px}
+  #matches-list .mx-head{padding:4px}
+  #matches-list .mx-fav,#matches-list .mx-bell{width:27px;height:27px}
+  #matches-list .mx-foot .mx-watch{padding:4px 11px}
+}
+@media(max-width:380px){
+  #matches-list .mx .teams{grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr)}
+  #matches-list .mx .team .crest{width:34px;height:34px}
+  #matches-list .mx .score,#matches-list .mx .kick{min-width:50px;padding-inline:5px}
+  #matches-list .mx .team-name{font-size:11.5px}
+}
+@media(prefers-reduced-motion:reduce){
+  #matches-list .match.mx,#mb .mb-ic{transition:none}
+}
